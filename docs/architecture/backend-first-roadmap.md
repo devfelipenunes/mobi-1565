@@ -6,11 +6,11 @@ Base: babda2d8da54d0a1249e1db8462404aad1bdce94. Scope: historical CCO, no new da
 | R02 | Overview BFF and global catalog metrics, overlapping counts separate. |
 | R03 | Candidate detail BFF and snapshot-bound evidence export. |
 | R04 | Episode detail BFF and snapshot-bound evidence export. |
-| R05 | Existing map layers already include GTFS, filtered evidence, historical GPS and stop drilldown; individual geometry BFF remains available for future targeted map integration. |
+| R05 | Existing map layers already include GTFS, filtered evidence, historical GPS and stop drilldown; individual geometry BFF now powers an on-demand candidate stop map with snapshot and stop-ID checks. |
 | R06 | Optional map synchronized to replay clock, 90 minute frames / 18 geography frames; no future frame or interpolation. |
 | R07 | Line comparison with rate meter, existing filters and profile. |
-| R08 | Existing official consortium summary, attendance bars and official detail; no new finance metrics. Further visual consolidation remains optional. |
-| R09 | Daily nominal rate meters; existing territory cohort table retained. |
+| R08 | Existing official consortium summary and detail enhanced with totals and filter-specific attendance meter; no new finance metrics. |
+| R09 | Daily nominal rate meters; territory cohort table enhanced with recurrence meters. |
 | R10 | Source catalog and API version, explicitly not a live health check. |
 | R11 | Scope candidate fetch to Operation, use shared effect helper in selected existing panels. Further profiling and payload reduction pending. |
 | R12 | Add unit tests for response contracts, identity and replay time; CI, hosted smoke and visual regression required before merge. |

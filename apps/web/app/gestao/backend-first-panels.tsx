@@ -3,6 +3,7 @@ import {useEffect,useState} from "react";
 import {fetchForEffect} from "../lib/effect-fetch";
 import {matchesDetail,type Overview,type Detail,type SourceEntry} from "../lib/backend-first";
 import styles from "./workspace.module.css";
+import {CandidateGeometry} from "./candidate-geometry";
 const fmt=(n:number)=>n.toLocaleString("pt-BR",{maximumFractionDigits:2});
 function useData<T>(query:string){
  const [state,setState]=useState<{query:string;value:T|null;error:boolean}>({query:"",value:null,error:false});
@@ -17,7 +18,7 @@ export function EvidenceDetail({kind,expected,snapshot}:{kind:"candidate"|"episo
  const {value:d,error}=useData<Detail>("view="+kind+"&id="+expected.id);
  const valid=d&&matchesDetail(d,expected,snapshot);const [copied,setCopied]=useState(false);
  function download(){if(!valid||!d)return;const u=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download=kind+"-"+expected.id+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
- return <section className={styles.guidance}><h3>Detalhe individual verificado</h3>{valid&&d?<><p>{expected.line} · {expected.date} · sentido {expected.direction_id}</p>{kind==="episode"?<p>{fmt(Number(d.item.observations))} observações · até {fmt(Number(d.item.max_ratio))}× nominal</p>:<p>{fmt(Number(d.item.interval_s)/60)} min observados · {fmt(Number(d.item.nominal_s)/60)} min nominais</p>}<p>Snapshot compatível com o catálogo. <a href={d.source_run}>Fonte</a></p><div className={styles.filters}><button onClick={download}>Exportar detalhe JSON</button><button onClick={()=>{navigator.clipboard?.writeText(expected.id).then(()=>setCopied(true)).catch(()=>setCopied(false));}}>{copied?"ID copiado":"Copiar ID"}</button></div></>:<p role="status">{error||d?"Detalhe indisponível ou versão incompatível.":"Conferindo evidência…"}</p>}</section>;
+ return <section className={styles.guidance}><h3>Detalhe individual verificado</h3>{valid&&d?<><p>{expected.line} · {expected.date} · sentido {expected.direction_id}</p>{kind==="episode"?<p>{fmt(Number(d.item.observations))} observações · até {fmt(Number(d.item.max_ratio))}× nominal</p>:<p>{fmt(Number(d.item.interval_s)/60)} min observados · {fmt(Number(d.item.nominal_s)/60)} min nominais</p>}{kind==="candidate"&&typeof d.item.stop_id==="string"&&<CandidateGeometry key={expected.id} id={expected.id} snapshot={snapshot} stop={d.item.stop_id}/>}<p>Snapshot compatível com o catálogo. <a href={d.source_run}>Fonte</a></p><div className={styles.filters}><button onClick={download}>Exportar detalhe JSON</button><button onClick={()=>{navigator.clipboard?.writeText(expected.id).then(()=>setCopied(true)).catch(()=>setCopied(false));}}>{copied?"ID copiado":"Copiar ID"}</button></div></>:<p role="status">{error||d?"Detalhe indisponível ou versão incompatível.":"Conferindo evidência…"}</p>}</section>;
 }
 export function SourceCatalogPanel(){
  const {value:d,error}=useData<{sources:SourceEntry[]}>("view=sources"),v=useData<{api_version:string}>("view=version");

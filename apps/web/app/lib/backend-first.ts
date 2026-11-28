@@ -1,4 +1,4 @@
-import {parseCandidatePage,type Candidate} from "./investigation-evidence.ts";
+import {parseCandidatePage} from "./investigation-evidence.ts";
 export type Overview={observations:number;rankings:number;components:{nominal_long:number;dual_long:number};snapshot_sha256:string;source_run:string};
 export type Detail={item:Record<string,unknown>;snapshot_sha256:string;source_run:string};
 export type SourceEntry={id:string;mode:string;format:string;capability:string;live:boolean};
