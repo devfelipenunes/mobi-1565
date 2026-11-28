@@ -112,6 +112,8 @@ O chat integrado também aceita perguntas sobre linhas, episódios, operadoras e
 
 A integração generativa pode escolher ferramentas somente de leitura para consultar perfil da linha, indicadores e cobertura de referência. A interface identifica as ferramentas e fontes utilizadas; a execução com um modelo real depende de configuração e autorização e não foi comprovada no deploy desta revisão. Sem acesso, permanece a análise determinística. A decisão permanece humana: o operador pode registrar sua justificativa e exportar a revisão demonstrativa. Ferramentas de IA também auxiliaram o desenvolvimento, a pesquisa, os testes e a documentação.
 
+O chat do gestor consulta o backend por ferramentas de leitura, com 23 funções de consulta/navegação, rastreio de endpoints e modo local por regras. O modelo DeepSeek é configurável; a integração no código não comprova execução generativa no ambiente publicado. [Contrato e limites do chat](docs/chat/CONTRATO.md).
+
 ### Stack
 
 | Camada | Tecnologias |
