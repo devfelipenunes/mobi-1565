@@ -53,11 +53,20 @@ def run():
         with patch.dict(os.environ,{"MOBILITY_OPERATIONAL_DB":str(restored),"MOBILITY_PILOT_READ_TOKEN":token,"MOBILITY_PILOT_READ_URL":"","MOBILITY_PILOT_UPSTREAM_TOKEN":""}):
             with TestClient(app) as client:
                 assert client.get("/v1/sources/freshness").status_code==401
+                assert client.get("/v1/sources/recent-positions").status_code==401
                 h={"Authorization":"Bearer "+token}
                 fresh=client.get("/v1/sources/freshness",headers=h)
                 metrics=client.get("/v1/sources/pilot-metrics",headers=h)
                 summary=client.get("/v1/sources/collection-summary?minutes=5",headers=h)
-                assert fresh.status_code==metrics.status_code==summary.status_code==200
+                recent=client.get("/v1/sources/recent-positions",headers=h)
+                assert fresh.status_code==metrics.status_code==summary.status_code==recent.status_code==200
+                frame=recent.json()
+                assert frame["source"]=="gtfs.bus" and frame["coverage_verified"] is False
+                assert frame["state"] in ("recent","no_recent_observations")
+                assert "vehicle_token" not in recent.text and all(set(p)=={"id","latitude","longitude","observed_at","line","direction"} for p in frame["points"])
+                if frame["state"]=="recent":
+                    assert frame["total"]==len(frame["points"]) and 0<frame["total"]<=result["unique_records"]
+                else:assert frame["total"] is None and not frame["points"]
                 assert fresh.json()["source"]==metrics.json()["source"]=="gtfs.bus"
                 assert metrics.json()["coverage_verified"] is False
                 assert "vehicle_token" not in metrics.text
@@ -68,7 +77,7 @@ def run():
             "geometry_context_eligible":eligible,"processed_observations":result2["received_observations"],
             "database_bytes":restored.stat().st_size,"peak_rss_mib":round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,2),
             "duration_s":round(time.monotonic()-started,2),"backup_restore":True,"idempotent_restart":True,
-            "authenticated_aggregate_routes":3,"unauthorized_rejected":True,
+            "authenticated_aggregate_routes":3,"authenticated_recent_positions_route":True,"recent_state":frame["state"],"recent_points":frame["total"],"recent_exact_context":frame["matched_total"],"unauthorized_rejected":True,
             "coverage_verified":False,"24h_validated":False,
             "limitations":"One real sample, no continuous service, no independent stop-arrival accuracy."}
 if __name__=="__main__":print(json.dumps(run(),sort_keys=True))

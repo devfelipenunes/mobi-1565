@@ -23,7 +23,7 @@ def main():
     analytics=geometry(body) if a.incremental else None
     if analytics and not analytics[0]:p.error("no unambiguous geometries")
     # A second worker must not double-poll the same store. Kernel releases lock on exit.
-    lock=Path(str(a.db)+".collector.lock").open("a")
+    lock=Path(str(Path(a.db).resolve())+".collector.lock").open("a")
     try:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     except BlockingIOError:
@@ -40,6 +40,8 @@ def main():
                 if remaining>0:
                     if a.once:break
                     time.sleep(remaining)
+            # Do not count cooldown sleep toward the next minimum polling interval.
+            start=time.monotonic()
             result=None
             try:
                 raw=download(RT_URL,16*1024*1024)
