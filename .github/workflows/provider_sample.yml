@@ -1,0 +1,27 @@
+name: provider_sample
+on:
+  pull_request:
+    paths:
+      - 'research/provider_sample.py'
+      - 'tests/test_provider_sample.py'
+      - '.github/workflows/provider_sample.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-research.txt
+      - run: python -m unittest discover -s tests -p 'test_provider_sample.py' -v
+      - run: mkdir -p reports && python research/provider_sample.py > reports/provider_sample.json
+      - run: cat reports/provider_sample.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: provider_sample-evidence
+          path: reports/provider_sample.json
