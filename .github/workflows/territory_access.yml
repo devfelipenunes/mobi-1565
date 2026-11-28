@@ -1,0 +1,27 @@
+name: territory_access
+on:
+  pull_request:
+    paths:
+      - 'research/territory_access.py'
+      - 'tests/test_territory_access.py'
+      - '.github/workflows/territory_access.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-research.txt scipy==1.15.3
+      - run: python -m unittest discover -s tests -p 'test_territory_access.py' -v
+      - run: mkdir -p reports && python research/territory_access.py > reports/territory_access.json
+      - run: cat reports/territory_access.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: territory_access-evidence
+          path: reports/territory_access.json
