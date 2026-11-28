@@ -11,7 +11,8 @@ export async function GET(request:Request){
     if(base.protocol!=="https:" || base.username || base.password || base.pathname!=="/" || base.search || base.hash)return send({state:"invalid_configuration"},503);
     const url=new URL(mode==="bicycle"?"/v1/bicycles/sample":"/v1/vehicles/sample",base);
     if(mode!=="bicycle")url.searchParams.set("mode",mode);url.searchParams.set("limit","5");
-    const r=await fetch(url,{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(6000)});
+    const r=await fetch(url,{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(12000)});
+    if(r.status===429)return send({state:"busy"},429);
     if(!r.ok)return send({state:"unavailable"},r.status===503?503:502);
     try{return send(fromVehicleGeoJSON(await r.json(),mode),200);}
     catch{return send({state:"invalid_response"},502);}

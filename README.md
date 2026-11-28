@@ -20,3 +20,11 @@ A `main` é a base estável. Cada frente utiliza branch e pull request. Não pub
 ## Transparência
 
 Pesquisa de contexto e documentação orientam o trabalho; código experimental será produzido durante o evento. Este README não é uma entrega final. Integrantes, trilha, produto e deploy serão registrados após decisão explícita. IA utilizada para auxiliar pesquisa, código, testes e revisão.
+
+## Mobility foundation
+
+- Backend: `apps/api` (Python 3.12, FastAPI).
+- Frontend: `apps/web` (Node 22+, Next.js).
+- Architecture and operational gates: [release checklist](docs/architecture/release-checklist.md).
+- Production: https://mobi-1565.vercel.app and https://mobi-1565-api.vercel.app. Check deployed commit before declaring release readiness.
+- Research remains separate in `research/`.
