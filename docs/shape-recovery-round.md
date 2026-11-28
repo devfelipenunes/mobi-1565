@@ -1,0 +1,2 @@
+# Recursive round 05
+Masked known ID test on deterministic vehicle sample across three days; compare nearest, distance margin and continuity margin. Evaluate exact ID and direction agreement only against existing IDs, never infer correctness for unlabeled records. Separate reported-shape distance persistence; no official deviation, safety or financial claim. No public API change. Use reported-ID conflicts and abstention to design future independent manual review.
