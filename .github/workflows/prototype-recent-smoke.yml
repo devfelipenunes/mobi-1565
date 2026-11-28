@@ -1,0 +1,20 @@
+name: Prototype recent GPS smoke
+on:
+  pull_request:
+    paths: ['apps/api/mobility/prototype_recent.py', 'apps/api/scripts/smoke_prototype_recent.py', '.github/workflows/prototype-recent-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install -r requirements.txt
+      - run: PYTHONPATH=. python scripts/smoke_prototype_recent.py

@@ -76,3 +76,8 @@ def minute_positions(frame:int=Query(0,ge=0,le=89),line:str=Query("",max_length=
         if mode.lower() in mode_map:row["mode"]=mode_map[mode.lower()]
         rows.append(row)
     return {"kind":"historical_receipt_positions","historical_only":True,"source_run":MINUTE_SOURCE,"snapshot_sha256":MINUTE_ASSETS[segment].RAW_SHA256,"frame":frame,"frame_count":90,"resolution_minutes":1,"day":"2026-11-21","available_at":datetime.fromtimestamp(f["available_at_epoch"],timezone.utc).isoformat(),"line":line,"total":len(rows),"points":rows}
+
+@router.get("/recent-positions")
+def recent_positions():
+    from .prototype_recent import recent_cache
+    return recent_cache.read()
