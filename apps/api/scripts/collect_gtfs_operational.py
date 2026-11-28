@@ -1,5 +1,5 @@
 """Explicit opt-in, single-source GTFS worker. No scheduler automatically enabled."""
-import argparse,json,os,time
+import argparse,json,os,time,fcntl
 from datetime import datetime,timezone,timedelta
 from pathlib import Path
 from urllib.error import HTTPError
@@ -22,6 +22,12 @@ def main():
     if not trips:p.error("no exact trip associations")
     analytics=geometry(body) if a.incremental else None
     if analytics and not analytics[0]:p.error("no unambiguous geometries")
+    # A second worker must not double-poll the same store. Kernel releases lock on exit.
+    lock=Path(str(a.db)+".collector.lock").open("a")
+    try:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    except BlockingIOError:
+        lock.close();p.error("collector already running for this database")
     db=open_store(a.db)
     try:
         bind_source(db,"gtfs.bus")
@@ -53,5 +59,6 @@ def main():
             prune(db,datetime.now(timezone.utc),a.retention_days)
             if a.once:break
             time.sleep(max(1,delay-(time.monotonic()-start)))
-    finally:db.close()
+    finally:
+        db.close();lock.close()
 if __name__=="__main__":main()

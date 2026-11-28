@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS observations (
   PRIMARY KEY(mode,fingerprint));
 CREATE INDEX IF NOT EXISTS obs_minute ON observations(mode,minute);
 CREATE INDEX IF NOT EXISTS attempt_minute ON attempts(mode,minute,collected);
+CREATE TABLE IF NOT EXISTS gtfs_latest_frame (id INTEGER PRIMARY KEY CHECK(id=1), collected TEXT NOT NULL, payload TEXT NOT NULL);
 """
 
 def stamp(t):
@@ -119,6 +120,10 @@ def persist(db, result):
             db.executemany("INSERT OR IGNORE INTO observations(mode,minute,fingerprint,observed,payload,first_collected) VALUES (?,?,?,?,?,?)",
               [(result["mode"],result["minute"],fp,observed,payload,result["collected"]) for fp,(observed,payload) in result["rows"].items()])
 
+        if result.get("latest_gtfs_frame") is not None:
+            if result["mode"]!="bus" or result["state"]!="observed" or source_name(db)!="gtfs.bus":raise ValueError("invalid latest frame source")
+            db.execute("INSERT INTO gtfs_latest_frame VALUES (1,?,?) ON CONFLICT(id) DO UPDATE SET collected=excluded.collected,payload=excluded.payload WHERE excluded.collected>gtfs_latest_frame.collected",(result["collected"],result["latest_gtfs_frame"]))
+
 def status(db, now):
     output=[]
     for mode in MODES:
@@ -136,6 +141,7 @@ def prune(db, now, days):
     with db:
         db.execute("DELETE FROM observations WHERE minute<?",(cutoff,))
         db.execute("DELETE FROM attempts WHERE collected<?",(cutoff,))
+        db.execute("DELETE FROM gtfs_latest_frame WHERE collected<?",(cutoff,))
 
 def bind_source(db,source):
     """Refuse accidental cross-source writes; old nonempty databases are ITS only."""
