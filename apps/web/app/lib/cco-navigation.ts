@@ -1,7 +1,7 @@
 export const AREAS=[
  {label:"Operação",defaultTab:"Operação",tabs:["Operação","Visão geral","Rede","Replay"]},
  {label:"Investigações",defaultTab:"Episódios",tabs:["Episódios","Ranking","Indicadores","Avisos"]},
- {label:"Linhas",defaultTab:"Linhas",tabs:["Linhas","Planejamento","Histórico"]},
+ {label:"Planejamento",defaultTab:"Planejamento",tabs:["Planejamento","Linhas","Histórico"]},
  {label:"Operadoras",defaultTab:"Operadoras",tabs:["Operadoras"]},
  {label:"Qualidade",defaultTab:"Qualidade",tabs:["Qualidade","Relatórios"]},
 ] as const;
