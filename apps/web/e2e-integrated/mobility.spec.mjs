@@ -32,7 +32,7 @@ test("verified historical sources and investigations reach the dashboard",async(
  const s=await request.get("/api/operations/source-evidence");expect(s.status()).toBe(200);expect((await s.json()).official.rows).toBe(2442);
  const r=await request.get("/api/operations/investigations?dual_only=true");expect(r.status()).toBe(200);expect((await r.json()).total).toBe(1560);
  expect((await request.get("/api/operations/investigations?day=2026-08-24")).status()).toBe(400);
- await page.goto("/historico");await page.getByRole("button",{name:"Qualidade"}).click();await expect(page.getByText("Telemetria — amostra histórica")).toBeVisible();await expect(page.getByText("Reconciliação indisponível.",{exact:false})).toBeVisible();
+ await page.goto("/historico");await page.getByRole("button",{name:"Qualidade"}).click();await expect(page.getByText("Telemetria · amostra histórica")).toBeVisible();await expect(page.getByText("Reconciliação indisponível.",{exact:false})).toBeVisible();
  await page.getByRole("button",{name:"Linhas",exact:true}).click();await page.getByRole("button",{name:"Histórico",exact:true}).click();await expect(page.getByText("1.560 observações encontradas")).toBeVisible();await page.getByRole("button",{name:"Ver evidência"}).first().click();await expect(page.getByText("Evidência para revisão humana",{exact:false})).toBeVisible();
 });
 

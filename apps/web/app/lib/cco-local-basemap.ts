@@ -16,12 +16,12 @@ export function localBasemap(value:unknown):StyleSpecification{
  });});
  if(!features.some(f=>f.properties.kind==="terra"))throw Error("base land");
  return {version:8,sources:{local:{type:"geojson",data:{type:"FeatureCollection",features},attribution}},layers:[
- {id:"background",type:"background",paint:{"background-color":"#C7DFF0"}},
+ {id:"background",type:"background",paint:{"background-color":"#9CCDF2"}},
  {id:"local-land",type:"fill",source:"local",filter:["==",["get","kind"],"terra"],paint:{"fill-color":"#F6F3EC"}},
- {id:"local-green",type:"fill",source:"local",filter:["==",["get","kind"],"verde"],paint:{"fill-color":"#DDEBD5","fill-outline-color":"#A6D49A"}},
- {id:"local-water",type:"fill",source:"local",filter:["==",["get","kind"],"agua"],paint:{"fill-color":"#C7DFF0"}},
- {id:"local-road-edge",type:"line",source:"local",filter:["==",["get","kind"],"vias"],layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#E8D3A4","line-width":["interpolate",["linear"],["zoom"],9,1,14,3.6],"line-opacity":0.8}},
- {id:"local-road",type:"line",source:"local",filter:["==",["get","kind"],"vias"],layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#F3E6C4","line-width":["interpolate",["linear"],["zoom"],9,0.6,14,2.4]}}
+ {id:"local-green",type:"fill",source:"local",filter:["==",["get","kind"],"verde"],paint:{"fill-color":"#BFE3B4","fill-outline-color":"#A6D49A"}},
+ {id:"local-water",type:"fill",source:"local",filter:["==",["get","kind"],"agua"],paint:{"fill-color":"#9CCDF2"}},
+ {id:"local-road-edge",type:"line",source:"local",filter:["==",["get","kind"],"vias"],layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#F0B93E","line-width":["interpolate",["linear"],["zoom"],9,1,14,3.6],"line-opacity":0.8}},
+ {id:"local-road",type:"line",source:"local",filter:["==",["get","kind"],"vias"],layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#FFD978","line-width":["interpolate",["linear"],["zoom"],9,0.6,14,2.4]}}
  ]} as StyleSpecification;
 }
 let pending:Promise<StyleSpecification>|null=null;
