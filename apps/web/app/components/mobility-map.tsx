@@ -4,7 +4,7 @@ import type { Map as MapInstance, GeoJSONSource } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 export type MapPoint = { id: string; longitude: number; latitude: number };
-export function MobilityMap({ points }: {points: readonly MapPoint[]}) {
+export function MobilityMap({ points, description = "Demonstração técnica: pontos sintéticos, sem mapa-base ou dados ao vivo." }: {points: readonly MapPoint[]; description?: string}) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapInstance | null>(null);
   const [ready, setReady] = useState(false);
@@ -34,5 +34,5 @@ export function MobilityMap({ points }: {points: readonly MapPoint[]}) {
     source?.setData({type:"FeatureCollection",features:valid.map(p=>({type:"Feature",id:p.id,properties:{},geometry:{type:"Point",coordinates:[p.longitude,p.latitude]}}))});
   },[ready,points]);
   return <div><div ref={container} style={{height:320,borderRadius:12}} role="region" aria-label="Mapa técnico de coordenadas" />
-    <p>{error?"Mapa indisponível neste navegador.":"Demonstração técnica: pontos sintéticos, sem mapa-base ou dados ao vivo."}</p></div>;
+    <p>{error?"Mapa indisponível neste navegador.":description}</p></div>;
 }
