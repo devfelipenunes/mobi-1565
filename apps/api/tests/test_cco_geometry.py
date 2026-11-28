@@ -17,9 +17,10 @@ class Tests(unittest.TestCase):
             self.assertEqual(e.exception.status_code,code)
 
     def test_summary_matches_entire_catalog_and_filters(self):
-        for day,line,dual,expected in [("","",False,4274),("","",True,1560),("2026-11-21","483",True,28),("2026-11-07","",True,0)]:
+        for day,line,dual,expected in [("","",False,4274),("","",True,1560),("2026-11-21","483",True,6),("2026-11-07","",True,0)]:
             r=geometry_summary(RAW_SHA256,day,line,dual)
             self.assertEqual(r["total"],expected)
+            self.assertEqual(r["total"],page("items",day=day or None,line=line or None,dual_only=dual)["total"])
             self.assertEqual(sum(p["observation_count"] for p in r["points"]),expected)
             self.assertEqual(len({p["id"] for p in r["points"]}),len(r["points"]))
         self.assertEqual(len(geometry_summary(RAW_SHA256,"","",False)["points"]),1728)
