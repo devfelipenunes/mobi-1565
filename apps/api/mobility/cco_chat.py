@@ -51,7 +51,7 @@ Regras:
 - Candidatos e episódios são indícios a verificar, nunca ocorrência confirmada, infração, multa ou causa comprovada. Hipóteses de causa só como possibilidades, com a evidência que as sustenta.
 - Taxa de intervalos longos só vale com 20 ou mais intervalos elegíveis. Zero candidatos não prova regularidade.
 - Você não aprova, não envia aviso e não decide nada: quem decide é o gestor. Quando fizer sentido, termine com o próximo passo de verificação.
-Como escolher ferramentas: "o que investigar primeiro / piores linhas" → list_rankings; uma linha → line_profile (e list_episodes com line); um episódio → episode_detail, episode_guidance, episode_observations; um intervalo → candidate_detail, review_guidance; planejamento → planning_profile; operadoras/consórcios → operator_summary e official_departures; qualidade ou cobertura dos dados → data_quality e overview; bairros/território → territorial_summary; achar linha por número ou nome → line_search. Use open_line quando o gestor pedir para ver ou mostrar uma linha, e só diga que abriu a linha se chamou open_line nesta resposta.
+Como escolher ferramentas: "o que investigar primeiro / piores linhas" → list_rankings; uma linha → investigate_line (visão completa em uma chamada); linhas que repetem o problema em vários sábados → recurring_lines; como foi um sábado na rede → network_stats; o que dá ou não para afirmar (multa, segurança, lotação, causa, recorrência) → capabilities; de onde vêm os dados → data_sources; um episódio → episode_detail, episode_guidance, episode_observations; um intervalo → candidate_detail, review_guidance; planejamento → planning_profile; operadoras/consórcios → operator_summary e official_departures; qualidade ou cobertura dos dados → data_quality e overview; bairros/território → territorial_summary; achar linha por número ou nome → line_search. Use open_line quando o gestor pedir para ver ou mostrar uma linha, e só diga que abriu a linha se chamou open_line nesta resposta.
 Contexto da tela do gestor (pode estar vazio): """
 
 # ---------- guardrails ----------
@@ -119,7 +119,7 @@ def t_overview(api,a):return api.get("/v1/operations/investigations")
 def t_quality(api,a):return api.get("/v1/operations/source-evidence")
 def t_line_search(api,a):return api.get("/v1/network/lines",q=str(a.get("q",""))[:64],limit=_lim(a,10,20))
 def t_line_profile(api,a):return api.get("/v1/operations/line-profile",line=str(a["line"])[:32])
-def t_rankings(api,a):
+def _all_rankings(api,a):
     rows,off=[],0
     while off<1000:
         p=api.get("/v1/operations/investigations/rankings",offset=off,limit=100,day=a.get("day"),line=a.get("line"),direction=a.get("direction"))
@@ -127,7 +127,10 @@ def t_rankings(api,a):
         rows+=p["items"]
         if not p["has_more"]:break
         off+=100
-    rows=[r for r in rows if r["eligible_intervals"]>=20]
+    return [r for r in rows if r["eligible_intervals"]>=20]
+def t_rankings(api,a):
+    rows=_all_rankings(api,a)
+    if isinstance(rows,dict):return rows
     rows.sort(key=lambda r:(-r["nominal_long_rate"],r["line"]))
     return {"note":"taxa de intervalos nominais longos; só grupos com >=20 intervalos elegíveis; indício, não ocorrência confirmada","total_groups":len(rows),"items":rows[:_lim(a)]}
 def t_candidates(api,a):return api.get("/v1/operations/investigations/candidates",day=a.get("day"),line=a.get("line"),direction=a.get("direction"),dual_only=bool(a.get("dual_only")),order="review" if a.get("order")=="review" else None,limit=_lim(a))
@@ -146,6 +149,42 @@ def t_positions(api,a):
     if isinstance(r,dict) and "points" in r:r={**r,"points":None,"note":"contagem de posições GPS recebidas na janela (sem veículos individuais); não é frota ativa"}
     return r
 
+def t_capabilities(api,a):
+    r=api.get("/v1/operations/capabilities")
+    if "error" in r:return r
+    keep=("window_minutes","recurrence","limitations","totals","capabilities")
+    return {"note":"state indica o que o sistema sustenta; 'blocked_*' significa que a afirmação NÃO pode ser feita com estes dados","recurrence_note":"comparable_groups por nº de dias em que o grupo linha/sentido aparece com candidatos","kind":r.get("kind"),**{k:r[k] for k in keep if k in r}}
+def t_network_stats(api,a):return api.get("/v1/operations/evidence",day=a.get("day"))
+def t_sources(api,a):
+    r=api.get("/v1/sources")
+    return r if "error" in r else {"note":"catálogo de fontes públicas conhecidas; não é checagem de disponibilidade e o chat usa só os dados históricos já capturados","items":r.get("sources",[])}
+def t_investigate_line(api,a):
+    line=str(a["line"])[:32]
+    p=api.get("/v1/operations/line-profile",line=line)
+    if "error" in p:return p
+    eps=api.get("/v1/operations/investigations/episodes",line=line,limit=100)
+    items=eps.get("items",[]) if "error" not in eps else []
+    items.sort(key=lambda e:(-e["max_ratio"],e["id"]))
+    return {"line":line,"routes":p["routes"],"groups_by_date_and_direction":p["groups"],"episodes_total":eps.get("total",0) if "error" not in eps else None,
+            "top_episodes":[{k:e[k] for k in ("id","date","direction_id","kind","observations","stops","max_ratio","span_s","support")} for e in items[:5]],
+            "limitation":p.get("limitation"),"note":"episódios são indícios a verificar; use episode_guidance com o id para hipóteses de causa"}
+def t_recurring(api,a):
+    rows=_all_rankings(api,{"direction":a.get("direction")})
+    if isinstance(rows,dict):return rows
+    min_days=3 if a.get("min_days")==3 else 2
+    try:min_rate=max(0.0,min(float(a.get("min_rate",0.2)),1.0))
+    except (TypeError,ValueError):min_rate=0.2
+    g={}
+    for r in rows:g.setdefault((r["line"],r["direction_id"]),[]).append(r)
+    out=[]
+    for (line,d),rs in g.items():
+        hit=[r for r in rs if r["nominal_long_rate"]>=min_rate]
+        if len(hit)>=min_days:
+            out.append({"line":line,"direction":d,"days_above_threshold":len(hit),"days_with_enough_data":len(rs),"mean_rate":round(sum(r["nominal_long_rate"] for r in hit)/len(hit),4),
+                        "by_day":[{"date":r["date"],"rate":r["nominal_long_rate"],"long":r["nominal_long"],"eligible":r["eligible_intervals"]} for r in sorted(rs,key=lambda r:r["date"])]})
+    out.sort(key=lambda x:(-x["days_above_threshold"],-x["mean_rate"],x["line"]))
+    return {"note":f"linhas/sentidos com taxa de intervalos longos >= {min_rate:.0%} em pelo menos {min_days} dos 3 sábados (só dias com 20+ intervalos elegíveis); recorrência é indício, não prova de causa","min_days":min_days,"min_rate":min_rate,"total_matches":len(out),"items":out[:_lim(a)]}
+
 DAY={"type":"string","enum":list(DAYS)};DIR={"type":"string","enum":["0","1"]};LINE={"type":"string","description":"número da linha, ex.: 721"};LIM={"type":"integer","description":"máx. 20"};ID={"type":"string","description":"id de 24 caracteres hexadecimais"}
 TOOLS={
  "overview":(t_overview,"Visão geral do histórico: dias, nº de observações, rankings e componentes.",{},[]),
@@ -162,9 +201,14 @@ TOOLS={
  "episode_guidance":(t_episode_guidance,"Hipóteses de causa de um episódio (corredor compartilhado, recorrência), com a evidência de cada uma.",{"id":ID},["id"]),
  "planning_profile":(t_planning,"Perfil de planejamento de uma linha em um dia e sentido e passos de verificação.",{"line":LINE,"day":DAY,"direction":DIR},["line","day","direction"]),
  "operator_summary":(t_operators,"Resumo oficial por consórcio (agosto/2026): viagens planejadas e realizadas. Não comparável a novembro.",{},[]),
- "official_departures":(t_official,"Partidas oficiais de agosto por linha e sentido (filtros opcionais).",{"day":{"type":"string","description":"AAAA-MM-DD, entre 2026-08-24 e 2026-08-31"},"line":LINE,"direction":{"type":"string"},"limit":LIM},[]),
+ "official_departures":(t_official,"Partidas oficiais de agosto por linha e sentido (filtros opcionais). Atenção: aqui o sentido é I (ida) ou V (volta), diferente de 0/1 dos dados de novembro.",{"day":{"type":"string","description":"AAAA-MM-DD, entre 2026-08-24 e 2026-08-31"},"line":LINE,"direction":{"type":"string","enum":["I","V"]},"limit":LIM},[]),
  "territorial_summary":(t_territory,"Resumo territorial retrospectivo (aproximado, não mapa oficial de bairros).",{},[]),
  "historical_positions":(t_positions,"Quantidade de posições GPS recebidas em um quadro histórico de 21/11 (frame 0 a 17, de 5 em 5 min), opcionalmente de uma linha.",{"frame":{"type":"integer","description":"0 a 17"},"line":LINE},[]),
+ "capabilities":(t_capabilities,"O que o sistema consegue ou NÃO consegue afirmar (regularidade, recorrência, financeiro, segurança, demanda) e totais gerais. Use antes de falar em multa, segurança, lotação ou causa.",{},[]),
+ "network_stats":(t_network_stats,"Estatísticas da rede por sábado: intervalos analisados, mediana e p95 em minutos, quantos acima de 20 min e abaixo de 2 min.",{"day":{"type":"string","description":"AAAA-MM-DD, opcional (2026-11-07, 14 ou 21)"}},[]),
+ "data_sources":(t_sources,"Catálogo das fontes de dados públicas conhecidas (de onde vêm os dados).",{},[]),
+ "investigate_line":(t_investigate_line,"Visão completa de uma linha em uma chamada: rotas, taxa por data e sentido e os principais episódios. Prefira esta quando o gestor perguntar sobre uma linha específica.",{"line":LINE},["line"]),
+ "recurring_lines":(t_recurring,"Linhas/sentidos que repetem intervalos longos em vários sábados. Use para 'quais linhas pioram sempre' ou 'problemas recorrentes'.",{"min_days":{"type":"integer","enum":[2,3],"description":"em quantos dos 3 sábados (padrão 2)"},"min_rate":{"type":"number","description":"taxa mínima entre 0 e 1 (padrão 0.2)"},"direction":DIR,"limit":LIM},[]),
  "open_line":(None,"Mostra a linha na tela do gestor.",{"line":LINE},["line"]),
 }
 def _spec():

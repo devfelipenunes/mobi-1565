@@ -110,11 +110,29 @@ class Tests(unittest.TestCase):
                 os.environ.pop("DEEPSEEK_API_KEY",None);os.environ.pop("LLM_API_KEY",None);os.environ.pop("LLM_MODEL",None)
                 key,_,model=cco_chat._cfg()
                 self.assertEqual((key,model),("abc","m1"))
+    def test_new_tools_content(self):
+        api=cco_chat.Api(app);a=[]
+        r,eps=cco_chat.run_tool(api,"capabilities",{},a)
+        self.assertTrue(any(str(v.get("state","")).startswith("blocked") for v in r["capabilities"].values()));self.assertNotIn("days",r);self.assertEqual(eps,["GET /v1/operations/capabilities"])
+        r,_=cco_chat.run_tool(api,"network_stats",{},a);self.assertEqual(len(r["days"]),3)
+        r,eps=cco_chat.run_tool(api,"network_stats",{"day":"2026-11-14"},a);self.assertEqual([d["date"] for d in r["days"]],["2026-11-14"]);self.assertIn("day=2026-11-14",eps[0])
+        self.assertIn("error",cco_chat.run_tool(api,"network_stats",{"day":"2026-01-01"},a)[0])
+        r,_=cco_chat.run_tool(api,"data_sources",{},a);self.assertTrue(r["items"]);self.assertIn("não é checagem",r["note"])
+        r,eps=cco_chat.run_tool(api,"investigate_line",{"line":"864"},a)
+        self.assertEqual(len(r["groups_by_date_and_direction"]),6);self.assertEqual(len(eps),2)
+        ratios=[e["max_ratio"] for e in r["top_episodes"]];self.assertEqual(ratios,sorted(ratios,reverse=True));self.assertLessEqual(len(r["top_episodes"]),5)
+        r,_=cco_chat.run_tool(api,"recurring_lines",{"min_days":3,"min_rate":0.2,"limit":5},a)
+        self.assertGreater(r["total_matches"],0)
+        for x in r["items"]:
+            self.assertGreaterEqual(x["days_above_threshold"],3);self.assertTrue(all(d["eligible"]>=20 for d in x["by_day"]))
+        loose,_=cco_chat.run_tool(api,"recurring_lines",{"min_days":2,"min_rate":0.2,"limit":20},a)
+        self.assertGreaterEqual(loose["total_matches"],r["total_matches"])
+        self.assertEqual(cco_chat.run_tool(api,"recurring_lines",{"min_rate":"abc"},a)[0]["min_rate"],0.2)
     def test_every_tool_runs_against_the_api(self):
         api=cco_chat.Api(app);a=[]
         cand=api.get("/v1/operations/investigations/candidates",limit=1)["items"][0]["id"]
         ep=api.get("/v1/operations/investigations/episodes",limit=1)["items"][0]["id"]
-        args={"line_search":{"q":"483"},"line_profile":{"line":"483"},"list_rankings":{"limit":3},"list_candidates":{"order":"review","limit":2},"candidate_detail":{"id":cand},"review_guidance":{"id":cand},"list_episodes":{"limit":2},"episode_detail":{"id":ep},"episode_observations":{"id":ep,"limit":2},"episode_guidance":{"id":ep},"planning_profile":{"line":"483","day":"2026-11-07","direction":"0"},"official_departures":{"limit":2},"historical_positions":{"frame":0,"line":"483"}}
+        args={"line_search":{"q":"483"},"line_profile":{"line":"483"},"list_rankings":{"limit":3},"list_candidates":{"order":"review","limit":2},"candidate_detail":{"id":cand},"review_guidance":{"id":cand},"list_episodes":{"limit":2},"episode_detail":{"id":ep},"episode_observations":{"id":ep,"limit":2},"episode_guidance":{"id":ep},"planning_profile":{"line":"483","day":"2026-11-07","direction":"0"},"official_departures":{"limit":2},"historical_positions":{"frame":0,"line":"483"},"investigate_line":{"line":"483"},"recurring_lines":{"limit":5}}
         for name in cco_chat.TOOLS:
             if name=="open_line":continue
             r,eps=cco_chat.run_tool(api,name,args.get(name,{}),a)

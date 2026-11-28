@@ -50,7 +50,16 @@ As ferramentas chamam a API em processo, pelo app ASGI (`Api.get` em `cco_chat.p
 | `official_departures` | `/v1/operations/official-departures` |
 | `territorial_summary` | `/v1/operations/territorial-summary` |
 | `historical_positions` | `/v1/operations/display/positions` (só a contagem) |
+| `capabilities` | `/v1/operations/capabilities` (o que o sistema sustenta ou **não** pode afirmar: financeiro, segurança, demanda; recorrência) |
+| `network_stats` | `/v1/operations/evidence` (mediana, p95 e intervalos longos/curtos por sábado) |
+| `data_sources` | `/v1/sources` (catálogo de fontes; não é checagem de disponibilidade) |
+| `investigate_line` | composta: `/line-profile` + `/investigations/episodes?line=` (visão completa da linha e 5 principais episódios, em uma chamada) |
+| `recurring_lines` | composta: `/investigations/rankings` agrupado por linha e sentido (repete em 2 ou 3 sábados com taxa mínima; só dias com 20+ intervalos) |
 | `open_line` | nenhum (gera uma `action`) |
+
+Ferramentas compostas fazem várias chamadas à API em uma só ida ao modelo, o que reduz a latência (respostas típicas de 2 a 4 s). Cada chamada interna continua em `api_calls`.
+
+Atenção aos códigos de sentido: dados de novembro usam `0`/`1`; as partidas oficiais de agosto usam `I`/`V`.
 
 Fora do chat, de propósito: `/geometry*` e `/display/network` (dados de mapa, grandes), `/v1/network/stops` e `/shapes` (exigem GTFS local), `/v1/vehicles/sample` e `/v1/bicycles/sample` (amostras ao vivo desligadas por padrão), `/evidence`, `/capabilities` e `/replay` (metadados e série agregada, pouco úteis em conversa). Para incluir um novo endpoint: escrever uma função `t_*` com `api.get(...)` e registrá-la em `TOOLS`.
 
