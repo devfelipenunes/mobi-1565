@@ -1,0 +1,41 @@
+name: Integrated mobility E2E
+on:
+  pull_request:
+    paths: ['apps/**','.github/workflows/integrated-e2e.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integrated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r apps/api/requirements.txt 'uvicorn>=0.30,<1'
+      - run: npm install --no-audit --no-fund && npm run build && npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - name: Test both applications
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=127.0.0.1' -addext 'subjectAltName=IP:127.0.0.1' -keyout "$tmp/key.pem" -out "$tmp/cert.pem" 2>/dev/null
+          (cd apps/api && MOBILITY_LIVE_SAMPLE_ENABLED=1 PYTHONPATH=. python scripts/e2e_fixture_server.py --cert "$tmp/cert.pem" --key "$tmp/key.pem") > "$tmp/api.log" 2>&1 &
+          api=$!
+          (cd apps/web && NODE_EXTRA_CA_CERTS="$tmp/cert.pem" MOBILITY_API_ORIGIN=https://127.0.0.1:8443 MOBILITY_LIVE_SAMPLE_ENABLED=1 npm run start -- --hostname 127.0.0.1 --port 3000) > "$tmp/web.log" 2>&1 &
+          web=$!
+          trap 'kill "$api" "$web" 2>/dev/null || true; cat "$tmp/api.log" "$tmp/web.log"; rm -rf "$tmp"' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS --cacert "$tmp/cert.pem" https://127.0.0.1:8443/health >/dev/null && curl -fsS http://127.0.0.1:3000/api/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS --cacert "$tmp/cert.pem" https://127.0.0.1:8443/health
+          curl -fsS http://127.0.0.1:3000/api/health
+          cd apps/web
+          npx playwright test --config playwright.integrated.config.mjs

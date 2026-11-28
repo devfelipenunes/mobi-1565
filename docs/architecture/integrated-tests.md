@@ -1,0 +1,2 @@
+# Integrated E2E
+The CI job starts Next.js and FastAPI separately, uses a short-lived local TLS certificate trusted by Node, and exercises the real HTTP bridge, adapters and browser with deterministic synthetic upstream data. It never disables certificate validation or calls public mobility endpoints. It complements the live HTTP evidence job (actual upstream data, in-process FastAPI); neither proves Vercel service-to-service access. No credentials or deployed configuration changed.
