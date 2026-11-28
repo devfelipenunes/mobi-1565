@@ -1,6 +1,6 @@
 export const modes = ["bus","brt","tram","bicycle"] as const;
 export type VehicleMode = typeof modes[number];
-export type MapPoint = {id:string;longitude:number;latitude:number;mode?:VehicleMode};
+export type MapPoint = {id:string;longitude:number;latitude:number;mode?:VehicleMode;observation_count?:number};
 export type Sample = {state:"data"|"empty";points:MapPoint[];received_at:string|null};
 export function isMode(value:unknown):value is VehicleMode {
   return typeof value==="string" && (modes as readonly string[]).includes(value);
