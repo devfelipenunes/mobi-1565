@@ -1,0 +1,24 @@
+name: Core benchmark
+on:
+  pull_request:
+    paths: ['apps/api/scripts/benchmark_core.py','.github/workflows/core-benchmark.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: PYTHONPATH=. python scripts/benchmark_core.py | tee core-benchmark.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: core-benchmark
+          path: apps/api/core-benchmark.json
