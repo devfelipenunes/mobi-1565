@@ -9,13 +9,13 @@ test("historical workspace, review reload, simulated lifecycle and export",async
  await page.getByRole("button",{name:"Aprovar revisão"}).click();await expect(page.getByText("Decidido — simulação local")).toBeVisible();
  await page.reload();await page.getByRole("button",{name:"Observações individuais",exact:true}).click();await page.getByRole("button",{name:/Linha 483/}).click();await expect(page.getByText("Decidido — simulação local")).toBeVisible();
  await page.getByRole("button",{name:"Simular confirmação"}).click();await page.getByRole("button",{name:"Encerrar simulação"}).click();
- await page.getByRole("button",{name:"Avisos",exact:true}).click();await expect(page.getByText("Aviso de teste")).toBeVisible();await expect(page.getByText(/Encerrado ·/)).toBeVisible();
+ await page.getByRole("button",{name:"Investigações",exact:true}).click();await page.getByRole("button",{name:"Avisos",exact:true}).click();await expect(page.getByText("Aviso de teste")).toBeVisible();await expect(page.getByText(/Encerrado ·/)).toBeVisible();
  const dl=page.waitForEvent("download");await page.getByRole("button",{name:/Exportar decisões/}).click();expect((await dl).suggestedFilename()).toBe("decisoes-simuladas.csv");
 });
 test("reject produces no simulated notice and API failure is explicit",async({page})=>{
  await page.route("**/api/operations/investigations?*",route=>route.fulfill({json:response}));
  await page.goto("/gestao");await page.getByRole("button",{name:"Observações individuais",exact:true}).click();await page.getByRole("button",{name:/Linha 483/}).click();await page.getByLabel("Justificativa da revisão").fill("Insuficiente");await page.getByLabel("Texto opcional do aviso simulado").fill("Não publicar");await page.getByRole("button",{name:"Rejeitar",exact:true}).click();
- await page.getByRole("button",{name:"Avisos",exact:true}).click();await expect(page.getByText("Não publicar",{exact:true})).toHaveCount(0);
+ await page.getByRole("button",{name:"Investigações",exact:true}).click();await page.getByRole("button",{name:"Avisos",exact:true}).click();await expect(page.getByText("Não publicar",{exact:true})).toHaveCount(0);
  await page.unroute("**/api/operations/investigations?*");await page.route("**/api/operations/investigations?*",r=>r.fulfill({status:503,json:{state:"unavailable"}}));await page.reload();await expect(page.getByText("Catálogo indisponível. Nenhum resultado presumido.")).toBeVisible();
 });
 test("small viewport and keyboard navigation",async({page})=>{
@@ -25,6 +25,6 @@ test("small viewport and keyboard navigation",async({page})=>{
 
 test("one management shell for legacy routes",async({page})=>{
  for(const [path,tab] of [["/","Operação"],["/gestao","Operação"],["/historico","Visão geral"],["/passageiro","Avisos"],["/whatsapp","Avisos"]]){
-  await page.goto(path);await expect(page.getByTestId("cco-shell")).toHaveCount(1);await expect(page.getByRole("navigation",{name:"Seções do CCO"})).toBeVisible();await expect(page.getByRole("button",{name:tab,exact:true})).toHaveAttribute("aria-current","page");await expect(page.locator(".app-shell")).toHaveCount(0);
+  await page.goto(path);await expect(page.getByTestId("cco-shell")).toHaveCount(1);await expect(page.getByRole("navigation",{name:"Seções do CCO"})).toBeVisible();await expect(page.getByRole("button",{name:tab,exact:true})).toHaveAttribute("aria-current","page");await expect(page.getByRole("navigation",{name:"Seções do CCO"}).getByRole("button",{name:tab==="Visão geral"?"Operação":tab==="Avisos"?"Investigações":tab,exact:true})).toHaveAttribute("aria-current","page");await expect(page.locator(".app-shell")).toHaveCount(0);
  }
 });
