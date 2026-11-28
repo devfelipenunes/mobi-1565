@@ -1,5 +1,6 @@
 """Bounded static GTFS queries from an explicitly configured local snapshot."""
 import os
+from functools import lru_cache
 from zipfile import BadZipFile
 from pathlib import Path
 from itertools import islice
@@ -9,12 +10,25 @@ from .network import gtfs_lines, route_shapes
 from .line_catalog import catalog_page
 
 router=APIRouter(prefix="/v1/network")
+def _signature(stat):
+    return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+
+@lru_cache(maxsize=1)
+def _schedule_version(path, signature):
+    with Path(path).open("rb") as f:
+        if _signature(os.fstat(f.fileno())) != signature:
+            raise ValueError("GTFS changed before read")
+        body = f.read(32*1024*1024+1)
+        if _signature(os.fstat(f.fileno())) != signature:
+            raise ValueError("GTFS changed during read")
+    return Schedule(body, "gtfs:rio")
+
 def schedule():
     path=os.getenv("MOBILITY_GTFS_PATH")
     if not path: raise HTTPException(503,"GTFS snapshot not configured")
     try:
-        with Path(path).open("rb") as f: body=f.read(32*1024*1024+1)
-        return Schedule(body,"gtfs:rio")
+        resolved = Path(path).resolve(strict=True)
+        return _schedule_version(str(resolved), _signature(resolved.stat()))
     except (OSError,ValueError,BadZipFile): raise HTTPException(503,"GTFS snapshot unavailable")
 
 def page(rows,offset,limit):

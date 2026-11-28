@@ -1,5 +1,6 @@
 """Historical evidence drilldown; no incident confirmation or passenger inference."""
-import base64,gzip,hashlib,io,json,math
+import json,math
+from .snapshot_files import verified_raw
 from collections import Counter,defaultdict
 from datetime import datetime
 from functools import lru_cache
@@ -13,9 +14,8 @@ from .investigation_snapshot import RAW_SHA256 as LONG_SHA
 router=APIRouter(prefix="/v1/operations/drilldown")
 @lru_cache(maxsize=1)
 def data():
-    if not 0<RAW_BYTES<=6*1024*1024 or len(PACKED)>1500000:raise ValueError("drill bounds")
-    with gzip.GzipFile(fileobj=io.BytesIO(base64.b64decode(PACKED,validate=True))) as z:raw=z.read(RAW_BYTES+1)
-    if len(raw)!=RAW_BYTES or hashlib.sha256(raw).hexdigest()!=RAW_SHA256:raise ValueError("drill hash")
+    # Preserve the existing embedded-asset contract until an explicit external migration.
+    raw=verified_raw(PACKED,RAW_SHA256,RAW_BYTES,6*1024*1024,1500000,directory="")
     d=json.loads(raw);s=summary()
     if d["schema_version"]!=1 or d["kind"]!="historical_operational_drilldown" or d["historical_only"] is not True or d["sources"]!=s["source_sha256"]:raise ValueError("drill source")
     eps={x["id"]:x for x in s["short_episodes"]};members=defaultdict(list);ids=set()
