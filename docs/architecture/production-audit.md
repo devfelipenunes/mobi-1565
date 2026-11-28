@@ -1,0 +1,5 @@
+# Production audit — 28 November 2026
+Target: https://mobi-1565-six.vercel.app, production commit 22afe3b. Bounded read-only tests, no high-volume load, no configuration changes.
+Initial hosted checks: dashboard, health, backend-health, historical evidence HTTP 200; GTFS lines 503 (snapshot absent); live vehicle sample 503 (disabled by design); invalid mode 400; direct backend and Swagger 404.
+P0: ship versioned GTFS line catalog, validate line bridge contract, improve disabled live control and data freshness semantics. P0: avoid eager second WebGL map in collapsed live sample; observe one map instance until explicitly opened. P0: verify public browser access and map provider. P1: cache immutable historical evidence, preserve selection state and map viewport, keyboard navigation and accessible coordinates table. P1: real event candidates with provenance, replay and human approval. P1: CI perf baselines (lab LCP, CLS, resource count, API median; not field p75 or INP). P2: persistent metrics and controlled load test against our own mock data, never flood public transit upstreams.
+No production writes or external provider rate-limit changes in this audit branch.
