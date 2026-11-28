@@ -1,7 +1,8 @@
 import {timingSafeEqual} from "node:crypto";
 import {backendBase} from "../../../lib/backend-url.ts";
 export const dynamic="force-dynamic";
-export const maxDuration=15;
+import {investigate,toolRequest,projectTool,type EpisodeScope} from "../../../lib/cco-investigation-agent.ts";
+export const maxDuration=30;
 function authorized(req:Request,expected:string){const actual=req.headers.get("authorization")??"";const a=Buffer.from(actual),b=Buffer.from("Bearer "+expected);return expected.length>=32&&a.length===b.length&&timingSafeEqual(a,b);}
 export async function POST(req:Request){const send=(body:unknown,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store"}});try{
  const text=await req.text();if(text.length>512)return send({state:"invalid_request"},400);const body=JSON.parse(text);if(!body||typeof body!=="object"||Object.keys(body).join(",")!=="id"||typeof body.id!=="string"||!/^[a-f0-9]{24}$/.test(body.id))return send({state:"invalid_request"},400);
@@ -10,5 +11,16 @@ export async function POST(req:Request){const send=(body:unknown,status=200)=>Re
  const fallback=(reason:string)=>send({mode:"rules",id:d.id,snapshot_sha256:d.snapshot_sha256,reason,text:context.hypotheses.map((h:{evidence:string;action:string})=>h.evidence+" "+h.action).join("\n\n")});
  const access=process.env.CCO_ANALYSIS_TOKEN??"",apiKey=process.env.AI_GATEWAY_API_KEY,model=process.env.CCO_ANALYSIS_MODEL;
  if(!access||!apiKey||!model||!/^anthropic\/[a-z0-9.-]+$/.test(model)||!authorized(req,access))return fallback("IA não habilitada ou acesso autorizado ausente");
- try{const result=await fetch("https://ai-gateway.vercel.sh/v1/chat/completions",{method:"POST",headers:{Authorization:"Bearer "+apiKey,"Content-Type":"application/json"},body:JSON.stringify({model,max_tokens:450,messages:[{role:"system",content:"Resuma em português brasileiro as hipóteses e ações fornecidas. Não introduza fatos, não afirme causa comprovada, não estime frota, multa ou impacto financeiro. Use motivo a investigar, alternativas, recomendação e o que confirmar. A decisão é humana."},{role:"user",content:JSON.stringify(context)}]}),signal:AbortSignal.timeout(7500)});if(!result.ok)return fallback("Gateway indisponível");const x=await result.json();const output=x.choices?.[0]?.message?.content;if(typeof output!=="string"||!output.trim()||output.length>5000)return fallback("Resposta incompatível");return send({mode:"ai",id:d.id,snapshot_sha256:d.snapshot_sha256,text:output,reason:"Resumo generativo, sujeito a revisão humana"});}catch{return fallback("Gateway indisponível");}
+ try{
+ const scope:EpisodeScope={id:d.id,line:d.line,date:d.date,direction:d.direction,snapshot_sha256:d.snapshot_sha256};
+ const deadline=AbortSignal.timeout(22000);
+ const result=await investigate(context,async payload=>{
+  const response=await fetch("https://ai-gateway.vercel.sh/v1/chat/completions",{method:"POST",headers:{Authorization:"Bearer "+apiKey,"Content-Type":"application/json"},body:JSON.stringify({model,...payload}),signal:AbortSignal.any([deadline,AbortSignal.timeout(8500)])});
+  if(!response.ok)throw Error("gateway");return response.json();
+ },async name=>{
+  const response=await fetch(toolRequest(base,scope,name),{cache:"no-store",redirect:"error",signal:AbortSignal.any([deadline,AbortSignal.timeout(4000)])});
+  if(!response.ok)throw Error("tool unavailable");return projectTool(await response.json(),scope,name);
+ });
+ return send({mode:"ai",id:d.id,snapshot_sha256:d.snapshot_sha256,text:result.text,trace:result.trace,reason:"Investigação assistida por ferramentas, sujeita a revisão humana"});
+ }catch{return fallback("Investigação com IA indisponível ou evidência incompatível");}
  }catch{return send({state:"invalid_or_unavailable"},400);}}

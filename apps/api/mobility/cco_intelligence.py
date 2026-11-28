@@ -47,6 +47,26 @@ def _time(s):
 def _distance(a,b):
     return hypot((a[0]-b[0])*111320*cos(radians((a[1]+b[1])/2)),(a[1]-b[1])*110540)
 
+def related_short_evidence(e, members):
+    # Same date, line, direction, shape, stop and sequence; proximity is not cause.
+    from .cco_drilldown import data as short_data, SOURCE_RUN as short_source, RAW_SHA256 as short_sha
+    _, episodes, short_members = short_data()
+    keys=defaultdict(list)
+    for m in members:
+        keys[(m["shape_id"],m["stop_id"],str(m["stop_sequence"]))].append((_time(m["start_utc"]),_time(m["end_utc"]),m["id"]))
+    matched=[];matched_long=set();stops=set()
+    for sid,short in episodes.items():
+        if short["date"]!=e["date"] or short["line"]!=e["line"] or str(short["direction"])!=str(e["direction_id"]):continue
+        for m in short_members[sid]:
+            candidates=keys.get((short["shape_id"],m["stop_id"],str(m["stop_sequence"])),[])
+            near=[(max(0,a-m["end_epoch"],m["start_epoch"]-b),mid) for a,b,mid in candidates]
+            near=[(gap,mid) for gap,mid in near if gap<=300]
+            if not near:continue
+            matched_long.update(mid for _,mid in near);stops.add(m["stop_id"])
+            matched.append({"id":m["id"],"short_episode_id":sid,"stop_id":m["stop_id"],"gap_s":min(gap for gap,_ in near)})
+    matched.sort(key=lambda m:(m["gap_s"],m["id"]))
+    return {"source_run":short_source,"snapshot_sha256":short_sha,"matched_short_observations":len(matched),"matched_long_observations":len(matched_long),"distinct_stops":len(stops),"short_components":len({m["short_episode_id"] for m in matched}),"items":matched[:25],"scope":"same_day_line_direction_shape_stop_sequence_within_300_seconds","limitations":"Temporal proximity only; no confirmed bunching, vehicle identity, fleet or cause."}
+
 @router.get("/episode-guidance")
 def episode_guidance(id:str=Query(min_length=24,max_length=24,pattern="^[a-f0-9]{24}$")):
     d,items,episodes=_catalog()
@@ -60,8 +80,9 @@ def episode_guidance(id:str=Query(min_length=24,max_length=24,pattern="^[a-f0-9]
         a,b=_time(x["start_utc"]),_time(x["end_utc"])
         if any(max(0,a-end,start-b)<=1200 and _distance(point,coords[x["stop_id"]])<=1500 for point,start,end in own):nearby.add(x["line"])
     dates=sorted({x["date"] for x in d["items"] if x["line"]==e["line"] and x["direction_id"]==e["direction_id"]})
-    hypotheses=[{"code":"shared_corridor","level":"investigate" if len(nearby)>=2 else "insufficient","evidence":f"{len(nearby)} outras linhas com candidatos até 1,5 km e 20 min dos intervalos do episódio.","action":"Conferir ocorrências viárias em fonte independente; proximidade não demonstra causa comum."},{"code":"recurrence","level":"investigate" if len(dates)==3 else "insufficient","evidence":f"Candidatos na linha e sentido em {len(dates)}/3 dias observados.","action":"Revisar programação e cobertura com a operadora; recorrência não prova causa."},{"code":"fleet_bunching_travel","level":"unavailable","evidence":"Os quadros GPS não preservam trajetórias individuais nem frota planejada comparável.","action":"Solicitar sequência de veículos, quadro de horários e tempo de ciclo antes de sugerir intervenção."}]
-    return {"kind":"episode_hypotheses","historical_only":True,"id":id,"snapshot_sha256":RAW_SHA256,"source_run":SOURCE_RUN,"date":e["date"],"line":e["line"],"direction":e["direction_id"],"observations":len(members),"nearby_lines":sorted(nearby),"recurrence_days":dates,"hypotheses":hypotheses,"points":[{"id":k,"longitude":coords[k][0],"latitude":coords[k][1],"observation_count":n} for k,n in sorted(Counter(x["stop_id"] for x in members).items())],"analysis_mode":"deterministic","conclusion":"human_review_required"}
+    short=related_short_evidence(e,members)
+    hypotheses=[{"code":"shared_corridor","level":"investigate" if len(nearby)>=2 else "insufficient","evidence":f"{len(nearby)} outras linhas com candidatos até 1,5 km e 20 min dos intervalos do episódio.","action":"Conferir ocorrências viárias em fonte independente; proximidade não demonstra causa comum."},{"code":"recurrence","level":"investigate" if len(dates)==3 else "insufficient","evidence":f"Candidatos na linha e sentido em {len(dates)}/3 dias observados.","action":"Revisar programação e cobertura com a operadora; recorrência não prova causa."},{"code":"fleet_bunching_travel","level":"investigate" if short["distinct_stops"]>=2 else "insufficient" if short["matched_short_observations"] else "unavailable","evidence":f'{short["matched_short_observations"]} intervalos curtos associados por contexto e proximidade de até 5 min, em {short["distinct_stops"]} paradas. Não comprova comboio; frota e tempo de ciclo seguem sem confirmação.',"action":"Conferir sequência de veículos e registros de despacho antes de concluir comboio ou sugerir intervenção."}]
+    return {"kind":"episode_hypotheses","historical_only":True,"id":id,"snapshot_sha256":RAW_SHA256,"source_run":SOURCE_RUN,"date":e["date"],"line":e["line"],"direction":e["direction_id"],"observations":len(members),"nearby_lines":sorted(nearby),"recurrence_days":dates,"hypotheses":hypotheses,"related_short":short,"points":[{"id":k,"longitude":coords[k][0],"latitude":coords[k][1],"observation_count":n} for k,n in sorted(Counter(x["stop_id"] for x in members).items())],"analysis_mode":"deterministic","conclusion":"human_review_required"}
 
 from statistics import median
 @router.get("/planning-profile")
