@@ -1,0 +1,26 @@
+name: CCO minute frame materialization
+on:
+  pull_request:
+    paths: ['research/cco_minute_frames.py', '.github/workflows/cco-minute-materialize.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cco-minute-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  materialize:
+    strategy:
+      matrix:
+        segment: [0, 1, 2, 3, 4]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m research.cco_minute_frames ${{ matrix.segment }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cco-minute-${{ matrix.segment }}
+          path: cco_minute_asset_${{ matrix.segment }}.py
