@@ -142,3 +142,7 @@
 .secondaryNav:empty{display:none}.secondaryNav{min-height:42px}.secondaryNav button{min-height:36px}.secondaryNav button[aria-current=page]{font-weight:700}.help{margin-top:10px}
 
 .secondaryNav:has(button:only-child){display:none}
+.account .program{display:flex!important;align-items:center;gap:10px;grid-template-columns:none}
+.cityLogo{height:30px;width:auto;display:block}
+.account .program small{font-size:10.5px;line-height:1.25;text-align:left;color:#ffffffc2;border-left:1px solid #ffffff40;padding-left:10px}
+@media (max-width:760px){.account .program small{display:none}.cityLogo{height:24px}}
