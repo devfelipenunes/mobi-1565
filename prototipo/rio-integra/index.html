@@ -70,7 +70,14 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 #map{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
 #map:active{cursor:grabbing}
 .mo{position:absolute;z-index:2;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.mo.tl{top:12px;left:12px;padding:4px;display:flex;gap:2px}
+.mo.tl{top:12px;left:12px;padding:6px;display:flex;flex-direction:column;gap:6px;max-width:calc(100% - 80px)}
+.mo.tl .lyr{display:flex;gap:2px;flex-wrap:wrap}
+.mo.tl .flt{display:flex;gap:4px;flex-wrap:wrap}
+.mo.tl .flt input,.mo.tl .flt select{height:28px;border:1px solid var(--line);border-radius:7px;padding:0 8px;font:12px var(--f);color:var(--fg);background:#fff;min-width:0}
+.mo.tl .flt input{width:120px}
+.mo.tl .flt input:focus,.mo.tl .flt select:focus{outline:none;border-color:var(--pri)}
+.mf-s{display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--muted);padding:0 4px}
+.mf-s button{color:var(--pri);font-weight:600;font-size:11.5px;text-decoration:underline}
 .mo.tl button{font-size:12px;padding:5px 10px;border-radius:7px;color:var(--muted);font-weight:500}
 .mo.tl button.on{background:var(--rio);color:#fff}
 .mo.tr{top:12px;right:12px;display:flex;flex-direction:column;padding:3px}
@@ -433,11 +440,15 @@ a{color:var(--pri)}
   <div class="main">
     <div class="card mapcard">
       <canvas id="map" aria-label="Mapa do Rio com a rede de ônibus, veículos e eventos"></canvas>
-      <div class="mo tl" id="layers"><button class="on" data-l="rede">Linhas</button><button class="on" data-l="bus">Ônibus</button><button class="on" data-l="ev">Eventos</button><button data-l="fav">Favelas</button></div>
+      <div class="mo tl" id="layers"><div class="lyr"><button class="on" data-l="rede">Linhas</button><button class="on" data-l="bus">Ônibus</button><button class="on" data-l="ev">Eventos</button><button data-l="fav">Favelas</button></div>
+        <div class="flt"><input id="mf-l" list="mf-ll" placeholder="Linha, ex.: 721" aria-label="Filtrar por linha" autocomplete="off"><datalist id="mf-ll"></datalist>
+        <select id="mf-op" aria-label="Filtrar por operadora"><option value="">Todas as operadoras</option><option>Internorte</option><option>Intersul</option><option>Santa Cruz</option><option>Transcarioca</option></select>
+        <select id="mf-g" aria-label="Filtrar eventos por gravidade"><option value="">Toda gravidade</option><option value="crítica">Só críticos</option><option value="alta">Críticos e altos</option></select></div>
+        <div class="mf-s"><span id="mf-s"></span><button id="mf-x" hidden>Limpar filtros</button></div></div>
       <div class="hintmap" id="hintmap">Clique numa linha para ver o detalhe</div>
       <div class="mo tr"><button id="zin" aria-label="Aproximar">+</button><button id="zout" aria-label="Afastar">−</button><button id="zre" aria-label="Enquadrar a cidade" style="font-size:13px">⤢</button></div>
       <div class="mo bl"><span style="color:var(--muted);font-weight:600">Gravidade</span><span><i style="background:var(--crit)"></i>crítica</span><span><i style="background:var(--alta)"></i>alta</span><span><i style="background:var(--media)"></i>média</span><span><i style="background:var(--baixa)"></i>baixa</span></div>
-      <div class="mo br"><span class="live"></span>replay <b id="clk">10:00</b> · sáb A</div>
+      <div class="mo br" style="display:none"><b id="clk">10:00</b></div>
       <div class="tip" id="tip"></div>
       <div class="pop" id="pop" role="dialog" aria-label="Detalhe no mapa"></div>
       <aside class="drawer" id="drawer" aria-label="Detalhe da linha">
@@ -649,7 +660,7 @@ function drawInset() {
 function roundRect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
 function path(c, arr, close) { c.beginPath(); for (let i = 0; i < arr.length; i += 2) { const p = scr(arr[i], arr[i + 1]); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } if (close) c.closePath(); }
 function drawBase() {
-  const key = [W, H, V.s.toFixed(2), V.x.toFixed(1), V.y.toFixed(1), LY.rede, LY.fav, S.linha].join();
+  const key = [W, H, V.s.toFixed(2), V.x.toFixed(1), V.y.toFixed(1), LY.rede, LY.fav, S.linha, MF.l, MF.op].join();
   if (key === baseKey && baseC) return; baseKey = key;
   baseC = baseC || document.createElement("canvas"); baseC.width = cv.width; baseC.height = cv.height;
   const c = baseC.getContext("2d"); c.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -678,7 +689,7 @@ function drawBase() {
   }
   if (LY.rede) {
     c.strokeStyle = css("--net"); c.lineWidth = 1; c.lineJoin = "round"; c.beginPath();
-    for (const l of M.lines) for (let i = 0; i < l.length; i += 2) { const p = scr(l[i], l[i + 1]); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }
+    M.lines.forEach((l, k) => { if (!linOk(M.rserv[k])) return; for (let i = 0; i < l.length; i += 2) { const p = scr(l[i], l[i + 1]); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } });
     c.stroke();
   }
   if (S.linha) {
@@ -694,15 +705,31 @@ function busPos() {
   return out;
 }
 let evPts = [];
+/* filtros do mapa */
+const MF = { l: "", op: "", g: "" };
+function linOk(serv) { if (MF.l && serv !== MF.l) return false; if (MF.op && (D.linhas[serv] || {}).operadora !== MF.op) return false; return true; }
+function busOk(id) { return (!MF.l && !MF.op) || linOk(M.serv[id]); }
+function evOk(e) { if (MF.l && e.servico !== MF.l) return false; if (MF.op && e.operadora !== MF.op) return false; if (MF.g === "crítica" && e.gravidade !== "crítica") return false; if (MF.g === "alta" && !(e.gravidade === "crítica" || e.gravidade === "alta")) return false; return true; }
+function aplicaFiltro() {
+  const v = $("#mf-l").value.trim().toUpperCase(), ok = D && D.linhas[v];
+  MF.l = ok ? v : ""; MF.op = $("#mf-op").value; MF.g = $("#mf-g").value; baseKey = "";
+  $("#mf-x").hidden = !(MF.l || MF.op || MF.g);
+  if (MF.l) { closePop(); S.linha = MF.l; focusLine(MF.l); } else if (!v && S.linha && !$("#drawer").classList.contains("on")) S.linha = null;
+}
+$("#mf-l").addEventListener("focus", () => { const dl = $("#mf-ll"); if (!dl.children.length && D) dl.innerHTML = Object.keys(D.linhas).sort((a, b) => a.localeCompare(b, "pt", { numeric: true })).map(k => `<option value="${esc(k)}">${esc(D.linhas[k].nome || "")}</option>`).join(""); });
+$("#mf-l").addEventListener("input", aplicaFiltro); $("#mf-op").onchange = aplicaFiltro; $("#mf-g").onchange = aplicaFiltro;
+$("#mf-x").onclick = () => { $("#mf-l").value = ""; $("#mf-op").value = ""; $("#mf-g").value = ""; S.linha = null; aplicaFiltro(); fit(); };
+["pointerdown", "wheel"].forEach(t => $("#layers").addEventListener(t, ev => ev.stopPropagation()));
 function drawMap(now) {
   if (!W) resize(); if (!W || !view) return;
   drawBase();
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(baseC, 0, 0); cx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const pos = busPos(), sel = [];
+  const pos = busPos(), sel = []; let nB = 0;
   const rb = Math.max(1.6, Math.min(3.2, V.s / 700));
   cx.fillStyle = css("--bus"); cx.globalAlpha = .75;
   for (const [id, lon, lat] of pos) {
     const p = scr(lon, lat); if (p[0] < -5 || p[1] < -5 || p[0] > W + 5 || p[1] > H + 5) continue;
+    if (!busOk(id)) continue; nB++;
     if (S.linha && M.serv[id] === S.linha) { sel.push(p); continue; }
     if (LY.bus) { cx.beginPath(); cx.arc(p[0], p[1], rb, 0, 7); cx.fill(); }
   }
@@ -710,7 +737,8 @@ function drawMap(now) {
   for (const p of sel) { cx.beginPath(); cx.arc(p[0], p[1], 5.5, 0, 7); cx.fillStyle = css("--rio"); cx.fill(); cx.lineWidth = 2; cx.strokeStyle = "#fff"; cx.stroke(); }
   const cor = { "crítica": css("--crit"), "alta": css("--alta"), "média": css("--media"), "baixa": css("--baixa") };
   evPts = [];
-  const vis = LY.ev ? visiveis().filter(e => e.lat != null && !S.decisoes[e.id_evento] && e.tipo !== "duplicado") : [];
+  const vis = LY.ev ? visiveis().filter(e => e.lat != null && !S.decisoes[e.id_evento] && e.tipo !== "duplicado" && evOk(e)) : [];
+  if (MF.l || MF.op || MF.g) $("#mf-s").textContent = `${nB.toLocaleString("pt-BR")} ônibus · ${vis.length} eventos`; else $("#mf-s").textContent = "";
   for (const e of vis) {
     const p = scr(e.lon, e.lat); evPts.push([p, e]);
     const c = cor[e.gravidade], r0 = e.gravidade === "crítica" ? 6 : e.gravidade === "alta" ? 5 : 4;
@@ -749,6 +777,7 @@ function hitLine(mx, my) {
   if (!LY.rede && !S.linha) return null;
   let best = null, bd = 120;
   for (let k = 0; k < M.lines.length; k++) {
+    if (!linOk(M.rserv[k])) continue;
     const l = M.lines[k]; let px = 0, py = 0;
     for (let i = 0; i < l.length; i += 2) {
       const x = (l[i] - view.lon0) * V.s + V.x, y = (view.lat0 - l[i + 1]) * KY * V.s + V.y;
@@ -892,11 +921,12 @@ const nf = n => n.toLocaleString("pt-BR");
 function renderPlan() {
   $$("#pl-sw .f").forEach(b => b.classList.toggle("on", b.dataset.p === PL.aba));
   $("#pl-fav").hidden = PL.aba !== "fav"; $("#pl-lin").hidden = PL.aba !== "lin"; $("#pl-con").hidden = PL.aba !== "con";
-  if (PL.aba === "lin") { const sg = sugestoesPlan(); const g = sg.reduce((a, x) => a + x.ganho, 0);
-    $("#pl-k").innerHTML = `<div class="stat"><div class="eyebrow">Linhas acima do planejado</div><div class="v">${sg.length}</div><div class="s">espera a mais acima de 3 min</div></div>
-      <div class="stat"><div class="eyebrow">Espera a menos estimada</div><div class="v">${fmt(g / Math.max(1, sg.length))} min</div><div class="s">em média nas linhas com sugestão</div></div>
-      <div class="stat"><div class="eyebrow">Ônibus remanejados</div><div class="v">${sg.reduce((a, x) => a + (x.mov ? x.mov.n : 0), 0)}</div><div class="s">dentro da mesma operadora, sem frota nova</div></div>
-      <div class="stat"><div class="eyebrow">Com favela de acesso fraco perto</div><div class="v">${sg.filter(x => x.fav.n).length}</div><div class="s">linhas candidatas a ponto novo ou alimentadora</div></div>`; }
+  if (PL.aba === "lin") { const sg = sugestoesPlan(), w = sg.filter(x => x.depois != null && x.ganho > 0), av = f => w.reduce((a, x) => a + f(x), 0) / Math.max(1, w.length);
+    const antes = av(x => x.m.r - x.m.p), dep = av(x => Math.max(0, x.depois)), gan = av(x => x.ganho), top = w.slice().sort((a, b) => b.ganho - a.ganho)[0];
+    $("#pl-k").innerHTML = `<div class="stat crit"><div class="eyebrow">Espera a mais nas linhas críticas</div><div class="v">${fmt(antes)} → ${fmt(dep)} min</div><div class="s">−${Math.round((1 - dep / antes) * 100)}% em média, em ${w.length} linhas</div></div>
+      <div class="stat"><div class="eyebrow">Por viagem</div><div class="v">−${fmt(gan)} min</div><div class="s">de espera em média${top ? `; até −${fmt(top.ganho)} min na ${esc(top.n)}` : ""}</div></div>
+      <div class="stat"><div class="eyebrow">Por ano, para quem usa todo dia</div><div class="v">≈ ${Math.round(gan * 2 * 250 / 60)} h</div><div class="s">a menos esperando no ponto (2 viagens/dia × 250 dias)</div></div>
+      <div class="stat"><div class="eyebrow">Ônibus novos</div><div class="v">0</div><div class="s">${sg.reduce((a, x) => a + (x.mov ? x.mov.n : 0), 0)} remanejado · ${w.filter(x => x.tipo === "reg").length} linhas só com regularidade</div></div>`; }
   else if (!FAV) { $("#pl-k").innerHTML = '<div class="stat"><div class="s">Dados de favelas indisponíveis.</div></div>'; }
   else {
     const tot = FAV.reduce((a, f) => a + f.pop, 0), sem = FAV.filter(f => f.cls === "sem"), fr = FAV.filter(f => f.cls === "fraco");
@@ -977,7 +1007,7 @@ function sugestoesPlan() {
         const md = mediaSent(DL), rN = m.r * v / (v + k), rD = md.r * vd / (vd - k);
         mov = { de: dk, n: k, antes: md.r - md.p, depois: rD - md.p, deNome: DL.nome };
         depois = rN - m.p; ganho = m.r - rN;
-      } else if (tipo === "reg") { const rN = m.p + (m.r - m.p) * .5; depois = rN - m.p; ganho = m.r - rN; }
+      } else if (tipo === "reg" && m.r > m.p) { const rN = m.p + (m.r - m.p) * .5; depois = rN - m.p; ganho = m.r - rN; }
     }
     return { n, L, m, causa: causaL, acao, tipo, mov, depois, ganho, fav: favPerto(n), nev: evs.length };
   }).filter(x => x.m);
