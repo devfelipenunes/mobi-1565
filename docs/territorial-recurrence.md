@@ -1,0 +1,2 @@
+# R12 — territorial recurrence
+Join eligible nominal intervals to exact GTFS stop coordinates. Compare local 1km cells and cell/30-minute start cohorts across three windows, min 20 intervals and 3 stops per group-day; train on first two windows, compare third, disclose retrospective common-population restriction. No official neighborhood attribution, passenger demand, or confirmed events. Keep rows for future investigation and map only after validating result.
