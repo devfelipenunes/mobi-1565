@@ -1,0 +1,2 @@
+# Versioned GTFS catalog
+Actual public schedule archive from https://dados.mobilidade.rio/gtfs/schedule, SHA256 a99f925460e7628b6eeecb9952430542c06b3e2800afa8ba7f9765fd2e6f26f1, captured 2026-11-28T15:31:51.681867+00:00, 494 unique route IDs. CI run https://github.com/devfelipenunes/mobi-1565/actions/runs/46160327514. Static catalog, not live service or direction coverage. Used only when MOBILITY_GTFS_PATH is absent; invalid configured archives still fail explicitly. Pagination 25 in frontend and max 200 in API. Cached read-only responses.

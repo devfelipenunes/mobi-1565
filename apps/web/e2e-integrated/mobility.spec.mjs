@@ -6,6 +6,9 @@ test("Next bridge to actual FastAPI over TLS",async({request,page})=>{
   const evidence=await request.get("/api/operations/evidence");
   expect(evidence.status()).toBe(200);
   expect((await evidence.json()).totals.intervals).toBe(123111);
+  const lines=await request.get("/api/operations/lines");
+  expect(lines.status()).toBe(200);
+  expect((await lines.json()).total).toBe(494);
   for(const mode of ["bus","brt","tram","bicycle"]){
     const r=await request.get("/api/vehicles?mode="+mode);
     expect(r.status()).toBe(200);

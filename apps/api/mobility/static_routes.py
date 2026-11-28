@@ -6,6 +6,7 @@ from itertools import islice
 from fastapi import APIRouter, HTTPException, Query
 from .adapters.gtfs import Schedule
 from .network import gtfs_lines, route_shapes
+from .line_catalog import catalog_page
 
 router=APIRouter(prefix="/v1/network")
 def schedule():
@@ -28,6 +29,7 @@ def stops(offset:int=Query(0,ge=0,le=100000),limit:int=Query(50,ge=1,le=200)):
 
 @router.get("/lines")
 def lines(offset:int=Query(0,ge=0,le=100000),limit:int=Query(50,ge=1,le=200)):
+    if not os.getenv("MOBILITY_GTFS_PATH"): return catalog_page(offset,limit)
     try: rows,more=page(gtfs_lines(schedule()),offset,limit)
     except (ValueError,KeyError,BadZipFile): raise HTTPException(503,"invalid GTFS line data")
     return {"items":[{"id":r.ref.identifier,"namespace":r.ref.namespace,"short_name":r.short_name,"long_name":r.long_name,"route_type":r.route_type} for r in rows],"has_more":more,"offset":offset,"static":True}
