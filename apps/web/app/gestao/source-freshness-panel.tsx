@@ -3,7 +3,7 @@ import {useEffect,useState} from "react";
 import styles from "./workspace.module.css";
 type Source={mode:string;state:string;collected_at:string|null;last_observed_at:string|null;age_seconds:number|null;records_received:number;records_rejected:number;providers:Record<string,string>};
 const names:Record<string,string>={bus:"Ônibus",brt:"BRT",tram:"VLT"};
-const states:Record<string,string>={observed:"Consulta concluída (cobertura não verificada)",pending:"Fornecedor pendente",incomplete:"Consulta incompleta",invalid:"Dados inválidos",unavailable:"Fonte indisponível",not_collected:"Ainda não coletado"};
+const states:Record<string,string>={observed:"Consulta concluída (cobertura não verificada)",pending:"Fornecedor pendente",incomplete:"Consulta incompleta",invalid:"Dados inválidos",rate_limited:"Limite de requisições atingido",unavailable:"Fonte indisponível",not_collected:"Ainda não coletado"};
 export function SourceFreshnessPanel(){
   const [data,setData]=useState<Source[]|null>(null),[message,setMessage]=useState("Consultando estado do coletor…"),[reload,setReload]=useState(0);
   useEffect(()=>{const c=new AbortController();setData(null);setMessage("Consultando estado do coletor…");

@@ -43,7 +43,7 @@ def minute_summary(db,mode,start,end,cutoff):
         a=latest.get(k)
         frames.append({"minute":k,"state":a[1] if a else "not_collected",
            "collected_at":a[2] if a else None,"received":a[3] if a else None,
-           "rejected":a[4] if a else None,"unique_observations":counts.get(k) if k in counts else (0 if a and a[1]=="observed" else None)})
+           "rejected":a[4] if a else None,"unique_observations":counts.get(k) if k in counts else None})
         t+=timedelta(minutes=1)
     return {"kind":"receipt_causal_collection_summary","mode":mode,"cutoff":stamp(cutoff),
        "coverage_verified":False,"metric_scope":"stored telemetry observations, not fleet or stop arrivals","frames":frames}
