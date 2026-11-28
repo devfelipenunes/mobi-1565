@@ -1,3 +1,4 @@
+import {upstreamFailure} from "../../../lib/upstream-error.ts";
 import {backendBase} from "../../../lib/backend-url.ts";
 import {parseOverview,parseDetail,parseSources} from "../../../lib/backend-first.ts";
 export const dynamic="force-dynamic";
@@ -8,7 +9,7 @@ export async function GET(req:Request){
  try{const base=backendBase();if(!base)return send({state:"not_configured"},503);
  const path=view==="overview"?"v1/operations/investigations":view==="candidate"?"v1/operations/investigations/candidates/"+id:view==="episode"?"v1/operations/investigations/episodes/"+id:view==="sources"?"v1/sources":"version";
  const r=await fetch(new URL(path,base),{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(4000)});
- if(!r.ok)return send({state:"unavailable"},r.status===404?404:502);
+ if(!r.ok)return upstreamFailure(r);
  const d=await r.json();
  if(view==="overview")return send(parseOverview(d),200);
  if(view==="candidate"||view==="episode")return send(parseDetail(d,view,id),200);
