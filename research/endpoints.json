@@ -1,0 +1,92 @@
+[
+  {
+    "id": "its.bus",
+    "url": "https://its.mobilidade.rio/v1/geolocalizacao/veiculos?modo=onibus&limit=5",
+    "kind": "its"
+  },
+  {
+    "id": "its.brt",
+    "url": "https://its.mobilidade.rio/v1/geolocalizacao/veiculos?modo=brt&limit=5",
+    "kind": "its"
+  },
+  {
+    "id": "its.vlt",
+    "url": "https://its.mobilidade.rio/v1/geolocalizacao/veiculos?modo=vlt&limit=5",
+    "kind": "its"
+  },
+  {
+    "id": "its.health",
+    "url": "https://its.mobilidade.rio/healthz",
+    "kind": "health"
+  },
+  {
+    "id": "its.ready",
+    "url": "https://its.mobilidade.rio/readyz",
+    "kind": "health"
+  },
+  {
+    "id": "its.openapi",
+    "url": "https://its.mobilidade.rio/openapi.json",
+    "kind": "openapi"
+  },
+  {
+    "id": "gtfs.schedule",
+    "url": "https://dados.mobilidade.rio/gtfs/schedule",
+    "kind": "zip"
+  },
+  {
+    "id": "gtfs.bus",
+    "url": "https://dados.mobilidade.rio/gtfs/realtime/onibus/vehicle-positions",
+    "kind": "protobuf"
+  },
+  {
+    "id": "gtfs.brt",
+    "url": "https://dados.mobilidade.rio/gtfs/realtime/brt/vehicle-positions",
+    "kind": "protobuf"
+  },
+  {
+    "id": "gbfs.info",
+    "url": "https://riodejaneiro.publicbikesystem.net/customer/gbfs/v3.0/station_information",
+    "kind": "stations"
+  },
+  {
+    "id": "gbfs.status",
+    "url": "https://riodejaneiro.publicbikesystem.net/customer/gbfs/v3.0/station_status",
+    "kind": "stations"
+  },
+  {
+    "id": "gis.metro",
+    "url": "https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Transporte_Trafego/Transporte_publico/FeatureServer/19/query?where=1%3D1&outFields=nome&resultRecordCount=2&outSR=4326&f=json",
+    "kind": "features"
+  },
+  {
+    "id": "gis.brt",
+    "url": "https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Hosted/Trajetos_BRT/FeatureServer/1/query?where=1%3D1&returnCountOnly=true&f=json",
+    "kind": "count"
+  },
+  {
+    "id": "gis.cycle",
+    "url": "https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Transporte_Trafego/Rede_Cicloviaria/MapServer/0/query?where=1%3D1&returnCountOnly=true&f=json",
+    "kind": "count"
+  },
+  {
+    "id": "gis.rain",
+    "url": "https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Geotecnia/Estacoes_AlertaRio/FeatureServer/0/query?where=1%3D1&returnCountOnly=true&f=json",
+    "kind": "count"
+  },
+  {
+    "id": "ckan.transport",
+    "url": "https://dadosabertos.rj.gov.br/api/3/action/package_search?q=transporte&rows=1",
+    "kind": "ckan"
+  },
+  {
+    "id": "osrm.route",
+    "url": "https://router.project-osrm.org/route/v1/driving/-43.20,-22.91;-43.18,-22.95?overview=false",
+    "kind": "osrm"
+  },
+  {
+    "id": "weather.current",
+    "url": "https://api.open-meteo.com/v1/forecast?latitude=-22.91&longitude=-43.20&current=temperature_2m,precipitation",
+    "kind": "weather"
+  }
+]
