@@ -14,6 +14,7 @@ function Ruler({interval,tone,label}:{interval:number;tone:"asis"|"tobe";label:s
 
 /** Hoje × proposta a partir do intervalo observado contra o programado. Só premissas declaradas, sem demanda nem custo. */
 export function AsIsToBe({observedS,nominalS,affected,eligible,recurrence,scenario,onScenario}:{observedS:number;nominalS:number;affected:number;eligible:number;recurrence:number;scenario:number;onScenario:(n:number)=>void}){
+ if(!Number.isFinite(observedS)||!Number.isFinite(nominalS)||observedS<=0||nominalS<=0||observedS<nominalS||!Number.isFinite(scenario)||scenario<0||scenario>100||!Number.isFinite(affected)||!Number.isFinite(eligible)||affected<0||eligible<=0||affected>eligible)return <p role="status">Premissas insuficientes para estimar o cenário.</p>;
  const obs=observedS/60,nom=nominalS/60,target=obs-(obs-nom)*scenario/100;
  const waitNow=obs/2,waitNew=target/2,gain=waitNow-waitNew,share=eligible>0?affected/eligible:0,fleet=target>0?obs/target:1;
  return <section className={styles.asis} aria-label="Hoje e proposta">
@@ -31,7 +32,7 @@ export function AsIsToBe({observedS,nominalS,affected,eligible,recurrence,scenar
    <div><small>O que precisa acontecer</small><b>{fleet>1.05?f1(fleet)+"× as partidas":"manter o quadro"}</b><span>{fleet>1.05?"recuperar viagens perdidas ou reforçar a frota em rua":"programação atual já atende"}</span></div>
   </div>
   <details className={styles.premissas}><summary>Premissas e limites da conta</summary><ul>
-   <li><b>Espera média = metade do intervalo.</b> Vale para passageiro que chega sem olhar horário, comum em linhas com intervalo curto.</li>
+   <li><b>Espera média = metade do intervalo.</b> Aproximação teórica com intervalos regulares e chegadas aleatórias; não mede espera real sob irregularidade.</li>
    <li><b>Intervalos:</b> mediana dos intervalos com problema e intervalo programado (GTFS) da mesma linha, sentido e dia, medidos no GPS.</li>
    <li><b>Partidas necessárias:</b> com o mesmo tempo de viagem, cortar o intervalo de {f1(obs)} para {f1(target)} min exige {f1(fleet)}× as partidas nesses períodos.</li>
    <li><b>Recorrência:</b> problema visto em {recurrence} de 3 sábados. {recurrence>=2?"Padrão recorrente, vale priorizar.":"Pode ser pontual; confirme em outros dias antes de mudar o quadro."}</li>

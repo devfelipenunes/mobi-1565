@@ -29,3 +29,5 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - name: Offline HTTP performance baseline
         run: PYTHONPATH=. python scripts/benchmark_v1_http.py
+      - name: Bounded concurrent HTTP validation
+        run: PYTHONPATH=. python scripts/benchmark_v1_concurrent.py

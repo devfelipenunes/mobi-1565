@@ -11,7 +11,7 @@ const STEPS:Step[]=[
  {tab:"Operação",sel:"[data-tour=indicators]",k:"Operação",t:"Indicadores",d:"Quantos intervalos pedem investigação, quantos episódios estão no filtro e quantas decisões você já registrou."},
  {tab:"Operação",sel:"[data-tour=queue]",k:"Operação",t:"Investigar e decidir",d:"Ao abrir um caso, o detalhe aparece aqui ao lado com a evidência e o que conferir. Você aprova, ajusta ou rejeita, e a decisão fica registrada."},
  {tab:"Operadoras",sel:"[data-tour=nav-Operadoras]",k:"Operadoras",t:"Contratos e consórcios",d:"Apuração por consórcio e referências do contrato para a reunião com a operadora."},
- {tab:"Avisos",sel:"[data-tour=nav-Investigações]",k:"Investigações",t:"Investigações e avisos",d:"Episódios, ranking, indicadores e avisos. Toda decisão gera a prévia do aviso ao passageiro, para revisar antes de publicar."},
+ {tab:"Avisos",sel:"[data-tour=nav-Investigações]",k:"Investigações",t:"Investigações e avisos",d:"Episódios, ranking, indicadores e avisos. Decisões aprovadas com texto geram uma prévia simulada; nenhuma mensagem é publicada."},
  {tab:"Operação",sel:"[data-tour=help]",k:"Ajuda",t:"Rever o tour",d:"Use o botão ? no topo sempre que quiser rever este passo a passo."},
 ];
 
@@ -47,11 +47,11 @@ export function Onboarding({onTab}:{onTab:(t:string)=>void}){
   <button className="ri-tourb" data-tour="help" aria-label="Ver o tour de boas-vindas" title="Ver o tour de boas-vindas" onClick={()=>{setI(-1);setWelcome(true);}}>?</button>
   {typeof document!=="undefined"&&createPortal(<>{welcome&&<div className="ri-onb-w" role="dialog" aria-modal="true" aria-labelledby="ri-onb-h" onClick={e=>{if(e.target===e.currentTarget)end(false);}}>
    <div className="ri-onb-c">
-    <div className="hd"><small>Primeiro acesso</small><h2 id="ri-onb-h">Bem-vindo ao Rio Integra</h2><p>O centro de operações do contrato de ônibus. Ele lê o GPS da rede, mostra onde a regularidade merece atenção e organiza a evidência para você decidir.</p></div>
+    <div className="hd"><small>Primeiro acesso</small><h2 id="ri-onb-h">Bem-vindo ao Rio Integra</h2><p>Protótipo com dados históricos, não ao vivo. Ele lê o GPS da rede, mostra onde a regularidade merece atenção e organiza a evidência para você decidir.</p></div>
     <div className="bd"><ol className="ri-onb-steps">
      <li><i>1</i><div><b>Detectar</b><span>As regras comparam os intervalos do GPS com a programação e acendem as paradas fora do padrão.</span></div></li>
      <li><i>2</i><div><b>Investigar</b><span>Cada caso chega com a evidência e o que conferir. O assistente ajuda a ler o caso antes de concluir.</span></div></li>
-     <li><i>3</i><div><b>Decidir</b><span>Você aprova, ajusta ou rejeita. A decisão fica registrada e gera a prévia do aviso ao passageiro.</span></div></li>
+     <li><i>3</i><div><b>Decidir</b><span>Você aprova, ajusta ou rejeita. A decisão fica registrada localmente; avisos são apenas prévias simuladas.</span></div></li>
     </ol></div>
     <div className="ft"><small>{STEPS.length} passos, menos de um minuto.</small><div><button className="ri-onb-b g" onClick={()=>end(false)}>Agora não</button> <button ref={goRef} className="ri-onb-b p" onClick={()=>{setWelcome(false);setI(0);}}>Fazer o tour</button></div></div>
    </div></div>}

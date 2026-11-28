@@ -20,7 +20,7 @@ export async function investigate(context:unknown,complete:Completion,read:ReadT
  const results=await Promise.all(calls.map(c=>read(c.function.name)));
  messages.push({role:"assistant",content:typeof first.content==="string"?first.content:null,tool_calls:calls});
  for(let i=0;i<calls.length;i++){const result=results[i];if(result.trace.tool!==calls[i].function.name)throw Error("trace mismatch");messages.push({role:"tool",tool_call_id:calls[i].id,content:JSON.stringify(result.data)});}
- const final=message(await complete({messages,max_tokens:650}));
+ const final=message(await complete({messages,tools,tool_choice:"none",max_tokens:650}));
  if(typeof final.content!=="string"||!final.content.trim()||final.content.length>6000||Array.isArray(final.tool_calls)&&final.tool_calls.length)throw Error("invalid conclusion");
  return {text:final.content,trace:results.map(r=>r.trace)};
 }

@@ -119,7 +119,7 @@ A integração generativa pode escolher ferramentas somente de leitura para cons
 | Dados | GPS, GTFS, snapshots versionados |
 | Infraestrutura | Vercel Services, BFF, GitHub Actions |
 
-[Frontend](apps/web/) · [Backend](apps/api/) · [Pesquisa](research/) · [Documentação](docs/) · [Integração contínua](https://github.com/devfelipenunes/mobi-1565/actions)
+[Frontend](apps/web/) · [Backend](apps/api/) · [Pesquisa](research/) · [Documentação](docs/) · [Guia de avaliação técnica do backend](docs/architecture/backend-review-guide.md) · [Integração contínua](https://github.com/devfelipenunes/mobi-1565/actions)
 
 ## O que veio pronto: fontes e recursos preexistentes
 
