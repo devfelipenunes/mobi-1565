@@ -84,6 +84,58 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .tip{position:absolute;z-index:3;pointer-events:none;background:var(--fg);color:#fff;font-size:12px;border-radius:8px;padding:6px 9px;transform:translate(-50%,calc(-100% - 12px));white-space:nowrap;opacity:0;transition:opacity .12s}
 .hintmap{position:absolute;z-index:2;bottom:52px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--fg-2);background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:99px;padding:4px 12px;box-shadow:0 2px 8px rgba(0,0,0,.06);white-space:nowrap}
 .drawer{position:absolute;z-index:4;top:12px;right:56px;bottom:12px;width:min(380px,calc(100% - 80px));background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px -12px rgba(16,24,40,.3);display:flex;flex-direction:column;transform:translateX(16px);opacity:0;pointer-events:none;transition:.2s}
+/* causa provável */
+.why{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);margin-top:12px}
+.why .wh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.why .wh b{font-family:var(--h);font-size:15px}
+.why .wh .chip{margin-left:auto}
+.hyp{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hyp li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:start;font-size:13px}
+.hyp .hn{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:99px;padding:3px 8px;text-align:center}
+.hyp .hp .hn{background:var(--crit-bg);color:var(--crit)}
+.hyp .hq .hn{background:var(--alta-bg);color:#B4561A}
+.hyp .hd .hn{background:var(--baixa-bg);color:var(--muted)}
+.hyp .hd b{color:var(--muted);font-weight:500;text-decoration:line-through}
+.hyp small{display:block;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.4}
+.faz{margin:0;padding-left:20px;display:grid;gap:4px;font-size:13px}
+.faz li::marker{color:var(--pri);font-weight:700}
+/* planejamento */
+.sugs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:980px){.sugs{grid-template-columns:minmax(0,1fr)}}
+.sug{padding:16px;display:grid;gap:10px;align-content:start}
+.sug .sh{display:flex;gap:10px;align-items:flex-start}
+.sug .sh b{font-family:var(--h);font-size:15px;display:block}
+.sug .sh small{color:var(--muted);font-size:12px}
+.sug .tg{margin-left:auto;font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;white-space:nowrap;background:var(--rio-soft);color:var(--pri)}
+.sug .tg-via{background:var(--baixa-bg);color:var(--muted)}.sug .tg-reg{background:var(--alta-bg);color:#B4561A}
+.sug .sr{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;font-size:13px;line-height:1.45}
+.sug .sr .k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding-top:2px}
+.sug .sr small{color:var(--muted)}
+.sug .fv{background:#FFF7E6;border-radius:10px;padding:10px;font-size:12.5px}
+.imp{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}
+.imp div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.imp small{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.imp b{font-family:var(--h);font-size:16px}
+.imp s{color:var(--muted);font-weight:500}
+.sug .sa{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.lnk{color:var(--pri);text-decoration:underline;font-weight:600}
+.pl-sw{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.pl-sw .f{font-size:13px;padding:6px 14px;border:1px solid var(--line);background:var(--surface)}
+.sit{font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;white-space:nowrap}
+.sit.sem{background:var(--crit-bg);color:var(--crit)}.sit.fraco{background:var(--alta-bg);color:#B4561A}.sit.ok{background:var(--ok-bg);color:var(--ok)}
+.flmap{width:100%;height:auto;border-radius:10px;background:var(--land);border:1px solid var(--line)}
+.flmap .fp{fill:rgba(229,72,77,.22);stroke:var(--crit);stroke-width:1.5}
+.flmap .fp.fraco{fill:rgba(242,128,58,.22);stroke:var(--alta)}
+.flmap .fp.ok{fill:rgba(46,158,107,.18);stroke:var(--ok)}
+.flmap .st{fill:var(--pri);stroke:#fff;stroke-width:1.5}
+.flmap .hub{fill:var(--rio);stroke:#fff;stroke-width:2}
+.flmap .feed{stroke:var(--ciano);stroke-width:3;stroke-dasharray:7 5;fill:none;stroke-linecap:round}
+.flmap text{font-family:var(--f);font-size:11px;fill:var(--fg-2)}
+.flmap .sc{stroke:var(--fg-2);stroke-width:2}
+.prop{background:var(--rio-soft);border-radius:12px;padding:14px;display:grid;gap:6px;font-size:13px}
+.prop b.t{font-family:var(--h);font-size:15px;color:var(--rio)}
+.prop .nums{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--m);font-size:12.5px;color:var(--fg)}
+.src{font-size:11.5px;color:var(--muted);line-height:1.45}
 .pop{position:absolute;z-index:6;width:min(320px,calc(100% - 24px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -14px rgba(7,29,65,.45);padding:14px 14px 12px;display:none;font-size:13px}
 .pop.on{display:block;animation:popin .16s ease-out}
 @keyframes popin{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
@@ -358,6 +410,7 @@ a{color:var(--pri)}
       <a class="tab" href="#operacao" data-v="operacao">Operação<span class="n" id="tab-n">0</span></a>
       <a class="tab" href="#linhas" data-v="linhas">Linhas</a>
       <a class="tab" href="#operadoras" data-v="operadoras">Operadoras</a>
+      <a class="tab" href="#planejamento" data-v="planejamento">Planejamento</a>
       <a class="tab" href="#avisos" data-v="avisos">Avisos</a>
     </nav>
     <div class="who"><span class="av" title="Gestor do contrato (demo)">GC</span></div>
@@ -380,7 +433,7 @@ a{color:var(--pri)}
   <div class="main">
     <div class="card mapcard">
       <canvas id="map" aria-label="Mapa do Rio com a rede de ônibus, veículos e eventos"></canvas>
-      <div class="mo tl" id="layers"><button class="on" data-l="rede">Linhas</button><button class="on" data-l="bus">Ônibus</button><button class="on" data-l="ev">Eventos</button></div>
+      <div class="mo tl" id="layers"><button class="on" data-l="rede">Linhas</button><button class="on" data-l="bus">Ônibus</button><button class="on" data-l="ev">Eventos</button><button data-l="fav">Favelas</button></div>
       <div class="hintmap" id="hintmap">Clique numa linha para ver o detalhe</div>
       <div class="mo tr"><button id="zin" aria-label="Aproximar">+</button><button id="zout" aria-label="Afastar">−</button><button id="zre" aria-label="Enquadrar a cidade" style="font-size:13px">⤢</button></div>
       <div class="mo bl"><span style="color:var(--muted);font-weight:600">Gravidade</span><span><i style="background:var(--crit)"></i>crítica</span><span><i style="background:var(--alta)"></i>alta</span><span><i style="background:var(--media)"></i>média</span><span><i style="background:var(--baixa)"></i>baixa</span></div>
@@ -449,6 +502,28 @@ a{color:var(--pri)}
   </div>
 </section>
 
+<section class="page wrap" id="v-planejamento" hidden>
+  <div class="head">
+    <div><span class="eyebrow">Replanejamento da rede</span><h1>O que mudar para o passageiro esperar menos</h1>
+    <p>A IA cruza onde a espera passa do planejado, a causa provável e onde há folga na mesma operadora, e sugere a mudança com o impacto estimado nos indicadores. Quem decide é a equipe de planejamento.</p></div>
+    <span class="badge">Estimativa · para estudo</span>
+  </div>
+  <div class="stats" id="pl-k"></div>
+  <div class="pl-sw" id="pl-sw"><button class="f on" data-p="lin">Sugestões de replanejamento</button><button class="f" data-p="fav">Acesso (contexto)</button><button class="f" data-p="con">Conduta e velocidade</button></div>
+  <div id="pl-lin"><div class="sugs" id="sugs"></div>
+    <div class="src" style="padding:12px 2px 40px">Conta de primeira ordem: a espera cai na proporção do intervalo (mais carros, intervalo menor) e a irregularidade fica igual. Base: sábado A, 10h às 11h10; precisa repetir em outros dias antes de virar decisão. Sem dado de demanda: não estima passageiros afetados nem valores financeiros.</div></div>
+  <div id="pl-fav" class="lines-grid" hidden>
+    <div class="card" style="display:flex;flex-direction:column;max-height:820px">
+      <div class="qtools"><input id="fs" type="search" placeholder="Buscar favela ou bairro" aria-label="Buscar favela"><select id="fsit" aria-label="Situação"><option value="gap">Sem ponto ou oferta fraca</option><option value="sem">Sem ponto a até 300 m</option><option value="fraco">Oferta fraca</option><option value="">Todas</option></select></div>
+      <div class="tbl" style="flex:1"><table><thead><tr><th>Favela</th><th>Bairro</th><th class="n">Moradores</th><th class="n">Ponto + perto</th><th class="n">Ônibus/h</th><th>Situação</th></tr></thead><tbody id="ftab" class="click"></tbody></table></div>
+      <div class="src" style="padding:10px 14px">Limites e população: SABREN/IPP, favelas 2022 com o Censo 2022 do IBGE. Oferta: GTFS do SPPO, dia útil, 7h às 8h, paradas a até 300 m do limite. Vans e mototáxi não entram no GTFS.</div>
+    </div>
+    <div class="card ldpanel" id="fdp"><div class="empty">Escolha uma favela na tabela.</div></div>
+  </div>
+  <div id="pl-con" hidden><div class="card"><div class="tbl"><table><thead><tr><th>Hora</th><th>Linha</th><th>Operadora</th><th>O que o GPS mostrou</th><th>Leitura pelas regras</th><th>Ação</th></tr></thead><tbody id="ctab" class="click"></tbody></table></div>
+    <div class="src" style="padding:10px 14px">Limites padrão em via urbana sem sinalização, pelo CTB (art. 61): 80 km/h em trânsito rápido, 60 em arterial, 40 em coletora e 30 em local. O limite sinalizado de cada trecho ainda precisa ser integrado. Até lá, é anomalia para revisão, não multa.</div></div></div>
+</section>
+
 <section class="page wrap" id="v-avisos" hidden>
   <div class="head">
     <div><span class="eyebrow">Comunicação com o usuário</span><h1>Avisos aprovados e quem recebe</h1>
@@ -475,7 +550,7 @@ a{color:var(--pri)}
   </div>
 </section>
 </main>
-<footer class="wrap foot"><span>Rio Integra · Builders Day Rio 2026 · Trilha Prefeitura (SMTR)</span><span>Protótipo, não é sistema oficial. Padrões visuais inspirados no gov.br Design System; Raleway no lugar da Rawline. Mapa © OpenStreetMap e IBGE. Dados: GPS ITS e GTFS do sábado A.</span></footer>
+<footer class="wrap foot"><span>Rio Integra · Builders Day Rio 2026 · Trilha Prefeitura (SMTR)</span><span>Protótipo, não é sistema oficial. Favelas: SABREN/IPP 2022. Padrões visuais inspirados no gov.br Design System; Raleway no lugar da Rawline. Mapa © OpenStreetMap e IBGE. Dados: GPS ITS e GTFS do sábado A.</span></footer>
 <button class="fab" id="fab" aria-label="Abrir o assistente de IA"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3 0-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="#fff"/><path d="M12 6.2l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z" fill="#00AECF"/></svg><span class="dot2"></span></button>
 <section class="chat" id="chat" aria-label="Assistente Rio Integra" role="dialog">
   <div class="chat-h"><span class="spark" style="width:30px;height:30px;border-radius:9px"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z" fill="#fff"/></svg></span><div><b>Assistente Rio Integra</b><small>pergunte sobre linhas, eventos e operadoras</small></div><button class="x" id="chat-new" title="Nova conversa" aria-label="Nova conversa">↺</button><button class="x" id="chat-big" title="Expandir" aria-label="Expandir">⤢</button><button class="x" id="chat-x" aria-label="Fechar">×</button></div>
@@ -491,7 +566,7 @@ a{color:var(--pri)}
 (() => {
 const T0 = Date.parse("2026-01-03T13:00:00Z") / 1000, T1 = Date.parse("2026-01-03T14:10:00Z") / 1000, SPEED = 12;
 const S = { t: T0 + 22 * 60, sel: null, filtro: "todas", decisoes: {}, estado: {}, avisos: [], seen: new Set(), linhaP: "721", wa: [], linha: null, lsel: null };
-let D = null, M = null, BASE = null, BR = null;
+let D = null, M = null, BASE = null, BR = null, FAV = null;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const ts = s => Date.parse(s) / 1000;
 const hm = t => new Date((t - 3 * 3600) * 1000).toISOString().slice(11, 16);
@@ -501,7 +576,7 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const toast = m => { const el = $("#toast"); el.textContent = m; el.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("on"), 2400); };
 const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
-const VIEWS = ["operacao", "linhas", "operadoras", "avisos"];
+const VIEWS = ["operacao", "linhas", "operadoras", "planejamento", "avisos"];
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "operacao";
   $$(".page").forEach(p => p.hidden = p.id !== "v-" + v);
@@ -509,6 +584,7 @@ function route() {
   if (!D) return;
   if (v === "avisos") renderAvisos();
   if (v === "linhas") renderLinhas();
+  if (v === "planejamento") renderPlan();
   if (v === "operacao") requestAnimationFrame(resize);
 }
 addEventListener("hashchange", route);
@@ -527,7 +603,7 @@ function loop(now) {
 /* mapa */
 const cv = $("#map"), cx = cv.getContext("2d");
 let W = 0, H = 0, DPR = 1, view = null, baseC = null, baseKey = "";
-const V = { s: 1, x: 0, y: 0 }, LY = { rede: true, bus: true, ev: true }, KY = 1.086;
+const V = { s: 1, x: 0, y: 0 }, LY = { rede: true, bus: true, ev: true, fav: false }, KY = 1.086;
 $("#layers").onclick = ev => { const b = ev.target.closest("[data-l]"); if (!b) return; LY[b.dataset.l] = !LY[b.dataset.l]; b.classList.toggle("on", LY[b.dataset.l]); baseKey = ""; };
 function proj(lon, lat) { return [lon - view.lon0, (view.lat0 - lat) * KY]; }
 function scr(lon, lat) { return [(lon - view.lon0) * V.s + V.x, (view.lat0 - lat) * KY * V.s + V.y]; }
@@ -573,7 +649,7 @@ function drawInset() {
 function roundRect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
 function path(c, arr, close) { c.beginPath(); for (let i = 0; i < arr.length; i += 2) { const p = scr(arr[i], arr[i + 1]); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } if (close) c.closePath(); }
 function drawBase() {
-  const key = [W, H, V.s.toFixed(2), V.x.toFixed(1), V.y.toFixed(1), LY.rede, S.linha].join();
+  const key = [W, H, V.s.toFixed(2), V.x.toFixed(1), V.y.toFixed(1), LY.rede, LY.fav, S.linha].join();
   if (key === baseKey && baseC) return; baseKey = key;
   baseC = baseC || document.createElement("canvas"); baseC.width = cv.width; baseC.height = cv.height;
   const c = baseC.getContext("2d"); c.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -594,6 +670,11 @@ function drawBase() {
       c.strokeStyle = css("--road-edge"); c.lineWidth = zw + 1.2; for (const r of BASE.vias) { path(c, r); c.stroke(); }
       c.strokeStyle = css("--road"); c.lineWidth = zw; for (const r of BASE.vias) { path(c, r); c.stroke(); }
     }
+  }
+  if (LY.fav && FAV) {
+    const FC = { sem: ["rgba(229,72,77,.38)", "#E5484D"], fraco: ["rgba(242,128,58,.34)", "#F2803A"], ok: ["rgba(46,158,107,.18)", "rgba(46,158,107,.55)"] };
+    c.lineWidth = 1;
+    for (const f of FAV) { const [fi, st] = FC[f.cls]; c.fillStyle = fi; c.strokeStyle = st; for (const r of f.r) { path(c, r, true); c.fill(); c.stroke(); } }
   }
   if (LY.rede) {
     c.strokeStyle = css("--net"); c.lineWidth = 1; c.lineJoin = "round"; c.beginPath();
@@ -660,6 +741,7 @@ cv.addEventListener("pointerup", e => {
   const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; drag = null;
   if (moved || !M) return;
   const h = hitEv(mx, my); if (h) { openCase(h.id_evento, false, true); popEvento(h); return; }
+  if (LY.fav && FAV) { const [lo, la] = unproj(mx, my), f = hitFav(lo, la); if (f) { popFavela(f); return; } }
   const l = hitLine(mx, my); if (l) { const [lo, la] = unproj(mx, my); S.linha = l; baseKey = ""; $("#hintmap").style.display = "none"; popLinha(l, lo, la); } else { closePop(); closeDrawer(); }
 });
 function hitEv(mx, my) { let best = null, bd = 220; for (const [p, e] of evPts) { const d = (p[0] - mx) ** 2 + (p[1] - my) ** 2; if (d < bd) { bd = d; best = e; } } return best; }
@@ -713,7 +795,7 @@ function popEvento(e) {
     <h4>${esc(e.rotulo)}${e.sentido ? " · sentido " + esc(e.sentido) : ""}</h4>
     <p>${esc(e.descricao)}</p>
     <div class="pk"><div><small>Detectado</small><b>${hm(ts(e.detectado_em))}</b></div><div><small>Alertas</small><b>${e.n_alertas ?? "—"}</b></div><div><small>Espera +</small><b class="${(L.ewt || 0) > 5 ? "bad" : ""}">${L.ewt == null ? "—" : fmt(L.ewt) + " min"}</b></div></div>
-    <div class="diag">${p.diag}</div>
+    <div class="diag"><b>Causa provável:</b> ${esc(causaTop(e))}<br><b>Fazer:</b> ${esc(causa(e).faz[0])}</div>
     <div class="pa"><button class="btn sm pri" data-pop="caso">${dec ? "Ver caso" : "Decidir"}</button><button class="btn sm" data-pop="linha" data-s="${esc(e.servico)}">Ver linha</button></div>`, e.lon, e.lat);
 }
 function popLinha(serv, lon, lat) {
@@ -733,6 +815,196 @@ $("#pop").addEventListener("click", ev => {
   if (k === "linha" || k === "det") { closePop(); openLinha(b.dataset.s); }
 });
 $("#pop").addEventListener("pointerdown", ev => ev.stopPropagation());
+
+/* ---------- causa provável ---------- */
+function dkm(a, b) { return Math.hypot((a.lon - b.lon) * 102.5, (a.lat - b.lat) * 110.6); }
+const NV = { "provável": "hp", "possível": "hq", "descartada": "hd" };
+function causa(e) {
+  if (e._causa) return e._causa;
+  const L = D.linhas[e.servico] || {}, sd = (L.sentidos || []).find(x => x.sentido === e.sentido), t = ts(e.detectado_em);
+  const viz = e.lat == null ? [] : D.eventos.filter(x => x !== e && x.lat != null && x.servico !== e.servico && x.tipo !== "duplicado" && Math.abs(ts(x.detectado_em) - t) <= 20 * 60 && dkm(x, e) <= 1.5);
+  const lv = [...new Set(viz.map(x => x.servico))];
+  const par = D.eventos.filter(x => x !== e && x.servico === e.servico && x.tipo === "parado" && Math.abs(ts(x.detectado_em) - t) <= 40 * 60);
+  const H = [], via = lv.length >= 2;
+  const hVia = { t: "Problema na via, não na linha (confirmar com o COR)", n: via ? "provável" : "descartada", ev: via ? `${lv.length} outras linhas (${lv.slice(0, 4).join(", ")}) com problema a até 1,5 km no mesmo intervalo de 20 min. Quando várias linhas sofrem juntas, a causa costuma ser a via (acidente, obra ou congestionamento).` : "Nenhuma outra linha com problema a até 1,5 km no mesmo horário." };
+  let faz;
+  if (e.tipo === "velocidade") {
+    const v = +((e.descricao.match(/(\d+) km\/h/) || [])[1] || 0);
+    H.push({ t: "Velocidade acima do padrão urbano", n: "possível", ev: `${v} km/h, coerente com o deslocamento entre registros do GPS. ${v > 80 ? "Acima de 80 km/h, o maior limite padrão em via urbana (CTB, art. 61)." : v > 60 ? "Acima de 60 km/h, o limite padrão de via arterial; depende do limite sinalizado." : "Dentro do limite de vias de trânsito rápido."}` });
+    H.push({ t: "Leitura do GPS fora de escala", n: "possível", ev: "A unidade do campo de velocidade é plausível, mas ainda não foi certificada pelo fornecedor." });
+    faz = ["Pedir à operadora a verificação do veículo, do trecho e do horário", "Confirmar o limite sinalizado do trecho", "Não tratar como infração até certificar a unidade e o limite"];
+  } else if (e.tipo === "duplicado") {
+    H.push({ t: "Dois rastreadores no mesmo ônibus", n: "provável", ev: "Trajetórias idênticas com 18 s de diferença." });
+    H.push({ t: "Comboio de dois ônibus", n: "descartada", ev: "Os dois IDs nunca se separam, o que não acontece com dois veículos reais." });
+    faz = ["Registrar para o fornecedor de ITS", "Não avisar passageiros: seria alarme falso"];
+  } else if (e.tipo === "parado") {
+    const sub = e.descricao.match(/Substituto mais próximo: (\S+) \(([\d.]+) km\)/);
+    H.push({ t: "Parada prolongada fora de terminal", n: "provável", ev: e.descricao.split(". ")[0] + ". O GPS segue ativo." });
+    H.push({ t: "Pane ou retenção do veículo", n: "possível", ev: "Só a operadora confirma, com o relato da garagem." });
+    H.push({ ...hVia, n: via ? "possível" : "descartada", t: "Trânsito parado no trecho" });
+    H.push({ t: "Parada do motorista fora do previsto", n: "possível", ev: "Só a operadora confirma, com o relato do motorista." });
+    faz = ["Ligar para a garagem e registrar o motivo da parada", sub ? `Se o ônibus não voltar, pedir o carro reserva: ${sub[1]} está a ${sub[2].replace(".", ",")} km` : "Se o ônibus não voltar, pedir um carro reserva", "Se a operadora confirmar pane não reportada, registrar para a apuração oficial"];
+  } else {
+    H.push(hVia);
+    if (par.length) H.push({ t: "Ônibus da linha parado ou quebrado", n: "provável", ev: par[0].descricao.split(". ")[0] + "." });
+    if (e.tipo === "comboio") H.push({ t: "Ônibus andando juntos (comboio)", n: "provável", ev: "Dois veículos a menos de 60 s em 3 pontos seguidos deixam um buraco atrás deles." });
+    if (e.tipo === "buraco" && !par.length) H.push({ t: "Operação da linha: menos carros em rua ou saída atrasada", n: via ? "possível" : "provável", ev: `${e.veiculos.length} ônibus transmitindo no traçado e intervalo bem acima do nominal.${via ? "" : " Sem sinal de via nem de ônibus parado."} Ausência de GPS não prova ausência de ônibus.` });
+    if (e.tipo === "atraso") H.push({ t: "Tempo de viagem maior que o do quadro de horários", n: via ? "possível" : "provável", ev: "O ônibus anda mais devagar que o típico do trecho." });
+    H.push(sd && sd.pontos < 10 ? { t: "Falha de GPS", n: "possível", ev: `Só ${sd.pontos} pontos medidos neste sentido: a leitura é incerta.` } : { t: "Falha de GPS", n: "descartada", ev: "Os veículos seguem transmitindo normalmente." });
+    const top = (H.find(h => h.n === "provável") || H[0]).t;
+    faz = top.startsWith("Problema na via") ? ["Não atribuir à operadora por enquanto: conferir as ocorrências do COR e do Waze no trecho", "Avisar os passageiros das linhas afetadas", "Se passar de 30 min, avaliar desvio temporário"]
+      : top.startsWith("Ônibus da linha parado") ? ["Pedir o carro reserva à operadora", "Avisar os passageiros do intervalo maior"]
+      : top.startsWith("Ônibus andando juntos") ? ["Pedir à operadora para segurar o ônibus de trás 2 a 3 min no próximo ponto, se não estiver lotado", "Acompanhar se o intervalo volta ao normal"]
+      : ["Solicitar verificação à operadora: carros em rua e saídas da garagem", "Avisar os passageiros do intervalo maior", "Se repetir em outros dias, ver a sugestão de replanejamento da linha (aba Planejamento)"];
+  }
+  H.sort((a, b) => Object.keys(NV).indexOf(a.n) - Object.keys(NV).indexOf(b.n));
+  return (e._causa = { H, faz });
+}
+function causaTop(e) { const c = causa(e); return (c.H.find(h => h.n === "provável") || c.H[0]).t; }
+function whyHTML(e) {
+  const c = causa(e);
+  return `<div class="why"><div class="wh"><b>Por que aconteceu</b><span class="chip">inferido dos dados do GPS</span></div>
+    <ul class="hyp">${c.H.map(h => `<li class="${NV[h.n]}"><span class="hn">${h.n}</span><div><b>${esc(h.t)}</b><small>${esc(h.ev)}</small></div></li>`).join("")}</ul>
+    <div class="wh" style="margin-top:12px"><b>O que fazer</b></div><ol class="faz">${c.faz.map(f => `<li>${esc(f)}</li>`).join("")}</ol></div>`;
+}
+
+/* ---------- favelas no mapa ---------- */
+function inRing(lon, lat, r) { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const xi = r[i], yi = r[i + 1], xj = r[j], yj = r[j + 1]; if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) c = !c; } return c; }
+function hitFav(lon, lat) { for (const f of FAV) for (const r of f.r) if (inRing(lon, lat, r)) return f; return null; }
+const SIT = { sem: "Sem ponto a até 300 m", fraco: "Oferta fraca", ok: "Atendida" };
+function popFavela(f) {
+  showPop(`<div class="ph"><span class="sit ${f.cls}">${SIT[f.cls]}</span><span class="chip">${esc(f.b)}</span></div>
+    <h4>${esc(f.n)}</h4>
+    <div class="pk"><div><small>Moradores</small><b>${f.pop.toLocaleString("pt-BR")}</b></div><div><small>Ponto + perto</small><b>${f.dp == null ? "—" : f.dp + " m"}</b></div><div><small>Ônibus/h</small><b class="${f.of < 6 ? "bad" : ""}">${fmt(f.of, 0)}</b></div></div>
+    ${f.hub ? `<p>Proposta: micro-ônibus até <b>${esc(f.hub.s)}</b> (${f.hub.km.toString().replace(".", ",")} km, ${f.hub.frota} veículos).</p>` : `<p>${f.nl} linhas passam a até 300 m.</p>`}
+    <div class="pa"><button class="btn sm pri" data-fav="${f.id}">Ver no Planejamento</button></div>`, f.c[0], f.c[1]);
+}
+$("#pop").addEventListener("click", ev => { const b = ev.target.closest("[data-fav]"); if (b) { closePop(); PL.fav = +b.dataset.fav; PL.aba = "fav"; location.hash = "planejamento"; } });
+
+/* ---------- aba Planejamento ---------- */
+const PL = { aba: "lin", fav: null };
+$("#pl-sw").onclick = ev => { const b = ev.target.closest("[data-p]"); if (b) { PL.aba = b.dataset.p; renderPlan(); } };
+$("#fs").oninput = () => renderFavTab(); $("#fsit").onchange = () => renderFavTab();
+$("#ftab").onclick = ev => { const tr = ev.target.closest("tr[data-f]"); if (tr) { PL.fav = +tr.dataset.f; renderFavTab(); renderFavDet(); } };
+$("#sugs").onclick = ev => { const b = ev.target.closest("[data-sl]"); if (b) irLinha(b.dataset.sl); const f = ev.target.closest("[data-sf]"); if (f) { PL.aba = "fav"; PL.fav = +f.dataset.sf; renderPlan(); } };
+$("#ctab").onclick = ev => { const tr = ev.target.closest("tr[data-e]"); if (!tr) return; const e = D.eventos.find(x => x.id_evento === tr.dataset.e); irMapa(() => { openCase(e.id_evento, true, true); if (e.lat != null) popEvento(e); }); };
+const nf = n => n.toLocaleString("pt-BR");
+function renderPlan() {
+  $$("#pl-sw .f").forEach(b => b.classList.toggle("on", b.dataset.p === PL.aba));
+  $("#pl-fav").hidden = PL.aba !== "fav"; $("#pl-lin").hidden = PL.aba !== "lin"; $("#pl-con").hidden = PL.aba !== "con";
+  if (PL.aba === "lin") { const sg = sugestoesPlan(); const g = sg.reduce((a, x) => a + x.ganho, 0);
+    $("#pl-k").innerHTML = `<div class="stat"><div class="eyebrow">Linhas acima do planejado</div><div class="v">${sg.length}</div><div class="s">espera a mais acima de 3 min</div></div>
+      <div class="stat"><div class="eyebrow">Espera a menos estimada</div><div class="v">${fmt(g / Math.max(1, sg.length))} min</div><div class="s">em média nas linhas com sugestão</div></div>
+      <div class="stat"><div class="eyebrow">Ônibus remanejados</div><div class="v">${sg.reduce((a, x) => a + (x.mov ? x.mov.n : 0), 0)}</div><div class="s">dentro da mesma operadora, sem frota nova</div></div>
+      <div class="stat"><div class="eyebrow">Com favela de acesso fraco perto</div><div class="v">${sg.filter(x => x.fav.n).length}</div><div class="s">linhas candidatas a ponto novo ou alimentadora</div></div>`; }
+  else if (!FAV) { $("#pl-k").innerHTML = '<div class="stat"><div class="s">Dados de favelas indisponíveis.</div></div>'; }
+  else {
+    const tot = FAV.reduce((a, f) => a + f.pop, 0), sem = FAV.filter(f => f.cls === "sem"), fr = FAV.filter(f => f.cls === "fraco");
+    const top = FAV.filter(f => f.cls !== "ok" && f.hub).sort((a, b) => b.pop - a.pop).slice(0, 20);
+    $("#pl-k").innerHTML = `<div class="stat"><div class="eyebrow">Moradores em favelas</div><div class="v">${(tot / 1e6).toFixed(2).replace(".", ",")} mi</div><div class="s">${(tot / 6211423 * 100).toFixed(1).replace(".", ",")}% dos 6,2 mi do município (Censo 2022)</div></div>
+      <div class="stat crit"><div class="eyebrow">Sem ponto a até 300 m</div><div class="v">${nf(sem.reduce((a, f) => a + f.pop, 0))}</div><div class="s">moradores em ${sem.length} favelas (proxy de acesso)</div></div>
+      <div class="stat"><div class="eyebrow">Com oferta fraca</div><div class="v">${nf(fr.reduce((a, f) => a + f.pop, 0))}</div><div class="s">menos de 6 ônibus/h no pico ou centro a mais de 600 m</div></div>
+      <div class="stat"><div class="eyebrow">Micro-ônibus p/ as 20 maiores</div><div class="v">${top.reduce((a, f) => a + f.hub.frota, 0)}</div><div class="s">um a cada 10 min · ${nf(top.reduce((a, f) => a + f.pop, 0))} moradores</div></div>`;
+  }
+  if (PL.aba === "fav") { renderFavTab(); renderFavDet(); }
+  if (PL.aba === "lin") renderSugs();
+  if (PL.aba === "con") renderConduta();
+}
+function renderFavTab() {
+  if (!FAV) { $("#ftab").innerHTML = ""; return; }
+  const q = $("#fs").value.trim().toLowerCase(), sit = $("#fsit").value;
+  let r = FAV.filter(f => (!sit || (sit === "gap" ? f.cls !== "ok" : f.cls === sit)) && (!q || (f.n + " " + f.b + " " + f.cx).toLowerCase().includes(q))).sort((a, b) => b.pop - a.pop);
+  if (PL.fav == null && r.length) PL.fav = r[0].id;
+  $("#ftab").innerHTML = r.slice(0, 200).map(f => `<tr data-f="${f.id}" class="${f.id === PL.fav ? "sel" : ""}"><td><b>${esc(f.n)}</b></td><td>${esc(f.b)}</td><td class="n">${nf(f.pop)}</td><td class="n">${f.dp == null ? "—" : f.dp + " m"}</td><td class="n">${fmt(f.of, 0)}</td><td><span class="sit ${f.cls}">${SIT[f.cls]}</span></td></tr>`).join("") || `<tr><td colspan="6" class="empty">Nenhuma favela com esse filtro.</td></tr>`;
+}
+function favSVG(f) {
+  const pts = [], add = (x, y) => pts.push([x, y]);
+  f.r.forEach(r => { for (let i = 0; i < r.length; i += 2) add(r[i], r[i + 1]); }); f.pts.forEach(p => add(p[0], p[1])); add(f.c[0], f.c[1]); if (f.hub) add(f.hub.c[0], f.hub.c[1]);
+  const KX = 102500, KYm = 110600, xs = pts.map(p => p[0] * KX), ys = pts.map(p => p[1] * KYm);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const padm = Math.max(120, (x1 - x0 + y1 - y0) * .08); x0 -= padm; x1 += padm; y0 -= padm; y1 += padm;
+  const W2 = 560, H2 = 320, k = Math.min(W2 / (x1 - x0), H2 / (y1 - y0)), ox = (W2 - (x1 - x0) * k) / 2, oy = (H2 - (y1 - y0) * k) / 2;
+  const P = (lon, lat) => [ox + (lon * KX - x0) * k, oy + (y1 - lat * KYm) * k];
+  const poly = f.r.map(r => { let d = ""; for (let i = 0; i < r.length; i += 2) { const [a, b] = P(r[i], r[i + 1]); d += (i ? "L" : "M") + a.toFixed(1) + " " + b.toFixed(1); } return `<path class="fp ${f.cls}" d="${d}Z"/>`; }).join("");
+  const st = f.pts.map(p => { const [a, b] = P(p[0], p[1]); return `<circle class="st" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${(3 + Math.min(6, Math.sqrt(p[2]) / 2)).toFixed(1)}"/>`; }).join("");
+  const [cx0, cy0] = P(f.c[0], f.c[1]);
+  let hub = "";
+  if (f.hub) { const [hx, hy] = P(f.hub.c[0], f.hub.c[1]); hub = `<path class="feed" d="M${cx0.toFixed(1)} ${cy0.toFixed(1)}L${hx.toFixed(1)} ${hy.toFixed(1)}"/><circle class="hub" cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="8"/><text x="${(hx + 11).toFixed(1)}" y="${(hy + 4).toFixed(1)}">${esc(f.hub.s)}</text>`; }
+  const bar = Math.min(300, Math.round((W2 * .3) / k / 100) * 100 || 100);
+  return `<svg class="flmap" viewBox="0 0 ${W2} ${H2}" role="img" aria-label="Mapa da favela ${esc(f.n)} com pontos de ônibus próximos">${poly}${hub}${st}<circle cx="${cx0.toFixed(1)}" cy="${cy0.toFixed(1)}" r="4" fill="var(--fg)"/><line class="sc" x1="14" y1="${H2 - 14}" x2="${(14 + bar * k).toFixed(1)}" y2="${H2 - 14}"/><text x="14" y="${H2 - 20}">${bar} m</text></svg>`;
+}
+function renderFavDet() {
+  const f = FAV && FAV.find(x => x.id === PL.fav); if (!f) return;
+  const h = f.hub;
+  $("#fdp").innerHTML = `<div class="ld-title"><span class="sit ${f.cls}">${SIT[f.cls]}</span><h3>${esc(f.n)}</h3></div>
+    <div class="ld-sub">${f.cx && f.cx !== f.n ? esc(f.cx) + " · " : ""}${esc(f.b)} · AP ${esc(f.ap)}${f.upp ? " · UPP" : ""}</div>
+    <div class="mini"><div><div class="eyebrow">Moradores</div><div class="v">${nf(f.pop)}</div></div><div><div class="eyebrow">Domicílios</div><div class="v">${nf(f.dom)}</div></div>
+    <div><div class="eyebrow">Do centro ao ponto</div><div class="v ${f.dp > 600 ? "bad" : ""}">${f.dp == null ? "—" : f.dp + " m"}</div></div><div><div class="eyebrow">Ônibus/h no pico</div><div class="v ${f.of < 6 ? "bad" : ""}">${fmt(f.of, 0)}</div></div></div>
+    ${favSVG(f)}
+    <div class="src">Contorno da favela; <span style="color:var(--pri)">●</span> pontos a até 300 m (tamanho pela oferta); ● centro; ${h ? "tracejado: ligação proposta até o ponto forte mais próximo." : ""} ${f.nl ? "Linhas perto: " + f.ln.join(", ") + (f.nl > f.ln.length ? "…" : "") : "Nenhuma linha a até 300 m."}</div>
+    ${h ? `<div class="prop"><b class="t">Proposta: linha alimentadora de micro-ônibus</b>
+      <span>Do centro de ${esc(f.n)} até <b>${esc(h.s)}</b>, ponto com ${h.of} ônibus/h no pico, onde a pessoa troca para a rede principal com integração tarifária.</span>
+      <div class="nums"><span>~${h.km.toString().replace(".", ",")} km pelas ruas</span><span>ciclo ~${h.ciclo} min</span><span>${h.frota} micro-ônibus</span><span>1 a cada 10 min</span></div>
+      <span class="src">Conta: distância em linha reta × 1,4, a 14 km/h (ladeira e rua estreita), mais 8 min de terminal. O traçado real depende das ruas que comportam micro-ônibus. Antes de decidir: ouvir a associação de moradores e mapear o mototáxi e as vans que já fazem esse trajeto.</span></div>`
+    : `<div class="prop"><b class="t">Atendida pela rede atual</b><span>${f.nl} linhas e ${fmt(f.of, 0)} ônibus/h a até 300 m. Verificar se a espera real bate com o planejado.</span></div>`}
+    <button class="btn sm" data-fmap="${f.id}">Ver no mapa</button>`;
+}
+$("#fdp").addEventListener("click", ev => { const b = ev.target.closest("[data-fmap]"); if (!b) return; const f = FAV.find(x => x.id === +b.dataset.fmap); LY.fav = true; $$('#layers [data-l="fav"]').forEach(x => x.classList.add("on")); irMapa(() => { V.s = Math.max(V.s, 9000); const p = proj(f.c[0], f.c[1]); V.x = W * .45 - p[0] * V.s; V.y = H * .6 - p[1] * V.s; baseKey = ""; popFavela(f); }); });
+function mediaSent(L) { const ss = (L.sentidos || []).filter(x => x.espera_real_min != null); const ok = ss.filter(x => (x.pontos || 0) >= 10); const u = ok.length ? ok : ss; if (!u.length) return null; return { r: u.reduce((a, x) => a + x.espera_real_min, 0) / u.length, p: u.reduce((a, x) => a + x.espera_planejada_min, 0) / u.length, inc: !ok.length }; }
+function favPerto(serv) {
+  if (!FAV || !M) return { n: 0, pop: 0, ids: [] };
+  const idx = M.byServ[serv] || [], pts = []; for (const i of idx) { const l = M.lines[i]; for (let j = 0; j < l.length; j += 6) pts.push([l[j], l[j + 1]]); }
+  const r = FAV.filter(f => f.cls !== "ok" && f.pop >= 800 && pts.some(q => Math.abs(q[0] - f.c[0]) < .0045 && Math.abs(q[1] - f.c[1]) < .004));
+  return { n: r.length, pop: r.reduce((a, f) => a + f.pop, 0), ids: r.sort((a, b) => b.pop - a.pop).slice(0, 3) };
+}
+let SUGC = null;
+function sugestoesPlan() {
+  if (SUGC) return SUGC;
+  const rows = Object.entries(D.linhas).filter(([n, L]) => (L.ewt || 0) > 3 && L.operadora !== "MOBI-Rio").sort((a, b) => b[1].ewt - a[1].ewt).slice(0, 24);
+  const usados = {};
+  SUGC = rows.map(([n, L]) => {
+    const ev = L.eventos || {}, evs = D.eventos.filter(e => e.servico === n), via = evs.some(e => causaTop(e).startsWith("Problema na via")), m = mediaSent(L), v = L.veic || 0;
+    let causaL, acao, tipo;
+    if (ev.comboio) { tipo = "reg"; causaL = "Ônibus andando juntos: o intervalo abre atrás deles"; acao = "Ajustar as saídas do terminal e combinar retenção curta nos pontos de controle"; }
+    else if (via) { tipo = "via"; causaL = "Problema na via no trecho, em várias linhas ao mesmo tempo"; acao = "Se for recorrente, estudar faixa exclusiva, prioridade semafórica ou desvio do trecho"; }
+    else if (ev.atraso) { tipo = "ciclo"; causaL = "Tempo de viagem maior que o previsto no quadro de horários"; acao = "Revisar o tempo de ciclo do quadro de horários para esta faixa"; }
+    else { tipo = "frota"; causaL = "Intervalos acima do nominal sem sinal de via: menos carros em rua do que o quadro pede"; acao = "Reforçar a linha remanejando carros de uma linha com folga da mesma operadora"; }
+    let mov = null, ganho = 0, depois = null;
+    if (m && v >= 3 && tipo !== "via") {
+      const don = Object.entries(D.linhas).filter(([k, X]) => k !== n && X.operadora === L.operadora && X.ewt != null && X.ewt <= 0.5 && (X.veic || 0) - (usados[k] || 0) >= 8 && mediaSent(X)).sort((a, b) => ((b[1].veic || 0) - (usados[b[0]] || 0)) - ((a[1].veic || 0) - (usados[a[0]] || 0)))[0];
+      if (don && (tipo === "frota" || tipo === "ciclo")) {
+        const [dk, DL] = don, vd = DL.veic - (usados[dk] || 0), k = Math.max(1, Math.min(Math.ceil(v * .25), Math.floor(vd * .15))); usados[dk] = (usados[dk] || 0) + k;
+        const md = mediaSent(DL), rN = m.r * v / (v + k), rD = md.r * vd / (vd - k);
+        mov = { de: dk, n: k, antes: md.r - md.p, depois: rD - md.p, deNome: DL.nome };
+        depois = rN - m.p; ganho = m.r - rN;
+      } else if (tipo === "reg") { const rN = m.p + (m.r - m.p) * .5; depois = rN - m.p; ganho = m.r - rN; }
+    }
+    return { n, L, m, causa: causaL, acao, tipo, mov, depois, ganho, fav: favPerto(n), nev: evs.length };
+  }).filter(x => x.m);
+  return SUGC;
+}
+function renderSugs() {
+  const sg = sugestoesPlan();
+  $("#sugs").innerHTML = sg.map(x => {
+    const antes = x.m.r - x.m.p;
+    const imp = x.depois != null ? `<div class="imp"><div><small>Espera a mais na ${esc(x.n)}${x.tipo === "reg" ? " (se regularizar 50%)" : ""}</small><b><s>${fmt(antes)}</s> → ${fmt(Math.max(0, x.depois))} min</b></div>
+      <div><small>Espera média</small><b>${fmt(x.m.r)} → ${fmt(x.m.r - x.ganho)} min</b></div>
+      ${x.mov ? `<div><small>Efeito na ${esc(x.mov.de)} (doadora)</small><b>${fmt(x.mov.antes)} → ${fmt(x.mov.depois)} min</b></div><div><small>Frota nova</small><b>0</b></div>` : `<div><small>Regularidade (IR)</small><b>${fmt(x.L.ir, 2)} → melhora</b></div>`}</div>`
+      : `<div class="imp"><div><small>Espera a mais hoje</small><b>${fmt(antes)} min</b></div><div><small>Impacto</small><b>depende da via</b></div></div>`;
+    return `<article class="card sug">
+      <div class="sh"><span class="lb">${esc(x.n)}</span><div><b>${esc(x.L.nome || "")}</b><small>${esc(x.L.operadora)} · espera ${fmt(x.m.r)} min contra ${fmt(x.m.p)} planejados${x.m.inc ? " · leitura incerta" : ""}</small></div><span class="tg tg-${x.tipo}">${{ frota: "Reforço de frota", reg: "Regularidade", ciclo: "Quadro de horários", via: "Infraestrutura" }[x.tipo]}</span></div>
+      <div class="sr"><span class="k">Causa provável</span><span>${esc(x.causa)}</span></div>
+      <div class="sr"><span class="k">Sugestão</span><span><b>${x.mov ? `Remanejar ${x.mov.n} ônibus da linha ${esc(x.mov.de)} para a ${esc(x.n)} nesta faixa` : esc(x.acao)}</b>${x.mov ? `<br><small>${esc(x.acao)}. A ${esc(x.mov.de)} tem folga nesta janela.</small>` : ""}</span></div>
+      ${imp}
+      ${x.fav.n ? `<div class="sr fv"><span class="k">Contexto</span><span>A linha passa a até ~450 m de ${x.fav.n} favela${x.fav.n > 1 ? "s" : ""} com acesso fraco ao ônibus (${nf(x.fav.pop)} moradores, Censo 2022): ${x.fav.ids.map(f => `<button class="lnk" data-sf="${f.id}">${esc(f.n)}</button>`).join(", ")}. Parte da demanda pode estar indo para mototáxi e van: vale avaliar ponto novo ou alimentadora junto com a mudança.</span></div>` : ""}
+      <div class="sa"><button class="btn sm" data-sl="${esc(x.n)}">Ver linha no mapa</button><span class="chip">sugestão da IA · para estudo</span></div>
+    </article>`;
+  }).join("") || '<div class="empty">Nenhuma linha acima do planejado nesta janela.</div>';
+}
+function renderConduta() {
+  const r = D.eventos.filter(e => e.tipo === "velocidade" || e.tipo === "parado").sort((a, b) => ts(a.detectado_em) - ts(b.detectado_em));
+  $("#ctab").innerHTML = r.map(e => { const c = causa(e); return `<tr data-e="${e.id_evento}"><td class="n">${hm(ts(e.detectado_em))}</td><td><span class="lb">${esc(e.servico)}</span></td><td>${esc(e.operadora)}</td><td style="font-size:12.5px">${esc(e.descricao.split(". ")[0])}</td><td style="font-size:12.5px">${esc(c.H[0].t)} <span class="sit ${c.H[0].n === "provável" ? "sem" : "fraco"}">${c.H[0].n}</span></td><td style="font-size:12.5px;color:var(--fg-2)">${esc(c.faz[0])}</td></tr>`; }).join("");
+}
 
 /* detalhe de linha */
 const TIPO = { buraco: "intervalo anormal", comboio: "comboio", atraso: "atraso", parado: "parado", velocidade: "velocidade", duplicado: "duplicado", frota_abaixo: "baixa oferta" };
@@ -858,6 +1130,7 @@ function openCase(id, pan, stay) {
           <div id="dz"></div>
         </div>
       </div>
+      ${whyHTML(e)}
     </div>`;
   renderDz(e, p); renderLife(e);
   const lis = $$("#steps li"), fast = !!dec || reduce;
@@ -989,12 +1262,10 @@ function renderQR() {
 function renderAvisos() {
   renderQR();
   const L = D.linhas[S.linhaP] || {}, s721 = S.linhaP === "721";
-  $("#prot").innerHTML = `<span class="eyebrow">Sua rotina · aprendida das suas viagens</span><b>${esc(S.linhaP)} · ${esc(L.nome || "")}</b><span>${s721 ? "Você costuma embarcar no ponto Palmital, sentido Vila Cruzeiro, por volta das 10h." : "Você usa esta linha em dias de semana e aos sábados de manhã."}</span>`;
+  $("#prot").innerHTML = `<span class="eyebrow">Sua rotina · aprendida das suas viagens</span><b>${esc(S.linhaP)} · ${esc(L.nome || "")}</b><span>${s721 ? "Você costuma embarcar no ponto Palmital, sentido Vila Cruzeiro, por volta das 10h." : `Você costuma pegar esta linha${(S.avisos.find(a => a.servico === S.linhaP) || {}).sentido ? ", sentido " + esc(S.avisos.find(a => a.servico === S.linhaP).sentido) : ""}, aos sábados de manhã.`}</span>`;
   $("#alist").innerHTML = S.avisos.length ? S.avisos.map(a => `<div class="card aitem"><div class="hd"><div class="chips"><span class="lb">${esc(a.servico)}</span><b>Sentido ${esc(a.sentido)}</b></div><span class="chip ${a.fim ? "" : "sevc g-crítica"}">${a.fim ? "encerrado " + hm(a.fim) : "ativo"}</span></div><p>${esc(a.texto)}</p><div class="ft"><span>enviado ${hm(a.t)}</span><span>vale até normalizar ou ser encerrado</span><span>enviado sozinho a ~${publico(a)} pessoas que usam a linha neste sentido e horário (estimativa simulada)</span></div></div>`).join("")
     : `<div class="card aitem"><b>Nenhum aviso publicado ainda</b><p style="color:var(--muted)">Aprove um aviso na aba Operação (por exemplo, o intervalo anormal da 721, sentido Vila Cruzeiro) e ele aparece aqui e no celular do passageiro.</p><a class="btn sm" href="#operacao">Ir para Operação</a></div>`;
-  const linhas = [...new Set(["721", ...S.avisos.map(a => a.servico), "917"])].slice(0, 5);
-  $("#psel").innerHTML = linhas.map(l => `<button class="${l === S.linhaP ? "on" : ""}" data-l="${l}">${l}</button>`).join("");
-  $("#psel").onclick = ev => { const b = ev.target.closest("[data-l]"); if (b) { S.linhaP = b.dataset.l; renderAvisos(); } };
+  $("#psel").innerHTML = `<span style="font-size:11.5px;color:var(--muted)">Nada para configurar: o app escolheu sozinho a linha, o sentido e o horário pelas suas viagens.</span>`;
   const av = S.avisos.filter(a => a.servico === S.linhaP && !a.fim);
   $("#pav").innerHTML = av.length ? av.map(a => `<div class="notice" style="border-left:3px solid var(--crit)"><div class="hd"><span>LINHA ${esc(a.servico)} · ${esc(a.sentido).toUpperCase()}</span><span>${hm(a.t)}</span></div><b>Intervalo maior que o normal</b><p>${esc(a.texto)}</p></div>`).join("")
     : `<div class="notice"><div class="hd"><span>LINHA ${S.linhaP}</span><span>agora</span></div><b>Tudo normal na sua rotina</b><p>Se algo acontecer nesta linha no seu horário, você recebe aqui sem precisar procurar.</p></div>`;
@@ -1048,7 +1319,7 @@ function sugestoes() {
   const out = [];
   if (L) out.push(`Mostrar a ${L} no mapa`, `Por que a ${L} está assim?`);
   if (e) out.push("Explique este caso", "O que você recomenda fazer?");
-  out.push("O que está mais crítico agora?", "Qual operadora está pior?", "Quais avisos devo aprovar?");
+  out.push("O que está mais crítico agora?", "O que mudar na rede para reduzir a espera?", "Qual operadora está pior?");
   return [...new Set(out)];
 }
 function boasVindas() {
@@ -1072,7 +1343,7 @@ function contexto() {
   const pi = D.piores.slice(0, 10).map(l => { const s = (l.sentidos || []).slice().sort((a, b) => (b.ewt_min || 0) - (a.ewt_min || 0))[0] || {}; return `- linha ${l.servico} (${l.operadora}): EWT +${fmt(l.ewt_min)} min; pior sentido ${s.sentido || "?"}, espera ${fmt(s.espera_real_min)} contra ${fmt(s.espera_planejada_min)} planejados, ${s.pontos ?? "?"} pontos medidos`; }).join("\n");
   const op = Object.entries(D.operadoras).filter(([n]) => n !== "MOBI-Rio").map(([n, o]) => `- ${n}: IR mediano ${fmt(o.ir_cv_mediano, 3)}, EWT mediano ${fmt(o.ewt_mediano_min)} min, ${o.eventos} eventos, ${o.linhas} linhas`).join("\n");
   const se = D.eventos.find(e => e.id_evento === S.sel);
-  const caso = se ? `Caso aberto na tela: [${se.id_evento}] linha ${se.servico} (${se.operadora}), ${se.rotulo}, sentido ${se.sentido}. ${se.descricao} Evidência: ${se.evidencia}. Diagnóstico do agente: ${plano(se).diag} Decisão: ${S.decisoes[se.id_evento] || "pendente"}.` : "Nenhum caso aberto.";
+  const caso = se ? `Caso aberto na tela: [${se.id_evento}] linha ${se.servico} (${se.operadora}), ${se.rotulo}, sentido ${se.sentido}. ${se.descricao} Evidência: ${se.evidencia}. Diagnóstico do agente: ${plano(se).diag} Hipóteses de causa: ${causa(se).H.map(h => h.t + ' (' + h.n + ')').join('; ')}. Sugestões: ${causa(se).faz.join('; ')}. Decisão: ${S.decisoes[se.id_evento] || "pendente"}.` : "Nenhum caso aberto.";
   const av = S.avisos.length ? S.avisos.map(a => `- linha ${a.servico} sentido ${a.sentido}: ${a.fim ? "encerrado" : "ativo"}`).join("\n") : "nenhum";
   const dec = Object.keys(S.decisoes).length;
   return `Horário do replay: ${hm(S.t)} do sábado A (GPS real da frota de ônibus do Rio, janela 10h às 11h10). Decisões tomadas pelo gestor: ${dec}.
@@ -1084,7 +1355,8 @@ ${pi}
 Operadoras:
 ${op}
 ${caso}
-Avisos ao passageiro: ${av}`;
+Avisos ao passageiro: ${av}
+Acesso às favelas (SABREN 2022, GTFS dia útil 7h-8h): ${FAV ? `${FAV.filter(f => f.cls === "sem").reduce((a, f) => a + f.pop, 0)} moradores em favelas sem ponto a até 300 m; maiores: ` + FAV.filter(f => f.cls !== "ok").sort((a, b) => b.pop - a.pop).slice(0, 6).map(f => `${f.n} (${f.b}, ${f.pop} moradores, ${f.cls === "sem" ? "sem ponto" : "oferta fraca"}${f.hub ? `, proposta: micro-ônibus até ${f.hub.s}, ${f.hub.km} km, ${f.hub.frota} veículos` : ""})`).join("; ") : "sem dado"}`;
 }
 const REGRAS = `Você é o assistente do Rio Integra, ferramenta de apoio ao gestor do contrato de ônibus no CCO do Rio.
 Como responder:
@@ -1095,7 +1367,7 @@ Como responder:
 - Quando fizer sentido, termine com o próximo passo sugerido ao gestor (aprovar aviso, pedir verificação à operadora, acompanhar).
 - Você não aprova, não envia e não decide nada: quem decide é o gestor.
 Conceitos: EWT = minutos a mais de espera do passageiro em relação ao planejado. IR = irregularidade dos intervalos (menor é melhor). Indicadores são prévia aproximada, não apuração oficial do IQT. Parado é suspeita de quebra, não quebra confirmada. Velocidade alta é anomalia, não infração. Menos de 10 pontos medidos = leitura incerta.
-Ferramentas: dados_linha para detalhes de uma linha; listar_eventos para filtrar eventos; dados_operadora para uma operadora; abrir_no_mapa quando a pessoa pedir para ver ou mostrar algo.`;
+Ferramentas: sugerir_replanejamento quando perguntarem o que mudar na rede, rotas ou frota (explique a conta e que é estimativa para estudo); dados_linha para detalhes de uma linha; listar_eventos para filtrar eventos; dados_operadora para uma operadora; abrir_no_mapa quando a pessoa pedir para ver ou mostrar algo.`;
 function nota(t) { if (CH.out) cmsg("tool", t, CH.out); }
 const TOOLS = [
   { name: "dados_linha", description: "Métricas de uma linha: nome, operadora, EWT, IR, veículos, espera por sentido com pontos medidos e eventos até agora.", inputSchema: { type: "object", properties: { servico: { type: "string", description: "número da linha, ex.: 721" } }, required: ["servico"] },
@@ -1104,6 +1376,8 @@ const TOOLS = [
     execute: ({ operadora, gravidade, tipo, so_pendentes = true, limite = 10 }) => { nota("filtrou os eventos"); const r = visiveis().filter(e => e.tipo !== "duplicado" && (!operadora || e.operadora.toLowerCase().includes(String(operadora).toLowerCase())) && (!gravidade || e.gravidade === gravidade) && (!tipo || e.tipo === tipo) && (!so_pendentes || !S.decisoes[e.id_evento])).sort((a, b) => ORD[a.gravidade] - ORD[b.gravidade]); return { total: r.length, eventos: r.slice(0, Math.min(20, limite)).map(e => ({ id: e.id_evento, linha: e.servico, operadora: e.operadora, tipo: e.rotulo, sentido: e.sentido, gravidade: e.gravidade, hora: hm(ts(e.detectado_em)), alertas: e.n_alertas, descricao: e.descricao })) }; } },
   { name: "dados_operadora", description: "Indicadores de uma operadora e suas 5 linhas com maior espera a mais.", inputSchema: { type: "object", properties: { nome: { type: "string", description: "Internorte, Intersul, Transcarioca ou Santa Cruz" } }, required: ["nome"] },
     execute: ({ nome }) => { const k = Object.keys(D.operadoras).find(x => x.toLowerCase().includes(String(nome).toLowerCase())); nota(`consultou a operadora ${k || nome}`); if (!k) throw new Error("operadora não encontrada"); const piores = Object.entries(D.linhas).filter(([, L]) => L.operadora === k && L.ewt != null).sort((a, b) => b[1].ewt - a[1].ewt).slice(0, 5).map(([n, L]) => ({ linha: n, nome: L.nome, ewt_min: L.ewt, ir: L.ir })); return { operadora: k, ...D.operadoras[k], piores_linhas: piores }; } },
+  { name: "sugerir_replanejamento", description: "Sugestões de replanejamento por linha: causa provável, ação (remanejar ônibus da mesma operadora, quadro de horários, regularidade, infraestrutura), impacto estimado na espera e favelas com acesso fraco perto.", inputSchema: { type: "object", properties: { servico: { type: "string", description: "opcional: só esta linha" } } },
+    execute: ({ servico }) => { nota("montou sugestões de replanejamento"); return sugestoesPlan().filter(x => !servico || x.n === String(servico)).slice(0, 10).map(x => ({ linha: x.n, operadora: x.L.operadora, espera_real: +x.m.r.toFixed(1), espera_planejada: +x.m.p.toFixed(1), causa: x.causa, sugestao: x.mov ? `remanejar ${x.mov.n} ônibus da linha ${x.mov.de}` : x.acao, espera_a_mais_depois: x.depois == null ? null : +Math.max(0, x.depois).toFixed(1), efeito_na_doadora: x.mov ? `espera a mais de ${x.mov.antes.toFixed(1)} para ${x.mov.depois.toFixed(1)} min` : null, favelas_acesso_fraco_perto: x.fav.ids.map(f => f.n), moradores_nessas_favelas: x.fav.pop })); } },
   { name: "abrir_no_mapa", description: "Mostra na tela do gestor uma linha (painel de detalhe) ou um evento (pop-up no mapa).", inputSchema: { type: "object", properties: { servico: { type: "string" }, id_evento: { type: "string" } } },
     execute: ({ servico, id_evento }) => {
       if (id_evento) { const e = D.eventos.find(x => x.id_evento === String(id_evento)); if (!e) throw new Error("evento não encontrado"); nota(`abriu o evento da linha ${e.servico} no mapa`); irMapa(() => { openCase(e.id_evento, true, true); if (e.lat != null) popEvento(e); }); return { ok: true }; }
@@ -1147,8 +1421,8 @@ async function ask(q) {
 }
 
 /* boot */
-Promise.all([fetch("dados.json").then(r => r.json()), fetch("mapa.json").then(r => r.json()).catch(() => null), fetch("base.json").then(r => r.ok ? r.json() : null).catch(() => null), fetch("brasil.json").then(r => r.ok ? r.json() : null).catch(() => null)]).then(([d, m, b, br]) => {
-  D = d; BASE = b && b.terra && b.terra.length ? b : null; BR = br;
+Promise.all([fetch("dados.json").then(r => r.json()), fetch("mapa.json").then(r => r.json()).catch(() => null), fetch("base.json").then(r => r.ok ? r.json() : null).catch(() => null), fetch("brasil.json").then(r => r.ok ? r.json() : null).catch(() => null), fetch("favelas.json").then(r => r.ok ? r.json() : null).catch(() => null)]).then(([d, m, b, br, fv]) => {
+  D = d; BASE = b && b.terra && b.terra.length ? b : null; BR = br; FAV = fv && fv.favelas ? fv.favelas : null;
   if (m) {
     const lines = m.rede.map(a => { const o = []; let x = 0, y = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; o.push(x / m.q, y / m.q); } return o; });
     const byServ = {}; (m.rserv || []).forEach((s, i) => (byServ[s] = byServ[s] || []).push(i));

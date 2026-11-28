@@ -26,6 +26,7 @@ Também roda em qualquer hospedagem estática, como uma pasta pública do Next.j
 | `mapa.json` | Traçados GTFS por serviço (`lines`, `rserv`, `rdest`) |
 | `base.json` | Fundo do mapa a partir do OpenStreetMap: terra, áreas verdes, água e vias |
 | `brasil.json` | Malhas do IBGE: estados do Brasil e municípios do estado do Rio |
+| `favelas.json` | 1.072 favelas (SABREN/IPP, limites 2022, população do Censo 2022) com paradas a até 300 m, ônibus/h no pico de dia útil (GTFS, 7h às 8h) e uma ligação proposta até um ponto forte. Gerado por `scripts/favelas_acesso.py` |
 
 ## O que está simulado
 
@@ -33,6 +34,11 @@ Também roda em qualquer hospedagem estática, como uma pasta pública do Next.j
 - Os avisos ao passageiro e o WhatsApp do gestor são simulações. Nenhuma mensagem é enviada.
 - O número de pessoas avisadas é uma estimativa simulada.
 - Os indicadores (IR e EWT) são uma prévia aproximada, não a apuração oficial do IQT.
+
+## Aba Planejamento e causa provável
+
+- **Sugestões de replanejamento:** para cada linha com espera a mais acima de 3 min, a página mostra a causa provável, a ação sugerida e o impacto estimado. A ação pode ser remanejar carros de uma linha com folga da mesma operadora, revisar o quadro de horários, ajustar a regularidade ou mexer na infraestrutura. Se houver favela com acesso fraco perto da linha, ela aparece como contexto. A conta é de primeira ordem: espera proporcional ao intervalo, sem demanda e sem valor financeiro.
+- **Por que aconteceu:** cada caso lista hipóteses de causa (provável, possível ou descartada) inferidas dos eventos. Exemplos: várias linhas com problema no mesmo trecho, parada prolongada, comboio ou cobertura de GPS. A lista vem com o que fazer. A linguagem segue o catálogo de capacidades v1: não afirma acidente, pane, infração de velocidade nem frota faltante.
 
 ## Chat de IA
 
