@@ -1,0 +1,27 @@
+name: bike_analytics
+on:
+  pull_request:
+    paths:
+      - 'research/bike_analytics.py'
+      - 'tests/test_bike_analytics.py'
+      - '.github/workflows/bike_analytics.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-research.txt
+      - run: mkdir -p reports
+      - run: python research/bike_analytics.py > reports/bike_analytics.json
+      - run: cat reports/bike_analytics.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bike_analytics-evidence
+          path: reports/bike_analytics.json
