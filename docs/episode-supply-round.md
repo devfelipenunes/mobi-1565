@@ -1,0 +1,2 @@
+# Recursive round 02 — episode and nominal supply
+D13/14: fractional planned exposure by stop shape vs observed arrival count, explicitly exclude groups with missing evidence. D22/24: cluster only the same ordered vehicle pair, context and temporal/spatial continuity. Test separation across direction, pair and recurrence. No operational ground truth; group size is not precision. D10: pure causal gate, tested on synthetic arrivals with delayed receipt; coverage signal must be supplied by a later validated detector. No real-time alert latency claim.
