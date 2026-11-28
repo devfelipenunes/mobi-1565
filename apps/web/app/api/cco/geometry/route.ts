@@ -1,3 +1,4 @@
+import {upstreamFailure} from "../../../lib/upstream-error.ts";
 import {backendBase} from "../../../lib/backend-url.ts";
 import {parseGeometry} from "../../../lib/cco-geometry.ts";
 export const dynamic="force-dynamic";
@@ -8,8 +9,7 @@ export async function GET(req:Request){
  try{const base=backendBase();if(!base)return send({state:"not_configured"},503);
  const u=new URL("v1/operations/investigations/geometry",base);u.search=new URLSearchParams({ids:ids.join(","),snapshot}).toString();
  const r=await fetch(u,{signal:AbortSignal.timeout(4000),cache:"no-store",redirect:"error"});
- if(r.status===404||r.status===409)return send({state:"unavailable"},r.status);
- if(!r.ok)return send({state:"unavailable"},502);
+ if(!r.ok)return upstreamFailure(r);
  return send(parseGeometry(await r.json(),ids,snapshot),200);
  }catch{return send({state:"unavailable"},502);}
 }

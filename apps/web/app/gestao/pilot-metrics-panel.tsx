@@ -1,12 +1,14 @@
 "use client";
 import {useEffect,useState} from "react";
+import {fetchForEffect} from "../lib/effect-fetch";
+import {failureMessage} from "../lib/upstream-error";
 import styles from "./workspace.module.css";
 type Metrics={source?:string;start:string;cutoff:string;received_observations:number;estimated_passages:number;observed_intervals:number;candidate_count:number;gtfs_sha256:string;materialization_sha256:string};
 export function PilotMetricsPanel(){
  const [data,setData]=useState<Metrics|null>(null),[message,setMessage]=useState("Consultando processamento piloto…"),[refresh,setRefresh]=useState(0);
  useEffect(()=>{const c=new AbortController();setData(null);setMessage("Consultando processamento piloto…");
-   fetch("/api/operations/pilot-metrics",{cache:"no-store",signal:c.signal}).then(async r=>{
-     if(!r.ok)throw Error();const d=await r.json();
+   fetchForEffect("/api/operations/pilot-metrics",c.signal,6000).then(async r=>{
+     if(!r.ok){const detail=await failureMessage(r);if(!c.signal.aborted)setMessage(detail+" O histórico possui diagnóstico separado.");return;}const d=await r.json();
      if(d.kind!=="operational_pilot_metrics"||d.coverage_verified!==false||d.field_validated!==false)throw Error();
      if(!c.signal.aborted){setData(d);setMessage("");}
    }).catch(()=>{if(!c.signal.aborted)setMessage("Processamento piloto indisponível ou não configurado. O histórico auditado permanece disponível.");});
