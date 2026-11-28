@@ -1,0 +1,2 @@
+# Frontend mobility contract
+The server bridge validates unknown GeoJSON responses before exposing a small typed point sample to the browser. The client validates the same response independently. A real-data state never substitutes synthetic points. External basemap tiles are opt-in via NEXT_PUBLIC_MOBILITY_BASEMAP_STYLE; configure an HTTPS style with appropriate licensing, attribution, access, and usage limits. No provider or billing is configured by default.
