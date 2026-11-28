@@ -1,4 +1,5 @@
 "use client";
+import {fetchForEffect} from "../lib/effect-fetch";
 import {useEffect,useState} from "react";
 import Link from "next/link";
 import {parseCandidatePage,type CandidatePage,type Candidate} from "../lib/investigation-evidence";
@@ -28,7 +29,7 @@ export function CcoWorkspace({initialTab="Operação",initialPreview=""}:{initia
  const [reviews,setReviews]=useState<Review[]>([]),[ready,setReady]=useState(false),[storageError,setStorageError]=useState(""),[note,setNote]=useState(""),[notice,setNotice]=useState("");
  useEffect(()=>{try{setReviews(loadReviews(localStorage.getItem(STORAGE_KEY)));setReady(true);}catch{setStorageError("Armazenamento local indisponível ou inválido. Revisão desabilitada.");}},[]);
  useEffect(()=>{const ctrl=new AbortController();setData(null);setSelected(null);setStatus("Carregando…");const q=new URLSearchParams({day,line,direction,dual_only:String(dual),offset:String(offset),order});
- fetch("/api/operations/investigations?"+q,{signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(6000)])}).then(async r=>{if(!r.ok)throw Error("API");const p=parseCandidatePage(await r.json(),offset,25);if(!ctrl.signal.aborted){setData(p);setStatus(p.total?"Catálogo histórico disponível":"Nenhum candidato neste filtro");}}).catch(()=>{if(!ctrl.signal.aborted)setStatus("Catálogo indisponível. Nenhum resultado presumido.");});return()=>ctrl.abort();},[day,line,direction,dual,offset,retry,order]);
+ fetchForEffect("/api/operations/investigations?"+q,ctrl.signal,6000).then(async r=>{if(!r.ok)throw Error("API");const p=parseCandidatePage(await r.json(),offset,25);if(!ctrl.signal.aborted){setData(p);setStatus(p.total?"Catálogo histórico disponível":"Nenhum candidato neste filtro");}}).catch(()=>{if(!ctrl.signal.aborted)setStatus("Catálogo indisponível. Nenhum resultado presumido.");});return()=>ctrl.abort();},[day,line,direction,dual,offset,retry,order]);
  const current=selected&&data?reviews.find(r=>reviewKey(r.snapshot,r.candidateId)===reviewKey(data.snapshot_sha256,selected.id)):undefined;
  function save(r:Review){if(!ready||!validReview(r))return;try{const all=loadReviews(localStorage.getItem(STORAGE_KEY));const next=[...all.filter(x=>reviewKey(x.snapshot,x.candidateId)!==reviewKey(r.snapshot,r.candidateId)),r];if(next.length>500)throw Error("limit");localStorage.setItem(STORAGE_KEY,JSON.stringify(next));setReviews(next);setStorageError("");}catch{setStorageError("Não foi possível gravar a decisão. Nenhuma publicação efetuada.");}}
  function decide(decision:Decision){if(!selected||!data||current)return;save({candidateId:selected.id,snapshot:data.snapshot_sha256,decision,note:note.trim(),notice:decision==="rejected"?"":notice.trim(),decidedAt:new Date().toISOString()});}
