@@ -1,0 +1,25 @@
+name: Causal replay data cycles
+on:
+  pull_request:
+    paths: ['research/replay_data_cycles.py','.github/workflows/replay-data-cycles.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        line: ['483','557','629','863','867']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m research.replay_data_cycles "${{ matrix.line }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: replay-line-${{ matrix.line }}
+          path: replay-cycle.json
