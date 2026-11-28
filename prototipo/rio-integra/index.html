@@ -67,6 +67,11 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .warnline{font-size:12.5px;color:#8A5A00;background:#FFF7E6;border:1px solid #F6E2B3;border-radius:8px;padding:8px 10px}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px}
 .mapcard{position:relative;overflow:hidden;height:620px;background:var(--water)}
+.ctr{margin-bottom:18px}.ctr b.bad{color:var(--crit)}
+.mapcard.full{position:fixed;inset:0;z-index:60;height:100vh;height:100dvh;width:100vw;border-radius:0;border:0;margin:0}
+.mapcard:fullscreen{height:100vh;width:100vw;border-radius:0}
+body.mapfull{overflow:hidden}
+body.mapfull #fab{display:none}
 #map{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
 #map:active{cursor:grabbing}
 .mo{position:absolute;z-index:2;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
@@ -144,10 +149,9 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .prop .nums{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--m);font-size:12.5px;color:var(--fg)}
 .src{font-size:11.5px;color:var(--muted);line-height:1.45}
 .aibox{display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin-top:12px}
-.aibtn{width:42px;height:42px;border-radius:50%;background:var(--rio);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 18px -6px rgba(7,29,65,.55),0 0 0 3px rgba(0,174,207,.22);overflow:hidden;white-space:nowrap;transition:width .2s,padding .2s;padding:0}
+.aibtn:hover{transform:scale(1.06)}
+.aibtn{transition:transform .15s;width:42px;height:42px;border-radius:50%;background:var(--rio);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 18px -6px rgba(7,29,65,.55),0 0 0 3px rgba(0,174,207,.22);overflow:hidden;white-space:nowrap;transition:width .2s,padding .2s;padding:0}
 .aibtn span{display:none;font-size:13px;font-weight:600}
-.aibtn:hover,.aibtn:focus-visible{width:auto;padding:0 16px 0 12px}
-.aibtn:hover span,.aibtn:focus-visible span{display:inline}
 .aibtn[disabled]{opacity:.6}
 .ai-out{align-self:stretch;border:1px solid var(--line);border-left:3px solid var(--ciano);border-radius:12px;padding:12px 14px;background:var(--surface);font-size:13.5px;line-height:1.5}
 .ai-out .ah2{display:flex;align-items:center;gap:6px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--pri);font-weight:700;margin-bottom:6px}
@@ -170,7 +174,9 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .pop .pk small{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .pop .pk b{font-family:var(--h);font-size:15px}
 .pop .pk b.bad{color:var(--crit)}
-.pop .pa{display:flex;gap:6px;flex-wrap:wrap}
+.pop .pa{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pop .pa .aibtn{margin-left:auto;width:34px;height:34px}
+.pop .ai-out{margin:0 0 10px;max-height:240px;overflow:auto;font-size:12.5px;padding:10px 12px}
 .pop .diag{background:var(--rio-soft);border-radius:8px;padding:8px 10px;font-size:12.5px;color:var(--fg-2);margin-bottom:10px}
 .drawer.on{transform:none;opacity:1;pointer-events:auto}
 .drawer .dh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
@@ -457,7 +463,7 @@ a{color:var(--pri)}
         <select id="mf-g" aria-label="Filtrar eventos por gravidade"><option value="">Toda gravidade</option><option value="crítica">Só críticos</option><option value="alta">Críticos e altos</option></select></div>
         <div class="mf-s"><span id="mf-s"></span><button id="mf-x" hidden>Limpar filtros</button></div></div>
       <div class="hintmap" id="hintmap">Clique numa linha para ver o detalhe</div>
-      <div class="mo tr"><button id="zin" aria-label="Aproximar">+</button><button id="zout" aria-label="Afastar">−</button><button id="zre" aria-label="Enquadrar a cidade" style="font-size:13px">⤢</button></div>
+      <div class="mo tr"><button id="zin" aria-label="Aproximar">+</button><button id="zout" aria-label="Afastar">−</button><button id="zfit" aria-label="Enquadrar a cidade" title="Enquadrar a cidade" style="font-size:13px">⌂</button><button id="zre" aria-label="Mapa em tela cheia" title="Tela cheia (Esc para sair)" style="font-size:13px">⤢</button></div>
       <div class="mo bl"><span style="color:var(--muted);font-weight:600">Gravidade</span><span><i style="background:var(--crit)"></i>crítica</span><span><i style="background:var(--alta)"></i>alta</span><span><i style="background:var(--media)"></i>média</span><span><i style="background:var(--baixa)"></i>baixa</span></div>
       <div class="mo br" style="display:none"><b id="clk">10:00</b></div>
       <div class="tip" id="tip"></div>
@@ -505,6 +511,9 @@ a{color:var(--pri)}
   <div class="regime"><span class="chip">Regime atual: <b style="color:var(--fg);margin-left:4px">IQT · SPPO (Nota Técnica 001/2025)</b></span><span class="chip">Contrato novo, por lote: <b style="color:var(--fg);margin-left:4px">IDT · Sistema RIO (Anexo I.7)</b></span></div>
   <div class="ops" id="ops"></div>
   <div class="card dossie" id="dossie" hidden></div>
+  <div class="card ctr"><div class="ch"><h2>Indicadores do contrato que já dá para medir</h2><span class="c">GPS e GTFS abertos · sábado A, 10h às 11h10 · prévia, não é apuração</span></div>
+    <div class="tbl"><table><thead><tr><th>Operadora</th><th class="n" title="Km percorrido no traçado contra o programado">Km cumprido (IA)</th><th class="n">Linhas abaixo de 60% (IFPA)</th><th class="n" title="Linhas com menos de 80% da frota mínima planejada em rua">Linhas com frota abaixo de 80%</th><th class="n">Fora do traçado (T4)</th><th>Qualidade do dado</th></tr></thead><tbody id="ctr"></tbody></table></div>
+    <div class="src" style="padding:10px 14px">Qualidade do dado: minutos com registro no período ativo do ônibus e registros sem traçado. Com cobertura abaixo de 90%, a medida serve para conversar com a operadora, não para impugnar. Frota em rua abaixo do planejado é indício a confirmar com a operadora (o GPS pode faltar), não prova de frota faltante.</div></div>
   <div class="two">
     <div class="card">
       <div class="ch"><h2>Linhas com maior espera a mais</h2><span class="c">clique para ver a linha</span></div>
@@ -515,10 +524,14 @@ a{color:var(--pri)}
       <div class="tbl"><table><thead><tr><th>Indicador</th><th>Nossa medida</th><th>Status</th></tr></thead><tbody>
         <tr><td><b>Regularidade (IR)</b><small>IQT · SPPO</small></td><td>Aproximação nas passagens pelos pontos; falta reconciliar com a fórmula oficial</td><td><span class="st pre">Aproximação</span></td></tr>
         <tr><td><b>Km entre falhas (IQF)</b><small>IDT · coef. 0,6</small></td><td>Suspeitas (parado, sem sinal) para cruzar com falhas confirmadas pela operadora</td><td><span class="st pre">Insumo</span></td></tr>
-        <tr><td><b>Pontualidade de partida (IPP)</b><small>IDT · coef. 0,5</small></td><td>Exige partidas elegíveis e tolerância oficial</td><td><span class="st pre">A construir</span></td></tr>
-        <tr><td><b>Cumprimento de viagens (ICV)</b><small>IDT · coef. 0,2</small></td><td>Exige viagens válidas da apuração SMTR</td><td><span class="st pre">A construir</span></td></tr>
+        <tr><td><b>Pontualidade de partida (IPP)</b><small>IDT · peso 0,5</small></td><td>Reconstruir a partida de cada viagem no GPS contra as frequências do GTFS. Falta a tolerância oficial</td><td><span class="st pre">Próximo</span></td></tr>
+        <tr><td><b>Cumprimento de viagens (ICV)</b><small>IDT</small></td><td>Viagens detectadas no GPS contra as programadas no GTFS. A regra de "conforme" não é pública</td><td><span class="st pre">Próximo</span></td></tr>
+        <tr><td><b>Quilometragem (IA) e faixas abaixo de 60% (IFPA)</b><small>IQT</small></td><td>Km no traçado (até 60 m) contra km programado do GTFS. Sem garagens nem plano operacional</td><td><span class="st ok">Prévia</span></td></tr>
+        <tr><td><b>Frota em rua x planejada (T2)</b><small>base do ICV</small></td><td>Ônibus distintos por minuto contra a frota mínima do GTFS</td><td><span class="st ok">Prévia</span></td></tr>
+        <tr><td><b>Desvio de traçado (T4)</b><small>afeta IA</small></td><td>Registros a mais de 60 m do traçado informado</td><td><span class="st ok">Prévia</span></td></tr>
+        <tr><td><b>Qualidade do dado (gate)</b><small>antes de impugnar</small></td><td>Cobertura de minutos, registros sem traçado e sentidos medíveis por operadora</td><td><span class="st ok">Prévia</span></td></tr>
         <tr><td><b>Infrações (IIT)</b><small>IDT · coef. 0,3</small></td><td>Velocidade anômala só como pista</td><td><span class="st no">Não mede</span></td></tr>
-        <tr><td><b>Climatização, ocupação, sinistros</b></td><td>Sensor, Jaé e registros oficiais</td><td><span class="st no">Sem dado</span></td></tr>
+        <tr><td><b>IOV, IVC, IST, IRR, IPQ, IVE</b><small>climatização, ocupação, sinistros e outros</small></td><td>Sensor, Jaé e registros oficiais, sem dado aberto</td><td><span class="st no">Sem dado</span></td></tr>
       </tbody></table></div>
     </div>
   </div>
@@ -715,7 +728,7 @@ function busPos() {
   for (const [id, p] of A) { const q = B.get(id); out.push([id, q ? p[0] + (q[0] - p[0]) * a : p[0], q ? p[1] + (q[1] - p[1]) * a : p[1]]); }
   return out;
 }
-let evPts = [];
+let evPts = [], CT = null;
 /* filtros do mapa */
 const MF = { l: "", op: "", g: "" };
 function linOk(serv) { if (MF.l && serv !== MF.l) return false; if (MF.op && (D.linhas[serv] || {}).operadora !== MF.op) return false; return true; }
@@ -800,7 +813,19 @@ function hitLine(mx, my) {
 }
 $("#zin").onclick = () => zoomAt(1.4, W / 2, H / 2);
 $("#zout").onclick = () => zoomAt(1 / 1.4, W / 2, H / 2);
-$("#zre").onclick = () => fit();
+$("#zfit").onclick = () => fit();
+function setFull(on) {
+  const mc = $(".mapcard"); mc.classList.toggle("full", on); document.body.classList.toggle("mapfull", on);
+  $("#zre").textContent = on ? "✕" : "⤢"; $("#zre").setAttribute("aria-label", on ? "Sair da tela cheia" : "Mapa em tela cheia");
+  requestAnimationFrame(() => { resize(); fit(); posPop(); });
+}
+$("#zre").onclick = () => {
+  const mc = $(".mapcard"), on = !mc.classList.contains("full");
+  if (on) { setFull(true); try { const r = mc.requestFullscreen && mc.requestFullscreen(); if (r && r.catch) r.catch(() => {}); } catch (_) {} }
+  else { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); setFull(false); }
+};
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && $(".mapcard").classList.contains("full")) setFull(false); else requestAnimationFrame(() => { resize(); fit(); }); });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && $(".mapcard").classList.contains("full") && !document.fullscreenElement) setFull(false); });
 function focusOn(lon, lat) { if (!view) return; V.s = Math.max(V.s, 5200); const p = proj(lon, lat); V.x = W * .45 - p[0] * V.s; V.y = H * .72 - p[1] * V.s; }
 function focusLine(serv) {
   const idx = M.byServ[serv] || []; if (!idx.length || !view) return;
@@ -836,7 +861,8 @@ function popEvento(e) {
     <p>${esc(e.descricao)}</p>
     <div class="pk"><div><small>Detectado</small><b>${hm(ts(e.detectado_em))}</b></div><div><small>Alertas</small><b>${e.n_alertas ?? "—"}</b></div><div><small>Espera +</small><b class="${(L.ewt || 0) > 5 ? "bad" : ""}">${L.ewt == null ? "—" : fmt(L.ewt) + " min"}</b></div></div>
     <div class="diag"><b>Causa provável:</b> ${esc(causaTop(e))}<br><b>Fazer:</b> ${esc(causa(e).faz[0])}</div>
-    <div class="pa"><button class="btn sm pri" data-pop="caso">${dec ? "Ver caso" : "Decidir"}</button><button class="btn sm" data-pop="linha" data-s="${esc(e.servico)}">Ver linha</button></div>`, e.lon, e.lat);
+    <div class="ai-out" hidden></div>
+    <div class="pa"><button class="btn sm pri" data-pop="caso">${dec ? "Ver caso" : "Decidir"}</button><button class="btn sm" data-pop="linha" data-s="${esc(e.servico)}">Ver linha</button><button class="aibtn" data-ai="ev" data-id="${esc(e.id_evento)}" aria-label="Analisar com IA: por que aconteceu e o que fazer">${SPARK}</button></div>`, e.lon, e.lat);
 }
 function popLinha(serv, lon, lat) {
   const L = D.linhas[serv] || {}, nbus = M ? busPos().filter(([id]) => M.serv[id] === serv).length : 0;
@@ -1049,7 +1075,7 @@ function renderConduta() {
 
 /* ---------- análise da IA no detalhe ---------- */
 const SPARK = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z" fill="#fff"/><circle cx="19" cy="4.5" r="1.8" fill="#00AECF"/></svg>';
-function aiBox(kind, id) { return `<div class="aibox"><div class="ai-out" hidden></div><button class="aibtn" data-ai="${kind}" data-id="${esc(id)}" title="Pedir à IA uma análise dos motivos e uma recomendação" aria-label="Analisar com IA: motivos e recomendação">${SPARK}<span>Analisar com IA</span></button></div>`; }
+function aiBox(kind, id) { return `<div class="aibox"><div class="ai-out" hidden></div><button class="aibtn" data-ai="${kind}" data-id="${esc(id)}" aria-label="Analisar com IA: motivos e recomendação">${SPARK}</button></div>`; }
 function ctxEvento(e) {
   const c = causa(e), L = D.linhas[e.servico] || {}, sg = sugestoesPlan().find(x => x.n === e.servico);
   const viz = D.eventos.filter(x => x !== e && x.lat != null && e.lat != null && x.servico !== e.servico && Math.abs(ts(x.detectado_em) - ts(e.detectado_em)) <= 1200 && dkm(x, e) <= 1.5).slice(0, 6);
@@ -1080,22 +1106,22 @@ function analiseLocal(kind, id) {
   return sg ? `**Motivo mais provável:** ${sg.causa}.\n**Recomendação:**\n- ${sg.mov ? `Remanejar ${sg.mov.n} ônibus da linha ${sg.mov.de}` : sg.acao}\n- Repetir a medição em outros dias antes de decidir` : `**Leitura:** a linha ${id} está com espera a mais de ${fmt(L.ewt)} min, dentro do aceitável nesta janela.\n**Recomendação:** acompanhar; nada a mudar agora.`;
 }
 async function analisarIA(btn) {
-  const kind = btn.dataset.ai, id = btn.dataset.id, out = btn.parentElement.querySelector(".ai-out");
+  const kind = btn.dataset.ai, id = btn.dataset.id, inPop = !!btn.closest("#pop"), out = btn.closest(".aibox, #pop").querySelector(".ai-out"), rp = () => { if (inPop) posPop(); };
   btn.disabled = true; out.hidden = false;
   const head = `<div class="ah2">${SPARK.replace('fill="#fff"', 'fill="var(--pri)"')} Análise da IA</div>`;
-  out.innerHTML = head + '<div class="typing"><span></span><span></span><span></span></div>';
+  out.innerHTML = head + '<div class="typing"><span></span><span></span><span></span></div>'; rp();
   if (CH.ai === undefined) { try { CH.ai = await claude.use("sample"); } catch (_) { CH.ai = null; } }
   const dados = kind === "ev" ? ctxEvento(D.eventos.find(x => x.id_evento === id)) : ctxLinha(id);
   const tarefa = kind === "ev" ? "Analise este caso: explique os motivos mais prováveis e recomende o que o gestor deve fazer agora." : `Analise o desempenho da linha ${id}: por que a espera está assim e o que mudar (operação ou planejamento).`;
   const prompt = `${REGRAS}\n\n${tarefa}\nResponda exatamente neste formato, curto:\n**Motivo mais provável:** uma frase com a evidência.\n**Outras possibilidades:**\n- até 2 itens\n**Recomendação agora:**\n- 2 ou 3 ações concretas, na ordem\n**O que confirmar antes:** uma frase.\n\nDados:\n${dados}`;
   try {
     if (!CH.ai) throw { code: "local" };
-    const r = await CH.ai(prompt, { cache: false, modelTier: "default", tools: TOOLS, onText: ({ text }) => { if (text) out.innerHTML = head + md(text); } });
+    const r = await CH.ai(prompt, { cache: false, modelTier: "default", tools: TOOLS, onText: ({ text }) => { if (text) { out.innerHTML = head + md(text); rp(); } } });
     out.innerHTML = head + md(r.text || analiseLocal(kind, id)) + '<div class="nt">Gerado por IA a partir dos dados do replay. Quem decide é o gestor.</div>';
   } catch (err) {
     out.innerHTML = head + md(analiseLocal(kind, id)) + `<div class="nt">${err && err.code === "rate_limited" ? "IA ocupada agora" : "IA indisponível nesta visualização"}: análise montada pelas regras do Rio Integra.</div>`;
   }
-  btn.disabled = false; btn.title = "Refazer a análise da IA";
+  rp(); btn.disabled = false;
 }
 document.addEventListener("click", ev => {
   const b = ev.target.closest("[data-ai]"); if (b) { ev.stopPropagation(); analisarIA(b); return; }
@@ -1317,7 +1343,16 @@ $("#ldp").addEventListener("click", ev => {
 });
 
 /* operadoras */
+function renderCtr() {
+  const el = $("#ctr"); if (!el) return;
+  if (!CT) { el.innerHTML = '<tr><td colspan="6">Sem dados de contrato.</td></tr>'; return; }
+  const pc = (v, d = 0) => v == null ? "—" : (v * 100).toLocaleString("pt-BR", { maximumFractionDigits: d }) + "%";
+  el.innerHTML = ["Internorte", "Transcarioca", "Santa Cruz", "Intersul"].map(n => { const o = CT.operadoras[n]; if (!o) return "";
+    const g = o.gate === "apto" ? "ok" : o.gate === "atenção" ? "pre" : "no";
+    return `<tr><td><b>${n}</b></td><td class="n"><b class="${o.km_cumprimento < .8 ? "bad" : ""}">${pc(o.km_cumprimento)}</b></td><td class="n">${o.linhas_abaixo_60} de ${o.linhas}</td><td class="n">${o.linhas_frota_abaixo_80} de ${o.linhas_com_frota_plan}</td><td class="n">${pc(o.desvio_pct, 1)}</td><td><span class="st ${g}">${o.gate}</span><small style="display:block;color:var(--muted)">cobertura ${pc(o.cobertura_min)} · sem traçado ${pc(o.sem_tracado_pct)}</small></td></tr>`; }).join("");
+}
 function renderOps() {
+  renderCtr();
   const ops = ["Internorte", "Transcarioca", "Santa Cruz", "Intersul"].map(n => ({ n, ...D.operadoras[n] })), max = .2, rede = .085;
   $("#ops").innerHTML = ops.map((o, i) => `
     <div class="card op ${i === 0 ? "worst" : ""}">
@@ -1518,7 +1553,8 @@ async function ask(q) {
 }
 
 /* boot */
-Promise.all([fetch("dados.json").then(r => r.json()), fetch("mapa.json").then(r => r.json()).catch(() => null), fetch("base.json").then(r => r.ok ? r.json() : null).catch(() => null), fetch("brasil.json").then(r => r.ok ? r.json() : null).catch(() => null), fetch("favelas.json").then(r => r.ok ? r.json() : null).catch(() => null)]).then(([d, m, b, br, fv]) => {
+Promise.all([fetch("dados.json").then(r => r.json()), fetch("mapa.json").then(r => r.json()).catch(() => null), fetch("base.json").then(r => r.ok ? r.json() : null).catch(() => null), fetch("brasil.json").then(r => r.ok ? r.json() : null).catch(() => null), fetch("favelas.json").then(r => r.ok ? r.json() : null).catch(() => null), fetch("contrato.json").then(r => r.ok ? r.json() : null).catch(() => null)]).then(([d, m, b, br, fv, ct]) => {
+  CT = ct;
   D = d; BASE = b && b.terra && b.terra.length ? b : null; BR = br; FAV = fv && fv.favelas ? fv.favelas : null;
   if (m) {
     const lines = m.rede.map(a => { const o = []; let x = 0, y = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; o.push(x / m.q, y / m.q); } return o; });

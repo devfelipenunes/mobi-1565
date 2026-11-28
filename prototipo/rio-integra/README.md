@@ -3,7 +3,7 @@
 Protótipo navegável da ferramenta do CCO para a gestão do contrato de ônibus (Desafio 10, SMTR). É um protótipo e não um sistema oficial da Prefeitura.
 
 - Versão ao vivo (com o chat de IA): https://claude.ai/artifact/RQj3mQaCiEzvFwdKXPSkVc
-- PRD: [docs/PRD-RioIntegra-v10.md](../../docs/PRD-RioIntegra-v10.md)
+- PRD: [docs/PRD-RioIntegra-v11.md](../../docs/PRD-RioIntegra-v11.md)
 
 ## Como rodar
 
@@ -26,6 +26,7 @@ Também roda em qualquer hospedagem estática, como uma pasta pública do Next.j
 | `mapa.json` | Traçados GTFS por serviço (`lines`, `rserv`, `rdest`) |
 | `base.json` | Fundo do mapa a partir do OpenStreetMap: terra, áreas verdes, água e vias |
 | `brasil.json` | Malhas do IBGE: estados do Brasil e municípios do estado do Rio |
+| `contrato.json` | Indicadores do contrato por operadora no sábado A (10h às 11h10): km cumprido (IA), linhas abaixo de 60% (IFPA), frota em rua contra a mínima planejada (T2), registros fora do traçado (T4) e qualidade do dado (gate). Gerado por `scripts/metricas_contrato.py`, que usa o pipeline `pulso/pipeline` (geo.py, eventos.py) |
 | `favelas.json` | 1.072 favelas (SABREN/IPP, limites 2022, população do Censo 2022) com paradas a até 300 m, ônibus/h no pico de dia útil (GTFS, 7h às 8h) e uma ligação proposta até um ponto forte. Gerado por `scripts/favelas_acesso.py` |
 
 ## O que está simulado
@@ -39,6 +40,15 @@ Também roda em qualquer hospedagem estática, como uma pasta pública do Next.j
 
 - **Sugestões de replanejamento:** para cada linha com espera a mais acima de 3 min, a página mostra a causa provável, a ação sugerida e o impacto estimado. A ação pode ser remanejar carros de uma linha com folga da mesma operadora, revisar o quadro de horários, ajustar a regularidade ou mexer na infraestrutura. Se houver favela com acesso fraco perto da linha, ela aparece como contexto. A conta é de primeira ordem: espera proporcional ao intervalo, sem demanda e sem valor financeiro.
 - **Por que aconteceu:** cada caso lista hipóteses de causa (provável, possível ou descartada) inferidas dos eventos. Exemplos: várias linhas com problema no mesmo trecho, parada prolongada, comboio ou cobertura de GPS. A lista vem com o que fazer. A linguagem segue o catálogo de capacidades v1: não afirma acidente, pane, infração de velocidade nem frota faltante.
+
+## Indicadores do contrato (aba Operadoras)
+
+O card mostra só o que dá para medir com GPS e GTFS abertos. IPP e ICV são os próximos, com o método descrito na tabela. IOV, IVC, IST, IIT, IRR, IPQ, IVE e IQF ficam como "sem dado". A frota planejada é a mínima (duração da viagem dividida pelo intervalo, sem tempo de terminal), por isso a frota em rua costuma passar de 100% e só as linhas abaixo de 80% importam. Abaixo de 90% de cobertura, a medida serve para conversa e não para impugnação.
+
+## Análise da IA e mapa
+
+- Ícone de IA no pop-up do evento, no caso e no detalhe da linha: pede os motivos e a recomendação. Sem IA, a resposta é montada pelas regras.
+- Botão ⤢ do mapa: tela cheia (Esc sai). ⌂ enquadra a cidade.
 
 ## Chat de IA
 
