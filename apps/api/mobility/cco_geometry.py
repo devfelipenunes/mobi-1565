@@ -1,6 +1,7 @@
 """Exact stop coordinates from the hash-verified challenge GTFS; retrospective only."""
 import base64,gzip,hashlib,io,json,math,re
 from functools import lru_cache
+from .snapshot_files import verified_raw
 from .cco_geometry_snapshot import RAW_BYTES,RAW_SHA256,CATALOG_SHA256,GTFS_SHA256,PACKED
 from .investigation_snapshot import RAW_SHA256 as CURRENT_CATALOG
 from .investigation import detail, candidate_stop_counts
@@ -8,9 +9,8 @@ from fastapi import APIRouter,HTTPException,Query
 router=APIRouter(prefix="/v1/operations/investigations")
 @lru_cache(maxsize=1)
 def geometry():
-    if not 0<RAW_BYTES<=512*1024 or len(PACKED)>200000 or CURRENT_CATALOG!=CATALOG_SHA256:raise ValueError("geometry snapshot mismatch")
-    with gzip.GzipFile(fileobj=io.BytesIO(base64.b64decode(PACKED,validate=True))) as f:raw=f.read(RAW_BYTES+1)
-    if len(raw)!=RAW_BYTES or hashlib.sha256(raw).hexdigest()!=RAW_SHA256:raise ValueError("geometry integrity")
+    if CURRENT_CATALOG!=CATALOG_SHA256:raise ValueError("geometry snapshot mismatch")
+    raw=verified_raw(PACKED,RAW_SHA256,RAW_BYTES,512*1024,200000)
     d=json.loads(raw)
     if d["schema_version"]!=1 or d["historical_only"] is not True or d["catalog_sha256"]!=CATALOG_SHA256 or d["gtfs_sha256"]!=GTFS_SHA256 or d["mapped_observations"]!=4274 or d["mapped_stops"]!=len(d["coordinates"]):raise ValueError("geometry metadata")
     for p in d["coordinates"].values():

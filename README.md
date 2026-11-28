@@ -8,7 +8,7 @@ Transformamos dados públicos de transporte em evidências para decisões mais r
 
 [**Acessar plataforma**](https://mobi-1565-six.vercel.app/) · [Desafio oficial](https://github.com/jucmaluco/builders-day-rio/tree/main/mobilidade) · [Documentação técnica](docs/architecture/v1-closure.md)
 
-**Builders Day Rio 2026 · Trilha Prefeitura do Rio**
+**Builders Day Rio 2026 · Trilha Prefeitura do Rio · Time Rio Integra**
 
 ![Next.js](https://img.shields.io/badge/Next.js-frontend-black) ![Python](https://img.shields.io/badge/Python-analytics-3776AB) ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6) ![MapLibre](https://img.shields.io/badge/MapLibre-cartografia-396CB2)
 
@@ -20,7 +20,9 @@ Saber onde cada ônibus está não basta para saber se o transporte está funcio
 
 No Rio de Janeiro, a gestão da mobilidade precisa interpretar grandes volumes de GPS, itinerários e frequências programadas, lidar com inconsistências e identificar quais situações merecem investigação.
 
-O **Rio Integra** foi concebido para analistas de mobilidade e equipes de controle operacional, especialmente da Secretaria Municipal de Transportes (SMTR). A investigação exige cruzar fontes e interpretar evidências; seu tempo e custo atuais ainda não foram medidos diretamente com operadores.
+O **Rio Integra** foi concebido para analistas de mobilidade e equipes de controle operacional, especialmente da Secretaria Municipal de Transportes (SMTR). A investigação exige cruzar fontes e interpretar evidências.
+
+**Como se resolve hoje e quanto custa.** Segundo o [desafio oficial](https://github.com/jucmaluco/builders-day-rio/tree/main/mobilidade), atrasos, viagens não realizadas e desvios são apurados horas depois ou no dia seguinte. Em três recortes de 90 minutos, nosso processamento encontrou 4.274 observações candidatas entre 123.111 intervalos analisados. Esse volume ilustra o esforço de triagem, não a quantidade de infrações nem o custo financeiro. Ainda não medimos o tempo dos analistas, o custo operacional ou a redução de espera; essas são métricas propostas para um piloto.
 
 ## A solução
 
@@ -78,6 +80,9 @@ O núcleo de investigação utiliza dados históricos de 7, 14 e 21 de novembro 
 | Observações candidatas à investigação | 4.274 |
 | Episódios nominais agrupados | 891 |
 | Episódios de dupla referência | 283 |
+| Observações de intervalos curtos | 10.954 |
+| Agrupamentos de intervalos curtos | 2.105 |
+| Registros por linha, sentido e dia | 1.917 |
 
 Os conjuntos de episódios se sobrepõem e não representam incidentes confirmados. As chegadas de referência são estimadas a partir de GPS.
 
@@ -103,7 +108,7 @@ O motor analítico estima passagens, calcula intervalos entre veículos distinto
 
 A triagem por regras apresenta hipóteses verificáveis, ações sugeridas e limitações dos dados. A análise generativa opcional utiliza o contexto do episódio via Vercel AI Gateway, quando configurada e autorizada; na ausência de acesso, o sistema retorna a análise por regras.
 
-O recurso generativo atual é um resumo assistido, não um agente autônomo comprovado. A decisão permanece humana: o operador pode registrar sua justificativa e exportar a revisão demonstrativa. Ferramentas de IA também auxiliaram o desenvolvimento, a pesquisa, os testes e a documentação.
+A integração generativa pode escolher ferramentas somente de leitura para consultar perfil da linha, indicadores e cobertura de referência. A interface identifica as ferramentas e fontes utilizadas; a execução com um modelo real depende de configuração e autorização e não foi comprovada no deploy desta revisão. Sem acesso, permanece a análise determinística. A decisão permanece humana: o operador pode registrar sua justificativa e exportar a revisão demonstrativa. Ferramentas de IA também auxiliaram o desenvolvimento, a pesquisa, os testes e a documentação.
 
 ### Stack
 
@@ -116,16 +121,30 @@ O recurso generativo atual é um resumo assistido, não um agente autônomo comp
 
 [Frontend](apps/web/) · [Backend](apps/api/) · [Pesquisa](research/) · [Documentação](docs/) · [Integração contínua](https://github.com/devfelipenunes/mobi-1565/actions)
 
-## Fontes de dados e recursos preexistentes
+## O que veio pronto: fontes e recursos preexistentes
 
 Dados públicos da **SMTR, Prefeitura do Rio de Janeiro** e acervos disponibilizados pela organização do Builders Day.
 
 - [API de geolocalização](https://its.mobilidade.rio/v1/geolocalizacao/veiculos) e [documentação](https://its.mobilidade.rio/docs).
 - [GTFS planejado](https://dados.mobilidade.rio/gtfs/schedule).
 - [Datasets, scripts de referência e documentação do desafio](https://github.com/jucmaluco/builders-day-rio/tree/main/mobilidade).
-- Bibliotecas, frameworks, cartografia e infraestrutura preexistentes: Python, FastAPI, Pydantic, Next.js, React, TypeScript, MapLibre, OpenStreetMap, Vercel e GitHub Actions.
+- Bibliotecas e frameworks preexistentes: Python, FastAPI, Pydantic, Starlette, Next.js, React, TypeScript e MapLibre; cartografia OpenStreetMap com atribuição; infraestrutura Vercel e GitHub Actions; ferramentas de testes Playwright e Node test runner.
+- Ferramentas de IA usadas no desenvolvimento: assistentes de código, incluindo Claude Code e ChatGPT, para pesquisa, implementação, testes, revisão e documentação.
+- Os arquivos e scripts de referência da organização não são entregas autorais do time.
 
 O histórico de desenvolvimento está disponível nos [commits](https://github.com/devfelipenunes/mobi-1565/commits/main/) e [pull requests](https://github.com/devfelipenunes/mobi-1565/pulls?q=is%3Apr). A elegibilidade é determinada pela organização conforme as [regras oficiais](https://github.com/jucmaluco/builders-day-rio/blob/main/README.md).
+
+## Entregas complementares de previsão (opcionais)
+
+O foco do produto é a investigação operacional, não a previsão ao passageiro. Os arquivos abaixo são entregas complementares previstas nas regras oficiais, sem dependência do deploy.
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| [Caso principal](entregas/previsoes-caso-principal.csv) | 42.480 previsões |
+| [Caso adicional](entregas/previsoes-caso-adicional.csv) | 226 previsões |
+| [Método e código](entregas/README.md) | Preditor e calibração em Python |
+
+O PR #83 relata 68,6% dentro de dois minutos nos cinco exemplos de calibração com resposta conhecida. Esse resultado é de ajuste nos mesmos exemplos, não avaliação independente; a precisão nos casos oficiais permanece desconhecida. O teste de entrega verifica formato e correspondência de chaves, não acurácia.
 
 ## Escopo da demonstração
 
