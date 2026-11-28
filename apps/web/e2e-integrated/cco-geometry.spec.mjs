@@ -5,7 +5,7 @@ test("actual GTFS geometry is joined to candidate IDs and rendered",async({reque
  const r=await request.get(u);expect(r.ok()).toBe(true);const g=await r.json();expect(g.historical_only).toBe(true);expect(g.points.map(x=>x.stop_id)).toEqual(d.items.map(x=>x.stop_id));expect(g.points.map(x=>x.id)).toEqual(ids);
  expect((await request.get("/api/cco/geometry?ids="+ids[0]+"&snapshot="+"a".repeat(64))).status()).toBe(409);
  await page.goto("/gestao");await expect(page.getByText("Coordenadas GTFS verificadas.")).toBeVisible();await expect(page.getByTestId("mobility-map")).toBeVisible();await expect(page.getByTestId("mobility-map")).toHaveAttribute("data-map-state","ready",{timeout:15000});await expect(page.getByTestId("mobility-map")).not.toHaveAttribute("data-rendered-points","0");
- await page.getByRole("button",{name:"Observações individuais",exact:true}).click();await page.locator("button[aria-pressed]").first().click();await expect(page.getByTestId("mobility-map")).toHaveAttribute("data-map-state","ready",{timeout:15000});
+ await page.getByRole("radio",{name:"Observações individuais",exact:true}).click();await page.locator("button[aria-pressed]").first().click();await expect(page.getByTestId("mobility-map")).toHaveAttribute("data-map-state","ready",{timeout:15000});
 });
 
 test("all filtered stops represented independently of candidate pagination",async({request,page})=>{

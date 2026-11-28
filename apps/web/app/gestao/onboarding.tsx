@@ -10,8 +10,8 @@ const STEPS:Step[]=[
  {tab:"Operação",sel:"[data-tour=queue]",k:"Operação",t:"A fila do que pede decisão",d:"Os casos chegam agrupados por linha e sentido. Busque uma linha, troque o dia ou veja as observações uma a uma. Comece pelo topo."},
  {tab:"Operação",sel:"[data-tour=indicators]",k:"Operação",t:"Indicadores",d:"Quantos intervalos pedem investigação, quantos episódios estão no filtro e quantas decisões você já registrou."},
  {tab:"Operação",sel:"[data-tour=queue]",k:"Operação",t:"Investigar e decidir",d:"Ao abrir um caso, o detalhe aparece aqui ao lado com a evidência e o que conferir. Você aprova, ajusta ou rejeita, e a decisão fica registrada."},
- {tab:"Operadoras",sel:"[data-tour=nav-Operadoras]",k:"Operadoras",t:"Contratos e consórcios",d:"Desempenho por consórcio, ranking de linhas e relatórios para a reunião com a operadora."},
- {tab:"Avisos",sel:"[data-tour=nav-Avisos]",k:"Avisos",t:"O aviso ao passageiro",d:"Toda decisão gera a prévia do aviso no app e no WhatsApp, para revisar antes de publicar."},
+ {tab:"Operadoras",sel:"[data-tour=nav-Operadoras]",k:"Operadoras",t:"Contratos e consórcios",d:"Apuração por consórcio e referências do contrato para a reunião com a operadora."},
+ {tab:"Avisos",sel:"[data-tour=nav-Investigações]",k:"Investigações",t:"Investigações e avisos",d:"Episódios, ranking, indicadores e avisos. Toda decisão gera a prévia do aviso ao passageiro, para revisar antes de publicar."},
  {tab:"Operação",sel:"[data-tour=help]",k:"Ajuda",t:"Rever o tour",d:"Use o botão ? no topo sempre que quiser rever este passo a passo."},
 ];
 
