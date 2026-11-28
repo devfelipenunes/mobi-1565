@@ -28,7 +28,8 @@ jobs:
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=127.0.0.1' -addext 'subjectAltName=IP:127.0.0.1' -keyout "$tmp/key.pem" -out "$tmp/cert.pem" 2>/dev/null
           (cd apps/api && MOBILITY_LIVE_SAMPLE_ENABLED=1 PYTHONPATH=. python scripts/e2e_fixture_server.py --cert "$tmp/cert.pem" --key "$tmp/key.pem") > "$tmp/api.log" 2>&1 &
           api=$!
-          (cd apps/web && NODE_EXTRA_CA_CERTS="$tmp/cert.pem" MOBILITY_API_ORIGIN=https://127.0.0.1:8443 MOBILITY_LIVE_SAMPLE_ENABLED=1 npm run start -- --hostname 127.0.0.1 --port 3000) > "$tmp/web.log" 2>&1 &
+          # Fixture simulates the binding only in CI; Vercel injects it in real deployments.
+          (cd apps/web && NODE_EXTRA_CA_CERTS="$tmp/cert.pem" MOBILITY_API_URL=https://127.0.0.1:8443 MOBILITY_LIVE_SAMPLE_ENABLED=1 npm run start -- --hostname 127.0.0.1 --port 3000) > "$tmp/web.log" 2>&1 &
           web=$!
           trap 'kill "$api" "$web" 2>/dev/null || true; cat "$tmp/api.log" "$tmp/web.log"; rm -rf "$tmp"' EXIT
           for i in $(seq 1 30); do

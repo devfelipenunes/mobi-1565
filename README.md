@@ -28,3 +28,7 @@ Pesquisa de contexto e documentação orientam o trabalho; código experimental 
 - Architecture and operational gates: [release checklist](docs/architecture/release-checklist.md).
 - Production: https://mobi-1565.vercel.app and https://mobi-1565-api.vercel.app. Check deployed commit before declaring release readiness.
 - Research remains separate in `research/`.
+
+## Proposed Vercel Services deployment
+
+The root `vercel.json` defines the web and private API services with a runtime service binding. Import the repository root as a single Vercel project. See [configuration and migration notes](docs/architecture/vercel-services.md).
