@@ -1,3 +1,4 @@
+import {upstreamFailure} from "../../../lib/upstream-error.ts";
 import {backendBase} from "../../../lib/backend-url.ts";
 import {parseCandidatePage} from "../../../lib/investigation-evidence.ts";
 export const dynamic="force-dynamic";
@@ -8,7 +9,7 @@ export async function GET(request:Request){
  try{const base=backendBase();if(!base)return send({state:"not_configured"},503);
  const url=new URL("v1/operations/investigations/candidates",base);url.searchParams.set("offset",raw);url.searchParams.set("limit","25");url.searchParams.set("dual_only",dual);if(day)url.searchParams.set("day",day);if(line)url.searchParams.set("line",line);if(direction)url.searchParams.set("direction",direction);if(order)url.searchParams.set("order",order);if(stop)url.searchParams.set("stop_id",stop);
  const r=await fetch(url,{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(4000)});
- if(!r.ok)return send({state:"unavailable"},502);const data=parseCandidatePage(await r.json(),Number(raw),25);
+ if(!r.ok)return upstreamFailure(r);const data=parseCandidatePage(await r.json(),Number(raw),25);
  if(data.items.some(c=>(day&&c.date!==day)||(line&&c.line!==line)||(direction&&String(c.direction_id)!==direction)||(dual==="true"&&!c.dual_reference)||(stop&&c.stop_id!==stop)))return send({state:"invalid_response"},502);
  return send(data,200);
  }catch{return send({state:"unavailable"},502);}
