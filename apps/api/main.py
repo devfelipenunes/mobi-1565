@@ -11,6 +11,8 @@ app.include_router(router)
 app.include_router(network_router)
 from mobility.static_routes import router as static_router
 app.include_router(static_router)
+from mobility.operational_routes import router as operations_router
+app.include_router(operations_router)
 
 @app.middleware("http")
 async def observe(request: Request, call_next):

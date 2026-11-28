@@ -17,17 +17,22 @@ export function MobilityMap({ points, description = "Demonstração técnica: po
       if (!active || !container.current) return;
       const configured=process.env.NEXT_PUBLIC_MOBILITY_BASEMAP_STYLE;
       const osm=process.env.NEXT_PUBLIC_MOBILITY_OSM_DEMO==="1";
-      const baseStyle=configured?.startsWith("https://")?configured:undefined;
-      instance = new Map({container:container.current,center:[-43.25,-22.92],zoom:10,style:baseStyle??(osm?{version:8,sources:{osm:{type:"raster",tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,maxzoom:19,attribution:"© <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap contributors</a>"}},layers:[{id:"osm",type:"raster",source:"osm"}]}:{version:8,sources:{},layers:[{id:"background",type:"background",paint:{"background-color":"#24363a"}}]}), attributionControl:baseStyle||osm?undefined:false});
+      const baseStyle=configured?.startsWith("https://")?configured:configured==="off"||osm?undefined:"https://tiles.openfreemap.org/styles/liberty";
+      const neutral={version:8 as const,sources:{},layers:[{id:"background",type:"background" as const,paint:{"background-color":"#e6ece8"}}]};
+      instance = new Map({container:container.current,center:[-43.25,-22.92],zoom:10,style:baseStyle??(osm?{version:8,sources:{osm:{type:"raster",tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,maxzoom:19,attribution:"© <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap contributors</a>"}},layers:[{id:"osm",type:"raster",source:"osm"}]}:{version:8,sources:{},layers:[{id:"background",type:"background",paint:{"background-color":"#e6ece8"}}]}), attributionControl:baseStyle||osm?undefined:false});
       map.current=instance;
       instance.addControl(new NavigationControl({showCompass:false}),"top-right");
-      instance.on("load",()=>{
+      const addObservations=()=>{
         if (!active || !instance) return;
+        if(instance.getSource("observations"))return;
         instance.addSource("observations",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
-        instance.addLayer({id:"observations",type:"circle",source:"observations",paint:{"circle-radius":7,"circle-color":["match",["get","mode"],"bus","#81d8b9","brt","#f4b860","tram","#b0a5ff","bicycle","#69b7ff","#81d8b9"],"circle-stroke-color":"#102020","circle-stroke-width":2}});
+        instance.addLayer({id:"observations",type:"circle",source:"observations",paint:{"circle-radius":7,"circle-color":["match",["get","mode"],"bus","#007f78","brt","#b45309","tram","#7250af","bicycle","#2072ad","#007f78"],"circle-stroke-color":"#ffffff","circle-stroke-width":2}});
         setReady(true);
-      });
-      instance.on("error",()=>{if(active)setError(true);});
+      };
+      instance.on("style.load",addObservations);
+      instance.on("load",addObservations);
+      let fellBack=false;
+      instance.on("error",()=>{if(active&&instance&&!instance.getSource("observations")&&!fellBack){fellBack=true;instance.setStyle(neutral);setError(true);}});
     }).catch(()=>{if(active)setError(true);});
     return ()=>{active=false;instance?.remove();map.current=null;};
   },[]);
@@ -39,5 +44,5 @@ export function MobilityMap({ points, description = "Demonstração técnica: po
     if(fitPoints&&valid.length&&map.current){const xs=valid.map(p=>p.longitude),ys=valid.map(p=>p.latitude);map.current.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:45,maxZoom:14,duration:0});}
   },[ready,points,fitPoints]);
   return <div><div ref={container} style={{height,borderRadius:12}} role="region" aria-label="Mapa técnico de coordenadas" />
-    <p>{error?"Mapa indisponível neste navegador.":description}</p></div>;
+    <p>{error?"Mapa-base indisponível; consulte a tabela e as coordenadas da amostra.":description}</p></div>;
 }

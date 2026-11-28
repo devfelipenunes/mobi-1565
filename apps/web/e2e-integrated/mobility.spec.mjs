@@ -3,6 +3,9 @@ test("Next bridge to actual FastAPI over TLS",async({request,page})=>{
   const h=await request.get("/api/backend-health");
   expect(h.status()).toBe(200);
   expect((await h.json()).service).toBe("mobility-api");
+  const evidence=await request.get("/api/operations/evidence");
+  expect(evidence.status()).toBe(200);
+  expect((await evidence.json()).totals.intervals).toBe(123111);
   for(const mode of ["bus","brt","tram","bicycle"]){
     const r=await request.get("/api/vehicles?mode="+mode);
     expect(r.status()).toBe(200);
@@ -14,7 +17,7 @@ test("Next bridge to actual FastAPI over TLS",async({request,page})=>{
   }
   await page.goto("/");
   await page.getByText("Amostra de mobilidade real (consulta à fonte)").click();
-  await page.getByRole("combobox").selectOption("bicycle");
+  await page.getByLabel("Modal").selectOption("bicycle");
   await page.getByRole("button",{name:"Consultar amostra real"}).click();
   await expect(page.getByRole("status")).toContainText("1 posições");
   await expect(page.locator(".maplibregl-canvas").last()).toBeVisible();
