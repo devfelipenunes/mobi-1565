@@ -3,23 +3,23 @@ const c={id:"a".repeat(24),date:"2026-11-21",line:"483",direction_id:"1",stop_id
 const response={schema_version:2,kind:"historical_investigation_catalog",historical_only:true,collection:"items",total:1,offset:0,limit:25,has_more:false,items:[c],snapshot_sha256:"b".repeat(64),source_run:"https://github.com/devfelipenunes/mobi-1565/actions/runs/46163264208"};
 test("historical workspace, review reload, simulated lifecycle and export",async({page})=>{
  await page.route("**/api/operations/investigations?*",route=>route.fulfill({json:response}));
- await page.goto("/gestao");await page.getByRole("button",{name:"Observações individuais",exact:true}).click();await expect(page.getByRole("heading",{name:"Central de investigação"})).toBeVisible();
+ await page.goto("/gestao");await page.getByRole("radio",{name:"Observações individuais",exact:true}).click();await expect(page.getByRole("heading",{name:"Central de investigação"})).toBeVisible();
  await page.getByRole("button",{name:/Linha 483/}).click();await expect(page.getByText(/Triagem determinística/)).toBeVisible();
  await page.getByLabel("Justificativa da revisão").fill("Revisar evidência");await page.getByLabel("Texto opcional do aviso simulado").fill("Aviso de teste");
- await page.getByRole("button",{name:"Aprovar revisão"}).click();await expect(page.getByText("Decidido — simulação local")).toBeVisible();
- await page.reload();await page.getByRole("button",{name:"Observações individuais",exact:true}).click();await page.getByRole("button",{name:/Linha 483/}).click();await expect(page.getByText("Decidido — simulação local")).toBeVisible();
+ await page.getByRole("button",{name:"Aprovar revisão"}).click();await expect(page.getByText("Decidido · simulação local")).toBeVisible();
+ await page.reload();await page.getByRole("radio",{name:"Observações individuais",exact:true}).click();await page.getByRole("button",{name:/Linha 483/}).click();await expect(page.getByText("Decidido · simulação local")).toBeVisible();
  await page.getByRole("button",{name:"Simular confirmação"}).click();await page.getByRole("button",{name:"Encerrar simulação"}).click();
  await page.getByRole("button",{name:"Investigações",exact:true}).click();await page.getByRole("button",{name:"Avisos",exact:true}).click();await expect(page.getByText("Aviso de teste")).toBeVisible();await expect(page.getByText(/Encerrado ·/)).toBeVisible();
  const dl=page.waitForEvent("download");await page.getByRole("button",{name:/Exportar decisões/}).click();expect((await dl).suggestedFilename()).toBe("decisoes-simuladas.csv");
 });
 test("reject produces no simulated notice and API failure is explicit",async({page})=>{
  await page.route("**/api/operations/investigations?*",route=>route.fulfill({json:response}));
- await page.goto("/gestao");await page.getByRole("button",{name:"Observações individuais",exact:true}).click();await page.getByRole("button",{name:/Linha 483/}).click();await page.getByLabel("Justificativa da revisão").fill("Insuficiente");await page.getByLabel("Texto opcional do aviso simulado").fill("Não publicar");await page.getByRole("button",{name:"Rejeitar",exact:true}).click();
+ await page.goto("/gestao");await page.getByRole("radio",{name:"Observações individuais",exact:true}).click();await page.getByRole("button",{name:/Linha 483/}).click();await page.getByLabel("Justificativa da revisão").fill("Insuficiente");await page.getByLabel("Texto opcional do aviso simulado").fill("Não publicar");await page.getByRole("button",{name:"Rejeitar",exact:true}).click();
  await page.getByRole("button",{name:"Investigações",exact:true}).click();await page.getByRole("button",{name:"Avisos",exact:true}).click();await expect(page.getByText("Não publicar",{exact:true})).toHaveCount(0);
  await page.unroute("**/api/operations/investigations?*");await page.route("**/api/operations/investigations?*",r=>r.fulfill({status:503,json:{state:"unavailable"}}));await page.reload();await expect(page.getByTestId("cco-operation-grid").getByText("Capacidade indisponível ou não configurada. Nenhum resultado presumido.",{exact:true})).toBeVisible();
 });
 test("small viewport and keyboard navigation",async({page})=>{
- await page.setViewportSize({width:390,height:844});await page.route("**/api/operations/investigations?*",route=>route.fulfill({json:response}));await page.goto("/gestao");await page.getByRole("button",{name:"Observações individuais",exact:true}).click();await page.getByRole("button",{name:/Linha 483/}).focus();await page.keyboard.press("Enter");await expect(page.getByRole("heading",{name:"Linha 483 · sentido 1"})).toBeVisible();
+ await page.setViewportSize({width:390,height:844});await page.route("**/api/operations/investigations?*",route=>route.fulfill({json:response}));await page.goto("/gestao");await page.getByRole("radio",{name:"Observações individuais",exact:true}).click();await page.getByRole("button",{name:/Linha 483/}).focus();await page.keyboard.press("Enter");await expect(page.getByRole("heading",{name:"Linha 483 · sentido 1"})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
 });
 
