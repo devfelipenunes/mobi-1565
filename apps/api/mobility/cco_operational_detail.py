@@ -1,5 +1,6 @@
 """Read-only, integrity-checked per-line metrics and short-interval components."""
-import base64,gzip,hashlib,io,json,math
+import json,math
+from .snapshot_files import verified_raw
 from collections import Counter
 from functools import lru_cache
 from copy import deepcopy
@@ -11,9 +12,8 @@ DAYS=("2026-11-07","2026-11-14","2026-11-21")
 
 @lru_cache(maxsize=1)
 def asset():
-    if not 0<RAW_BYTES<=2*1024*1024 or len(PACKED)>600000:raise ValueError("detail size")
-    with gzip.GzipFile(fileobj=io.BytesIO(base64.b64decode(PACKED,validate=True))) as z:raw=z.read(RAW_BYTES+1)
-    if len(raw)!=RAW_BYTES or hashlib.sha256(raw).hexdigest()!=RAW_SHA256:raise ValueError("detail hash")
+    # Preserve the existing embedded-asset contract until an explicit external migration.
+    raw=verified_raw(PACKED,RAW_SHA256,RAW_BYTES,2*1024*1024,600000,directory="")
     d=json.loads(raw)
     if d["schema_version"]!=1 or d["kind"]!="historical_operational_detail" or d["historical_only"] is not True:raise ValueError("detail envelope")
     rows=d["line_metrics"];eps=d["short_episodes"]
