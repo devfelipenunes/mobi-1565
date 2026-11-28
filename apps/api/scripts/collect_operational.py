@@ -19,6 +19,7 @@ def main():
     p.add_argument("--lookback",type=int,default=1)
     p.add_argument("--budget",type=int,default=1)
     p.add_argument("--gtfs",help="Optional trusted GTFS file for pilot metrics")
+    p.add_argument("--incremental",action="store_true",help="Opt in to durable checkpoint pilot; single writer")
     a=p.parse_args()
     if a.interval<60 or not 1<=a.lag<=15 or not 1<=a.retention_days<=30 or not 1<=a.lookback<=15 or not 1<=a.budget<=3: p.error("invalid collection policy")
     key=os.environ.get("MOBILITY_VEHICLE_HMAC_KEY","").encode()
@@ -34,6 +35,7 @@ def main():
             return self.client.read(url)
     reader=PacedReader()
     analytics=None
+    if a.incremental and not a.gtfs:p.error("--incremental requires --gtfs")
     if a.gtfs:
         from pathlib import Path
         from mobility.operational_metrics import geometry,materialize
@@ -49,7 +51,11 @@ def main():
                 if result["state"] in ("rate_limited","unavailable"): break
             prune(db,clock(),a.retention_days)
             if analytics:
-                try:materialize(db,a.mode,clock(),*analytics)
+                try:
+                    if a.incremental:
+                        from mobility.operational_checkpoint import advance
+                        advance(db,a.mode,clock(),*analytics)
+                    else:materialize(db,a.mode,clock(),*analytics)
                 except (ValueError,OverflowError):print("pilot metrics unavailable: validation or capacity",flush=True)
             print(json.dumps(status(db,clock()),ensure_ascii=False),flush=True)
             if a.once: break
