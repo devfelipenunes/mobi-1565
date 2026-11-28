@@ -21,11 +21,9 @@ jobs:
         working-directory: apps/web
         run: |
           if test ! -f package-lock.json; then npm install --package-lock-only --ignore-scripts --no-audit --no-fund; fi
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           npm ci --no-audit --no-fund
-          npm audit --omit=dev --json > /tmp/mobi-npm-audit.json || true
+          npm audit --omit=dev --audit-level=high --json > /tmp/mobi-npm-audit.json
           node -e 'const a=require("/tmp/mobi-npm-audit.json"); console.log(JSON.stringify(a.vulnerabilities ?? a.error ?? {},null,2))'
-          python -c 'import base64,pathlib; b=base64.b64encode(pathlib.Path("package-lock.json").read_bytes()).decode(); [print("WEBLOCK:"+b[i:i+800]) for i in range(0,len(b),800)]'
       - name: Resolve and verify Python production dependencies
         working-directory: apps/api
         run: |
