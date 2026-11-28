@@ -299,39 +299,71 @@ def _complete(key,base,model,messages):
     body=json.dumps({"model":model,"messages":messages,"tools":_spec(),"temperature":0.2,"max_tokens":900}).encode()
     req=urllib.request.Request(base+"/chat/completions",data=body,headers={"Content-Type":"application/json","Authorization":"Bearer "+key})
     with urllib.request.urlopen(req,timeout=8) as r:return json.loads(r.read(2_000_000))["choices"][0]["message"]
-def grounded_numbers(text,evidence):
-    """Conservative numeric check, not proof of semantic accuracy."""
+# pt-BR thousands ("11.136", "3.563,5") first, then plain integers/decimals ("29,3", "0.2").
+NUM_RE=re.compile(r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?")
+# Facts stated in the system prompt itself (days 7/14/21 of 11/2026, 10h to 11h30, 20+ intervals, August 24-31, 3 Saturdays).
+PROMPT_FACTS=("7","14","21","11","2026","10","30","20","24","31","8","3","2","1","0")
+def _readings(tok):
+    """Every plausible value of a number written by the model: '11.136' may be 11136 (pt-BR) or 11.136 (en)."""
     from decimal import Decimal,InvalidOperation
-    allowed=set()
-    def number(v):
-        try:return Decimal(str(v).replace(",","."))
-        except InvalidOperation:return None
-    def walk(v):
+    out=set()
+    for s in ({tok.replace(".","").replace(",",".")} if re.fullmatch(r"\d{1,3}(?:\.\d{3})+(?:,\d+)?",tok) else set())|{tok.replace(",",".")}:
+        try:out.add(Decimal(s))
+        except InvalidOperation:pass
+    return out
+MIXED_WORD=re.compile(r"\b(?=\w*[A-Za-z])(?=\w*\d)\w+\b")
+def _num(v):return isinstance(v,(int,float)) and not isinstance(v,bool)
+def ungrounded_numbers(text,evidence,question=""):
+    """Numbers in the answer that do not appear in the tool results. Allows rounding, % of rates, seconds as minutes,
+    the percentage between two numbers of the same record (6.914 de 11.136 = 62,1%), per-field totals of a list,
+    dates the manager typed and identifiers copied from the results (SP864, p95, hex ids).
+    Conservative numeric check, not proof of semantic accuracy."""
+    from decimal import Decimal,ROUND_HALF_EVEN,ROUND_HALF_UP
+    allowed={Decimal(x) for x in PROMPT_FACTS};words={"p50","p90","p95","p99"}
+    for d in re.findall(r"\b\d{1,2}/\d{1,2}(?:/\d{2,4})?\b",question):allowed.update(Decimal(x) for x in d.split("/"))
+    # The line the manager asked about may be repeated even when it does not exist ("não encontrei a linha 99999").
+    for code in re.findall(r"\blinhas?\s+([A-Za-z]{0,4}\d{1,5}[A-Za-z]?)\b",question,re.I):
+        words.add(code.lower())
+        if code.isdigit():allowed.add(Decimal(code))
+    def add(n):
+        allowed.add(n)
+        for q in ("1","0.1","0.01"):
+            for mode in (ROUND_HALF_UP,ROUND_HALF_EVEN):allowed.add(n.quantize(Decimal(q),rounding=mode))
+    def walk(v,key=""):
         if isinstance(v,dict):
-            for k,x in v.items():
-                walk(x)
-                if isinstance(x,(int,float)) and not isinstance(x,bool) and 0<=x<=1 and ("rate" in k or "ratio" in k or "coverage" in k):
-                    n=number(x)
-                    if n is not None:
-                        allowed.update((n*100,(n*100).quantize(Decimal("1")),(n*100).quantize(Decimal("0.1"))))
+            words.update(w.lower() for w in re.findall(r"[A-Za-z0-9]+"," ".join(map(str,v))))
+            for k,x in v.items():walk(x,str(k))
+            nums=[Decimal(str(x)) for x in v.values() if _num(x)]
+            if len(nums)<=12:
+                for a in nums:
+                    for b in nums:
+                        if 0<a<=b:add(a*100/b)
         elif isinstance(v,list):
-            for x in v:walk(x)
-        elif isinstance(v,(int,float)) and not isinstance(v,bool):
-            n=number(v)
-            if n is not None:allowed.add(n)
+            for x in v:walk(x,key)
+            rows=[x for x in v if isinstance(x,dict)]
+            if 1<len(rows)<=50:
+                for k in {k for r in rows for k,x in r.items() if _num(x)}:
+                    add(sum(Decimal(str(r[k])) for r in rows if _num(r.get(k))))
+        elif _num(v):
+            n=Decimal(str(v));add(n)
+            if 0<=v<=1 and any(s in key for s in ("rate","ratio","coverage","pct","share")):add(n*100)
+            if key.endswith("_s") or key in ("span_s","interval_s","nominal_s"):add(n/60)
         elif isinstance(v,str):
-            for x in re.findall(r"\d+(?:[.,]\d+)?",v):
-                n=number(x)
-                if n is not None:allowed.add(n)
+            words.update(w.lower() for w in re.findall(r"[A-Za-z0-9]+",v))
+            for x in NUM_RE.findall(v):
+                for n in _readings(x):add(n)
     walk(evidence)
-    return all(number(x) in allowed for x in re.findall(r"\d+(?:[.,]\d+)?",text))
+    # Identifiers copied verbatim from the results are not numbers; an invented one (SP999) is still checked.
+    text=MIXED_WORD.sub(lambda m:" " if m.group(0).lower() in words else m.group(0),text)
+    return [x for x in NUM_RE.findall(text) if not _readings(x)&allowed]
+def grounded_numbers(text,evidence,question=""):return not ungrounded_numbers(text,evidence,question)
 
 def ask_llm(msgs,ctx,api):
     key,base,model=_cfg()
     if not key:raise RuntimeError("no key")
     c={k:v for k,v in ctx.model_dump().items() if v}
     messages=[{"role":"system","content":SYSTEM+(json.dumps(c,ensure_ascii=False) if c else "vazio")}]+[m.model_dump() for m in msgs]
-    used,actions,nudged=[],[],False
+    used,actions,nudged,regrounded=[],[],False,False
     evidence=[]
     for _ in range(MAX_TOOL_ROUNDS+2):
         if time.monotonic()>=api.deadline:raise TimeoutError("chat deadline")
@@ -346,12 +378,18 @@ def ask_llm(msgs,ctx,api):
                 nudged=True
                 messages+=[{"role":"assistant","content":text},{"role":"user","content":"Você respondeu sem consultar a API. Consulte as ferramentas e responda de novo usando apenas o que elas devolverem."}]
                 continue
+            # Numbers absent from the tool results get one forced rewrite before the answer is withheld.
+            bad=ungrounded_numbers(text,evidence,msgs[-1].content) if evidence else []
+            if bad and not regrounded:
+                regrounded=True
+                messages+=[{"role":"assistant","content":text},{"role":"user","content":"Estes números da sua resposta não aparecem nos resultados das ferramentas: "+", ".join(bad[:10])+". Responda de novo ao gestor, do zero, usando só números que as ferramentas devolveram (pode arredondar e escrever taxas em %). Não mencione esta verificação, não peça desculpas e não diga que corrigiu algo."}]
+                continue
             out={"answer":text or "Não consegui responder agora.","mode":"llm","model":model,"tools_used":used,"actions":actions}
             if re.search(r"\d",text) and not evidence:
                 out.update(answer="Não consegui verificar os números solicitados nos dados históricos.",notice="Resposta sem consulta válida à API.",actions=[])
             elif not evidence and DOMAIN.search(msgs[-1].content) and not GREETING.search(msgs[-1].content):
                 out.update(answer="Não encontrei evidências suficientes para responder esta pergunta.",notice="Nenhuma consulta válida.",actions=[])
-            elif evidence and not grounded_numbers(text,evidence):
+            elif evidence and not grounded_numbers(text,evidence,msgs[-1].content):
                 out.update(answer="Não consegui verificar todos os números da resposta. Consulte as evidências abaixo ou refine a pergunta.",notice="Resposta numérica não validada.",actions=[])
             return out
         if len(used)+len(calls)>MAX_TOOL_CALLS:raise RuntimeError("tool budget")
