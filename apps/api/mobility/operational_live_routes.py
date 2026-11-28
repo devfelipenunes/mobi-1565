@@ -2,21 +2,33 @@
 from contextlib import closing
 import os
 import sqlite3
-from datetime import datetime,timezone
+from datetime import datetime,timezone,timedelta
 from pathlib import Path
-from fastapi import APIRouter,HTTPException
+from fastapi import APIRouter,HTTPException,Query
+from typing import Literal
+from .operational_recovery import minute_summary
+from .operational_ingest import minute_of
 from .operational_ingest import status
 
 router=APIRouter(prefix="/v1/sources")
 
-@router.get("/freshness")
-def freshness():
+def store_query(query):
     path=os.environ.get("MOBILITY_OPERATIONAL_DB")
     if not path:
         raise HTTPException(503,"operational store not configured")
     try:
         uri=Path(path).resolve().as_uri()+"?mode=ro"
         with closing(sqlite3.connect(uri,uri=True,timeout=2)) as db:
-            return status(db,datetime.now(timezone.utc))
+            return query(db)
     except (OSError,sqlite3.Error,ValueError):
         raise HTTPException(503,"operational store unavailable")
+
+@router.get("/freshness")
+def freshness():
+    return store_query(lambda db:status(db,datetime.now(timezone.utc)))
+
+@router.get("/collection-summary")
+def collection_summary(mode:Literal["bus","brt","tram"]="bus",minutes:int=Query(30,ge=1,le=120)):
+    cutoff=datetime.now(timezone.utc)
+    end=minute_of(cutoff)
+    return store_query(lambda db:minute_summary(db,mode,end-timedelta(minutes=minutes),end,cutoff))

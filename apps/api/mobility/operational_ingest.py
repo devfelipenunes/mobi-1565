@@ -19,8 +19,10 @@ CREATE TABLE IF NOT EXISTS attempts (
 CREATE TABLE IF NOT EXISTS observations (
   mode TEXT NOT NULL, minute TEXT NOT NULL, fingerprint TEXT NOT NULL,
   observed TEXT NOT NULL, payload TEXT NOT NULL,
+  first_collected TEXT,
   PRIMARY KEY(mode,fingerprint));
 CREATE INDEX IF NOT EXISTS obs_minute ON observations(mode,minute);
+CREATE INDEX IF NOT EXISTS attempt_minute ON attempts(mode,minute,collected);
 """
 
 def stamp(t):
@@ -90,8 +92,8 @@ def collect_minute(reader, mode, minute, key, clock, *, page_size=500, max_pages
             if not isinstance(cursor,str) or not 0<len(cursor)<=48 or cursor in seen:
                 raise ValueError("invalid cursor")
             seen.add(cursor)
-    except FeedUnavailable:
-        state="unavailable"
+    except FeedUnavailable as exc:
+        state="rate_limited" if str(exc)=="HTTP 429" else "unavailable"
     except (InvalidPayload,KeyError,TypeError,ValueError,OverflowError):
         state="invalid"
     return {"mode":mode,"minute":stamp(minute),"collected":stamp(clock()),"state":state,
@@ -101,6 +103,11 @@ def open_store(path):
     db=sqlite3.connect(path,timeout=10)
     db.execute("PRAGMA journal_mode=WAL")
     db.executescript(SCHEMA)
+    if "first_collected" not in {r[1] for r in db.execute("PRAGMA table_info(observations)")}:
+        # Legacy observations have unknown receipt time; do not fabricate it.
+        db.execute("ALTER TABLE observations ADD COLUMN first_collected TEXT")
+    db.execute("CREATE INDEX IF NOT EXISTS obs_receipt ON observations(mode,first_collected)")
+    db.commit()
     return db
 
 def persist(db, result):
@@ -109,8 +116,8 @@ def persist(db, result):
           (result["mode"],result["minute"],result["collected"],result["state"],result["pages"],result["received"],
            result["rejected"],json.dumps(result["providers"],sort_keys=True)))
         if result["state"] in ("observed","pending","incomplete"):
-            db.executemany("INSERT OR IGNORE INTO observations VALUES (?,?,?,?,?)",
-              [(result["mode"],result["minute"],fp,observed,payload) for fp,(observed,payload) in result["rows"].items()])
+            db.executemany("INSERT OR IGNORE INTO observations(mode,minute,fingerprint,observed,payload,first_collected) VALUES (?,?,?,?,?,?)",
+              [(result["mode"],result["minute"],fp,observed,payload,result["collected"]) for fp,(observed,payload) in result["rows"].items()])
 
 def status(db, now):
     output=[]

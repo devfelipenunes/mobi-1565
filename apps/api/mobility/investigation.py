@@ -3,17 +3,14 @@ import base64,gzip,hashlib,io,json
 from collections import Counter
 from copy import deepcopy
 from functools import lru_cache
+from .snapshot_files import verified_raw
 from .evidence_policy import classify, episode_review
 from .capability_evidence import capability_evidence
 from .investigation_snapshot import RAW_SHA256,GZIP_SHA256,RAW_BYTES,SOURCE_RUN,PACKED
 
 @lru_cache(maxsize=1)
 def _catalog():
-    if not 0<RAW_BYTES<=4*1024*1024 or len(PACKED)>700000:raise ValueError("evidence size")
-    blob=base64.b64decode(PACKED,validate=True)
-    if hashlib.sha256(blob).hexdigest()!=GZIP_SHA256:raise ValueError("compressed evidence integrity")
-    with gzip.GzipFile(fileobj=io.BytesIO(blob)) as f:raw=f.read(RAW_BYTES+1)
-    if len(raw)!=RAW_BYTES or hashlib.sha256(raw).hexdigest()!=RAW_SHA256:raise ValueError("evidence integrity")
+    raw=verified_raw(PACKED,RAW_SHA256,RAW_BYTES,4*1024*1024,700000,GZIP_SHA256)
     d=json.loads(raw)
     if d["schema_version"]!=2 or d["kind"]!="historical_investigation_catalog":raise ValueError("evidence schema")
     ids={x["id"]:x for x in d["items"]};episodes={x["id"]:x for x in d["episodes"]}
