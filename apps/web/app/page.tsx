@@ -1,2 +1,2 @@
-import {OperationsDashboard} from "./components/operations-dashboard";
-export default function Home(){return <OperationsDashboard/>;}
+import {CcoWorkspace} from "./gestao/workspace";
+export default function Home(){return <CcoWorkspace/>;}
