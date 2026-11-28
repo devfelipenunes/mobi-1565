@@ -66,7 +66,7 @@ def page(collection,offset=0,limit=25,day=None,line=None,direction=None,kind=Non
     data=deepcopy(rows[offset:offset+limit])
     if collection=="episodes":
         for x in data:x.pop("member_ids")
-    return {**_meta(d),"support_policy":"R19-history3-stops3","reference_coverage":reference_coverage(day),"episode_id":episode_id,"collection":collection,"total":len(rows),"offset":offset,"limit":limit,"has_more":offset+limit<len(rows),"items":data}
+    return {**_meta(d),"support_policy":"R19-history3-stops3","reference_coverage":reference_coverage(episodes[episode_id]["date"] if episode_id else day),"episode_id":episode_id,"collection":collection,"total":len(rows),"offset":offset,"limit":limit,"has_more":offset+limit<len(rows),"items":data}
 
 def detail(collection,identifier):
     d,items,episodes=_catalog()

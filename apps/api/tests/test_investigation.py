@@ -40,6 +40,7 @@ class InvestigationTests(unittest.TestCase):
         self.assertEqual(page("episodes",day=r["date"],line=r["line"],direction=r["direction_id"],kind="dual_long")["total"],0)
         x=page("items",episode_id=e["items"][0]["id"])
         self.assertEqual(x["episode_id"],e["items"][0]["id"])
+        self.assertEqual(x["reference_coverage"]["days"],["2026-11-07"])
         self.assertTrue(all(i["support"]=="nominal_only_no_history" for i in x["items"]))
     def test_episode_members(self):
         e=page("episodes",kind="dual_long")["items"][0]
