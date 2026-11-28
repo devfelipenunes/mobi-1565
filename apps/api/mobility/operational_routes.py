@@ -55,3 +55,11 @@ from .source_evidence import source_evidence
 @router.get("/source-evidence")
 def historical_source_evidence():
     return source_evidence()
+
+from .closure_evidence import official_page,territorial_summary
+@router.get("/official-departures")
+def official_departures(offset:int=Query(0,ge=0,le=100000),limit:int=Query(25,ge=1,le=100),day:date|None=None,line:str|None=Query(None,min_length=1,max_length=32),direction:str|None=Query(None,min_length=1,max_length=8)):
+    return official_page(offset,limit,day.isoformat() if day else None,line,direction)
+@router.get("/territorial-summary")
+def historical_territorial_summary():
+    return territorial_summary()

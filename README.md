@@ -32,3 +32,6 @@ Pesquisa de contexto e documentação orientam o trabalho; código experimental 
 ## Proposed Vercel Services deployment
 
 The root `vercel.json` defines the web and private API services with a runtime service binding. Import the repository root as a single Vercel project. See [configuration and migration notes](docs/architecture/vercel-services.md).
+
+## v1.0 — historical operational intelligence (release candidate)
+Read-only demonstration of the public November historical replay and the separate August official RIO departures. Five existing screens. Investigations include ranking by line/day/direction, candidate components and members, page-level CSV/JSON evidence, source quality and territorial aggregate recurrence. The official extraction is not temporally compatible with the GPS replay. No automatic public alerts, official compliance, passenger counts, causal attribution or financial estimates. See [closure scope and API](docs/architecture/v1-closure.md). This lab does not claim fulfillment of the full hackathon submission.
