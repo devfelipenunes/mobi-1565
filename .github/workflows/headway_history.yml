@@ -1,0 +1,27 @@
+name: headway_history
+on:
+  pull_request:
+    paths:
+      - 'research/headway_history.py'
+      - 'tests/test_headway_history.py'
+      - '.github/workflows/headway_history.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-research.txt
+      - run: python -m unittest discover -s tests -p 'test_headway_history.py' -v
+      - run: mkdir -p reports && python research/headway_history.py > reports/headway_history.json
+      - run: cat reports/headway_history.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: headway_history-evidence
+          path: reports/headway_history.json
