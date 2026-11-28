@@ -48,3 +48,14 @@ test("minute GPS resolution and backward-compatible fallback",async({page,reques
  await player.getByLabel("Quadro GPS da operação").fill("89");await expect(player.getByRole("status")).toContainText("posições exibidas às 11:30");await player.getByLabel("Resolução GPS",{exact:true}).selectOption("5");await expect(player.getByRole("status")).toContainText("posições exibidas às 11:26");
  await page.reload();await page.route("**/api/cco/minute-positions?*",route=>route.fulfill({status:503,contentType:"application/json",body:'{"state":"unavailable"}'}));await page.getByLabel("GPS histórico",{exact:true}).check();await expect(player.getByRole("status")).toContainText("Quadro carregado.");await player.getByLabel("Resolução GPS",{exact:true}).selectOption("1");await expect(player.getByRole("status")).toContainText("Quadro indisponível.");await player.getByRole("button",{name:"Usar 5 minutos"}).click();await expect(player.getByText("1/18 · histórico")).toBeVisible();await expect(player.getByRole("status")).toContainText("Quadro carregado.");
 });
+
+
+test("on-demand recent GPS is opt-in, isolated, and fails without historical substitution",async({page,request})=>{
+ expect((await request.get("/api/operations/recent-positions?line=301")).status()).toBe(400);
+ let reads=0;
+ await page.route("**/api/operations/recent-positions",async route=>{reads++;const now=new Date().toISOString();await route.fulfill({json:{kind:"gtfs_recent_display",source:"gtfs.bus",coverage_verified:false,line_filter_supported:false,checked_at:now,received_at:now,max_age_seconds:180,state:"recent",total:1,points:[{id:"recent-0",latitude:-22.9,longitude:-43.2,observed_at:now}]}});});
+ await page.goto("/");const open=page.getByRole("button",{name:"Posições recentes",exact:true});await expect(open).toBeVisible();expect(reads).toBe(0);await open.click();
+ await expect(page.getByRole("heading",{name:"Posições recentes · ônibus"})).toBeVisible();await expect(page.getByText(/1 posição exibida/)).toBeVisible();await expect(page.getByText(/Sem filtro de linha, sentido ou data/)).toBeVisible();
+ const back=page.getByRole("button",{name:"Voltar ao mapa histórico"});await back.click();await expect(open).toBeVisible();
+ await page.unroute("**/api/operations/recent-positions");await page.route("**/api/operations/recent-positions",route=>route.fulfill({status:503,json:{state:"unavailable"}}));await open.click();await expect(page.getByText("Fonte recente indisponível.",{exact:true})).toBeVisible();await expect(page.getByText(/posição exibida/)).toHaveCount(0);await back.click();await expect(open).toBeVisible();
+});
