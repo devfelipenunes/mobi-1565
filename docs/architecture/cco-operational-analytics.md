@@ -4,3 +4,6 @@ Research still required for short candidate member catalog and line EWT/supply, 
 
 ## Reproduced detail
 CI 46172671937 completed from hash-pinned GTFS and arrival source files: 1,917 line/day/direction metrics, 2,105 short components, 10,954 short members. The compact hash-verified summary is now packaged in FastAPI and exposed through /api/cco/detail?view=lines|short-episodes. Per-line EWT, supply, and short/long counts are displayed. Full member artifact remains in CI; no member drilldown or coordinate claim yet. Supply excludes ambiguous multi-direction groups; no reconciliation with trips. Snapshot SHA-256 2b325ab45225ce5b2a018cd9028603746e3605b16919b7f67aad4a6d279d4585.
+
+## Drilldown reproduction
+CI 46172897747 produced 10,954 short members, 2,210 GTFS stop coordinates, 1,895 daily spatial cells and 602 service/day reference coverage rows. All 102,387 comparable intervals and 4,274 long candidates mapped to cells. The new drilldown routes serve paginated short members, bounded same-context long-interval matches, per-day territorial rates (>=20 intervals and >=3 stops), and line reference coverage. The 300-second match is temporal proximity only, not vehicle identity or causation. Reference coverage is not fleet completeness. No raw vehicle IDs or new live claims. Final CI, hosted smoke and visual audit pending.
