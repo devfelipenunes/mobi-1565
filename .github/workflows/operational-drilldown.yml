@@ -1,0 +1,20 @@
+name: Historical operational drilldown
+on:
+  pull_request:
+    paths: ['research/operational_drilldown.py','.github/workflows/operational-drilldown.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  materialize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m research.operational_drilldown
+      - uses: actions/upload-artifact@v4
+        with:
+          name: historical-operational-drilldown
+          path: operational-drilldown.json.gz
