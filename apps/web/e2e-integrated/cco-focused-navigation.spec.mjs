@@ -6,7 +6,7 @@ test("five primary areas, contextual tools, and historical investigation review"
  const main=page.getByRole("navigation",{name:"Seções do CCO"});
  await expect(main.getByRole("button")).toHaveText(["Operação","Investigações","Linhas","Operadoras","Qualidade"]);
  const tools=page.getByRole("navigation",{name:/^Seções de /});
- await expect(tools.getByRole("button")).toHaveText(["Investigação","Visão geral","Rede","Replay"]);
+ await expect(tools.getByRole("button")).toHaveText(["Investigação","Visão geral","Rede","Replay","Rede em números"]);
  await main.getByRole("button",{name:"Investigações"}).click();
  await expect(tools.getByRole("button")).toHaveText(["Episódios","Ranking","Indicadores","Avisos"]);
  await page.getByLabel("Data",{exact:true}).selectOption("2026-11-21");
@@ -77,3 +77,6 @@ test("on-demand recent GPS is opt-in, isolated, and fails without historical sub
  const back=page.getByRole("button",{name:"Voltar ao mapa histórico"});await back.click();await expect(open).toBeVisible();
  await page.unroute("**/api/operations/recent-positions");await page.route("**/api/operations/recent-positions",route=>route.fulfill({status:503,json:{state:"unavailable"}}));await open.click();await expect(page.getByText("Fonte recente indisponível.",{exact:true})).toBeVisible();await expect(page.getByText(/posição exibida/)).toHaveCount(0);await back.click();await expect(open).toBeVisible();
 });
+
+
+test("network evidence tab is bounded and responsive",async({page,request})=>{const res=await request.get("/api/cco/rede");expect(res.ok()).toBe(true);const d=await res.json();expect(d.kind).toBe("network_in_numbers");expect(d.days).toHaveLength(3);expect(d.capabilities).toHaveLength(8);expect(d.days.reduce((s,x)=>s+x.intervals,0)).toBe(123111);await page.setViewportSize({width:390,height:844});await page.goto("/?tab=numbers");await expect(page.getByRole("heading",{name:"Rede em números",exact:true})).toBeVisible();await expect(page.getByTestId("rede-panel").getByText("123.111",{exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);});
