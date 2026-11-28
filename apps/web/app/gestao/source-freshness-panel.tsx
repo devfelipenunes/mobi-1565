@@ -12,7 +12,7 @@ export function SourceFreshnessPanel(){
   useEffect(()=>{const c=new AbortController();setData(null);setSource(null);setMessage("Consultando estado do coletor…");
     fetchForEffect("/api/operations/freshness",c.signal,6000).then(async r=>{
       if(!r.ok){const detail=await failureMessage(r);if(!c.signal.aborted)setMessage(detail+" O histórico possui diagnóstico separado.");return;}const x=await r.json();if(!Array.isArray(x.sources)||x.coverage_verified!==false)throw Error();
-      if(!c.signal.aborted){setData(x.sources);setSource(x.source==="gtfs.bus"?"GTFS Realtime — ônibus":x.source==="its"?"ITS":null);setMessage("");}
+      if(!c.signal.aborted){setData(x.sources);setSource(x.source==="gtfs.bus"?"GTFS Realtime · ônibus":x.source==="its"?"ITS":null);setMessage("");}
     }).catch(()=>{if(!c.signal.aborted)setMessage("Coletor operacional não configurado ou indisponível. Os indicadores históricos continuam disponíveis.");});
     return ()=>c.abort();
   },[reload]);

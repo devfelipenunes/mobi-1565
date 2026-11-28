@@ -5,3 +5,5 @@ QA09: explicit single authorized hosted smoke via scripts/smoke_hosted_agent.py.
 QA10: 56 requests at each of 4/8 workers, mixed historical endpoints, result and unique request-ID validation. Offline shared process; not a network, distributed or production capacity test. Existing API CI only.
 QA11: hosted health and minute frame 89 for line 301 returned historical data; /api/backend-ready returned 404 at the checked public alias (version drift). Exact deployed SHA and integrated browser flow still required.
 QA12: do not freeze until all P0 gates are confirmed; no force deployment or extra product scope.
+
+Baseline measured at 6e4f1a2cd67262d5ea05d6969b31ab32149f3b6b in run 46183117038: 115 unit tests passed; 4 workers 56/56, 57.56 req/s, median 52.79 ms, p95 137.36 ms; 8 workers 56/56, 53.25 req/s, median 147.18 ms, p95 265.27 ms. Peak 156452 KiB. Revalidate on integrated head, including newly merged CCO chat.
