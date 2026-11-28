@@ -1,0 +1,33 @@
+name: Gap and trajectory robustness
+on:
+  pull_request:
+    paths: ['research/gap_robustness.py','research/multihypothesis_shape.py','tests/test_robustness_round.py','.github/workflows/robustness-round.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: gap-483, command: 'python -m research.gap_robustness 483', artifact: gap-robustness.json}
+          - {name: gap-557, command: 'python -m research.gap_robustness 557', artifact: gap-robustness.json}
+          - {name: gap-629, command: 'python -m research.gap_robustness 629', artifact: gap-robustness.json}
+          - {name: gap-863, command: 'python -m research.gap_robustness 863', artifact: gap-robustness.json}
+          - {name: gap-867, command: 'python -m research.gap_robustness 867', artifact: gap-robustness.json}
+          - {name: shape-07, command: 'python -m research.multihypothesis_shape 07', artifact: multihypothesis.json}
+          - {name: shape-14, command: 'python -m research.multihypothesis_shape 14', artifact: multihypothesis.json}
+          - {name: shape-21, command: 'python -m research.multihypothesis_shape 21', artifact: multihypothesis.json}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m unittest discover -s tests -p test_robustness_round.py -v
+      - run: ${{ matrix.command }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: robustness-${{ matrix.name }}
+          path: ${{ matrix.artifact }}
