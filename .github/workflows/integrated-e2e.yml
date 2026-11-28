@@ -1,7 +1,9 @@
 name: Integrated mobility E2E
-# Optional integration/visual audit; not an automatic merge gate.
+# Manual integration audit, plus a narrow gate when the focused CCO acceptance test changes.
 on:
   workflow_dispatch:
+  pull_request:
+    paths: ['apps/web/e2e-integrated/cco-focused-navigation.spec.mjs', '.github/workflows/integrated-e2e.yml']
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
