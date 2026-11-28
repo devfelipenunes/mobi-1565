@@ -2,10 +2,10 @@
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import styles from "./chat-panel.module.css";
 
-type Msg={role:"user"|"assistant";content:string;tools?:string[];notice?:string|null};
+type Msg={role:"user"|"assistant";content:string;tools?:{label:string;title:string}[];notice?:string|null};
 type Ctx={line?:string;day?:string;direction?:string};
 const SUGGESTIONS=["Quais linhas têm mais intervalos longos?","Resuma as operadoras","Explique o ranking de planejamento","Mostre a linha 483"];
-const NAMES:Record<string,string>={line_profile:"consultou o perfil da linha",list_rankings:"consultou o ranking",list_episodes:"listou os episódios",episode_guidance:"consultou as hipóteses do episódio",review_guidance:"consultou o checklist de revisão",planning_profile:"consultou o planejamento",operator_summary:"consultou as operadoras",open_line:"abriu a linha na tela"};
+const NAMES:Record<string,string>={overview:"consultou a visão geral",data_quality:"consultou a qualidade dos dados",line_search:"buscou a linha no catálogo",line_profile:"consultou o perfil da linha",list_rankings:"consultou o ranking",list_candidates:"listou os candidatos",candidate_detail:"consultou o candidato",review_guidance:"consultou o checklist de revisão",list_episodes:"listou os episódios",episode_detail:"consultou o episódio",episode_observations:"consultou as observações do episódio",episode_guidance:"consultou as hipóteses do episódio",planning_profile:"consultou o planejamento",operator_summary:"consultou as operadoras",official_departures:"consultou as partidas oficiais",territorial_summary:"consultou o resumo territorial",historical_positions:"consultou as posições históricas",open_line:"abriu a linha na tela"};
 
 function inline(text:string,onLine:(l:string)=>void):ReactNode[]{
  const out:ReactNode[]=[];const re=/\*\*(.+?)\*\*|\b([Ll]inhas?)\s+([A-Za-z]{0,4}\d{1,4}[A-Za-z]?)\b/g;let last=0,m:RegExpExecArray|null,i=0;
@@ -39,7 +39,8 @@ export function ChatPanel({context,onOpenLine}:{context:Ctx;onOpenLine:(line:str
    const r=await fetch("/api/cco/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:AbortSignal.any([c.signal,AbortSignal.timeout(58000)])});
    if(!r.ok)throw Error("chat");
    const d=await r.json();
-   const tools:string[]=[...new Set<string>((d.tools_used??[]).map((t:{name:string})=>NAMES[t.name]??t.name))].slice(0,6);
+   const seen=new Set<string>(),tools:{label:string;title:string}[]=[];
+   for(const t of (d.tools_used??[]) as {name:string;endpoints?:string[]}[]){const label=NAMES[t.name]??t.name;if(seen.has(label))continue;seen.add(label);tools.push({label,title:(t.endpoints??[]).join("\n")||"sem chamada à API"});}
    setMsgs(h=>[...h,{role:"assistant",content:d.answer,tools,notice:d.notice}]);
    const a=(d.actions??[]).find((x:{type:string})=>x.type==="open_line");if(a)onOpenLine(a.line);
   }catch(e){
@@ -60,7 +61,7 @@ export function ChatPanel({context,onOpenLine}:{context:Ctx;onOpenLine:(line:str
    <div className={styles.body} aria-live="polite">
     {msgs.length===0&&<div className={`${styles.msg} ${styles.bot}`}><p>Oi! Sou o assistente do Rio Integra. Consulto o histórico de 7, 14 e 21/11 e os registros oficiais de agosto. <strong>Não há dados ao vivo</strong>, e o que eu mostro são indícios a verificar. Pergunte o que quiser sobre linhas, episódios ou operadoras.</p></div>}
     {msgs.map((m,i)=><div key={i} style={{display:"contents"}}>
-     {m.tools?.map(t=><div key={t} className={styles.tool}>{t}</div>)}
+     {m.tools?.slice(0,6).map(t=><div key={t.label} className={styles.tool} title={t.title}>{t.label}</div>)}
      <div className={`${styles.msg} ${m.role==="user"?styles.me:styles.bot}`}>{m.role==="user"?<p>{m.content}</p>:<Rich text={m.content} onLine={onOpenLine}/>}</div>
      {m.notice&&<div className={styles.tool}>{m.notice}</div>}
     </div>)}

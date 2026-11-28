@@ -23,6 +23,6 @@ export async function POST(req:Request){
   const d=await r.json();
   if(!isObj(d)||typeof d.answer!=="string"||(d.mode!=="llm"&&d.mode!=="local")||!Array.isArray(d.tools_used)||!Array.isArray(d.actions))throw Error("contract");
   const actions=d.actions.filter((a:unknown)=>isObj(a)&&a.type==="open_line"&&typeof a.line==="string"&&a.line.length<=32).map((a:any)=>({type:"open_line",line:a.line}));
-  return send({answer:d.answer,mode:d.mode,model:typeof d.model==="string"?d.model:null,tools_used:d.tools_used.filter(isObj).map((t:any)=>({name:String(t.name)})),actions,notice:typeof d.notice==="string"?d.notice:null},200);
+  return send({answer:d.answer,mode:d.mode,model:typeof d.model==="string"?d.model:null,tools_used:d.tools_used.filter(isObj).slice(0,40).map((t:any)=>({name:String(t.name).slice(0,64),endpoints:Array.isArray(t.endpoints)?t.endpoints.filter((e:unknown)=>typeof e==="string").slice(0,8).map((e:string)=>e.slice(0,300)):[]})),actions,notice:typeof d.notice==="string"?d.notice:null},200);
  }catch{return send({state:"unavailable"},502);}
 }
