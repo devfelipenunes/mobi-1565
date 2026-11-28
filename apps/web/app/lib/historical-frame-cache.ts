@@ -3,7 +3,8 @@ export const FRAME_COUNT=18;
 export function frameKey(line:string,frame:number){return JSON.stringify([line,frame]);}
 export class FrameCache{
  private readonly entries=new Map<string,Positions>();
- constructor(private readonly limit=12){}
+ private readonly limit:number;
+ constructor(limit=12){if(!Number.isInteger(limit)||limit<1||limit>18)throw Error("cache limit");this.limit=limit;}
  get(line:string,frame:number){const k=frameKey(line,frame),v=this.entries.get(k);if(v){this.entries.delete(k);this.entries.set(k,v);}return v;}
  put(line:string,frame:number,value:Positions){if(value.frame!==frame)throw Error("frame mismatch");const k=frameKey(line,frame);this.entries.delete(k);this.entries.set(k,value);while(this.entries.size>this.limit)this.entries.delete(this.entries.keys().next().value!);}
 }

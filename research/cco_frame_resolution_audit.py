@@ -34,7 +34,12 @@ def measure(body):
         common=prev.keys()&valid.keys();q=Counter()
         for k in common:
             a,b=prev[k],valid[k];dt=b[0]-a[0];q["same_source_key"]+=1
-            if not all(k[:2]) or not a[3] or a[3]!=b[3]:q["context_changed_or_missing"]+=1
+            if not k[0] or not k[1] or not a[3] or not b[3]:
+                q["missing_context"]+=1
+                if not k[0]:q["missing_mode"]+=1
+                if not k[1]:q["missing_provider"]+=1
+                if not a[3] or not b[3]:q["missing_line"]+=1
+            elif a[3]!=b[3]:q["line_changed"]+=1
             elif dt<=0:q["nonadvancing_observation_time"]+=1
             elif dt>120:q["gap_over_120s"]+=1
             elif distance(a,b)/dt*3.6>100:q["speed_over_100kmh"]+=1
