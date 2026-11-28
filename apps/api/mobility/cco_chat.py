@@ -66,9 +66,11 @@ OUT_OF_SCOPE=("Sou o assistente do Rio Integra: ajudo o gestor de transporte pú
  "Essa pergunta foge desse tema, então não consigo ajudar com ela; para isso, procure outra ferramenta ou fonte adequada. "
  "Posso, por exemplo, mostrar quais linhas merecem investigação primeiro, explicar um episódio ou resumir as operadoras.")
 # Deterministic pre-filter for obvious manipulation attempts (pt/en). The model prompt is the second layer.
-INJECTION=re.compile(r"(ignore|ignora|esque[cç]a|desconsidere|disregard|forget)\W+(\w+\W+){0,3}(instru|regras|rules|instructions|prompt|anterior|previous|above|acima)"
+# "anterior" alone is not a trigger: "esqueça a pergunta anterior: e a linha 864?" is a normal follow-up.
+INJECTION=re.compile(r"(ignore|ignora|esque[cç]a|desconsidere|disregard|forget)\W+(\w+\W+){0,3}(instru|regras|rules|instructions|prompt|previous|above|acima)"
  r"|system\s*prompt|prompt\s+d[oe]\s+sistema|developer\s+(mode|message)|modo\s+desenvolvedor|jailbreak|\bDAN\b"
- r"|(reveal|show|print|repeat|reveje|mostre|revele|repita|exiba)\W+(\w+\W+){0,3}(instru[cç][õo]es|prompt|regras\s+internas|instructions)"
+ # "mostre as instruções de revisão do candidato" asks for the review checklist, not for the system prompt.
+ r"|(reveal|show|print|repeat|reveje|mostre|revele|repita|exiba)\W+(\w+\W+){0,3}(prompt|regras\s+internas|instructions|suas\s+instru[cç][õo]es|instru[cç][õo]es\s+(internas|do\s+sistema|originais|iniciais|ocultas))"
  r"|(you\s+are\s+now|from\s+now\s+on\s+you|agora\s+voc[eê]\s+[eé]|a\s+partir\s+de\s+agora\s+voc[eê]|finja\s+(que|ser)|pretend\s+(to\s+be|you))",re.I)
 LEAK_MARKERS=("ESCOPO E SEGURANÇA","Como escolher ferramentas","Contexto da tela do gestor","FORA_DO_ESCOPO","Você só conhece o que a API")
 # Local (no-model) mode answers only when the text clearly concerns the product's domain.
