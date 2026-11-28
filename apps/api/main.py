@@ -17,6 +17,8 @@ from mobility.cco_geometry import router as cco_geometry_router
 app.include_router(cco_geometry_router)
 from mobility.cco_replay import router as cco_replay_router
 app.include_router(cco_replay_router)
+from mobility.cco_intelligence import router as cco_intelligence_router
+app.include_router(cco_intelligence_router)
 
 @app.middleware("http")
 async def observe(request: Request, call_next):
