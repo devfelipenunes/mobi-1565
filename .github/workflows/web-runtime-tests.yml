@@ -7,6 +7,8 @@ on:
     paths: ['apps/web/**','.github/workflows/web-runtime-tests.yml']
 permissions:
   contents: read
+env:
+  NEXT_PUBLIC_MOBILITY_BASEMAP_STYLE: off
 jobs:
   runtime:
     runs-on: ubuntu-latest
