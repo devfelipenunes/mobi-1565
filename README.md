@@ -18,53 +18,53 @@ Transformamos dados públicos de transporte em evidências para decisões mais r
 
 Saber onde cada ônibus está não basta para saber se o transporte está funcionando como planejado.
 
-No Rio de Janeiro, a gestão da mobilidade precisa interpretar grandes volumes de GPS, itinerários e frequências programadas, lidar com inconsistências e identificar quais situações merecem investigação.
+O **Rio Integra** foi desenvolvido para analistas de mobilidade e equipes de controle operacional, especialmente da Secretaria Municipal de Transportes (SMTR). Esses profissionais precisam cruzar registros de GPS, trajetos, frequências programadas e referências históricas para identificar quais situações merecem investigação.
 
-O **Rio Integra** foi concebido para analistas de mobilidade e equipes de controle operacional, especialmente da Secretaria Municipal de Transportes (SMTR). A investigação exige cruzar fontes e interpretar evidências.
+Segundo o [desafio oficial](https://github.com/jucmaluco/builders-day-rio/tree/main/mobilidade), atrasos, viagens não realizadas e desvios são apurados horas depois ou no dia seguinte. Nos três recortes históricos processados pelo projeto, encontramos **4.274 observações candidatas entre 123.111 intervalos analisados**. O volume ilustra a escala do trabalho de triagem; não representa infrações confirmadas.
 
-**Como se resolve hoje e quanto custa.** Segundo o [desafio oficial](https://github.com/jucmaluco/builders-day-rio/tree/main/mobilidade), atrasos, viagens não realizadas e desvios são apurados horas depois ou no dia seguinte. Em três recortes de 90 minutos, nosso processamento encontrou 4.274 observações candidatas entre 123.111 intervalos analisados. Esse volume ilustra o esforço de triagem, não a quantidade de infrações nem o custo financeiro. Ainda não medimos o tempo dos analistas, o custo operacional ou a redução de espera; essas são métricas propostas para um piloto.
+A oportunidade é reduzir o tempo entre a identificação de um problema e uma decisão fundamentada. O tempo economizado pelos analistas, o custo financeiro e os efeitos sobre a espera dos passageiros ainda não foram medidos; são métricas propostas para um piloto.
 
 ## A solução
 
-O Rio Integra é um centro de inteligência operacional que conecta planejamento, observações e contexto histórico em uma única experiência de gestão.
+O Rio Integra é uma central de inteligência operacional que conecta o transporte planejado ao observado e transforma anomalias em casos investigáveis, com evidências e revisão humana.
 
-**Identificar → Contextualizar → Priorizar → Investigar → Decidir**
+**Detectar → Contextualizar → Priorizar → Investigar → Decidir**
 
 | Capacidade | O que o gestor consegue fazer |
 | --- | --- |
-| Operação | Investigar episódios candidatos, consultar evidências e identificar intervalos anormais. |
+| Operação | Investigar episódios candidatos e intervalos anormais. |
 | Linhas e ranking | Comparar regularidade por linha, sentido e período. |
 | Inteligência geográfica | Explorar trajetos, paradas, posições e evidências históricas. |
 | Operadoras | Consultar referências de desempenho por consórcio. |
 | Planejamento | Explorar cenários operacionais ilustrativos. |
-| Qualidade e revisão | Verificar cobertura, origem dos dados e registrar decisões humanas. |
+| Assistência e revisão | Consultar evidências, avaliar hipóteses e registrar uma decisão local. |
 
-O objetivo é reduzir o esforço de investigação, melhorar a priorização das equipes e apoiar decisões que contribuam para um transporte mais regular. Esses benefícios deverão ser mensurados em um piloto operacional.
+O foco do protótipo é a **detecção de eventos candidatos e o apoio à triagem operacional**, relacionados aos níveis 2 e 3 do desafio. Não reivindicamos o cumprimento das metas de latência ou concordância com operadores da Prefeitura.
 
-## Experimente o Rio Integra
+## Experimente o Rio Integra — guia para o júri
 
-**[Abrir a demonstração](https://mobi-1565-six.vercel.app/)**
+**[Abrir a plataforma](https://mobi-1565-six.vercel.app/)** · [Disponibilidade do backend](https://mobi-1565-six.vercel.app/api/backend-ready)
 
-### Investigue a linha 301
+Assuma o papel de um analista de mobilidade: descubra quais situações precisam de atenção, investigue um caso e decida como encaminhá-lo.
 
-Assuma o papel de um analista de mobilidade e investigue um episódio histórico do dia **21/11/2026**.
+1. Na **Central de investigação**, explore o mapa e a fila de episódios. Use os filtros de data, linha e sentido para delimitar a investigação.
+2. Abra um episódio candidato e consulte os intervalos observados, as referências programadas e históricas, as hipóteses e as evidências associadas.
+3. Use o assistente para consultar o contexto. Por exemplo: **“Quais linhas têm mais intervalos longos?”**. Confira as consultas e fontes exibidas e o modo de execução indicado pela interface.
+4. Avalie se o caso merece investigação adicional, registre uma decisão com justificativa e exporte a revisão local. O sistema não publica avisos reais nem toma decisões oficiais automaticamente.
 
-1. Abra **Investigações → Episódios** e selecione a data **21/11/2026**, linha **301** e sentido GTFS **0**.
-2. Escolha o episódio com **50 observações** e razão máxima de aproximadamente **2,78×**.
-3. Examine as evidências vinculadas, o mapa e as hipóteses de investigação.
-4. Clique em **Analisar episódio** para consultar a análise disponível. Com acesso autorizado ao modelo, confira a trilha de ferramentas e fontes; sem acesso, a interface identifica a análise por regras.
-5. Registre uma decisão com justificativa e exporte as evidências da página.
+### Caso de referência reproduzível
 
-| Evidência consultada | Resultado |
+Se preferir começar por um caso conhecido, selecione **21/11/2026 · linha 301 · sentido 0** na fila de episódios. O caso reúne 50 observações e apresenta razão máxima de aproximadamente 2,78 vezes o intervalo nominal.
+
+| Evidência de uma observação | Resultado |
 | --- | ---: |
-| Observações agrupadas no episódio | 50 |
-| Intervalo estimado de uma observação | 41 min 38 s |
-| Intervalo nominal da mesma observação | 15 min |
+| Intervalo estimado entre veículos | 41 min 38 s |
+| Intervalo nominal | 15 min |
 | Mediana histórica anterior | 20 min 02 s |
 
-**Resultado esperado:** compreender por que o episódio merece investigação e decidir o próximo passo com base em evidências, sem confundir um candidato com uma infração confirmada.
+Confira o resultado na tela de evidências ou diretamente no [catálogo da API](https://mobi-1565-six.vercel.app/api/cco/catalog?view=members&episode=2ff8d9e21d68f93d0f3d9898&offset=0). O objetivo é decidir o próximo passo com base nos dados, sem confundir indícios com ocorrências confirmadas.
 
-[Consultar evidências na API](https://mobi-1565-six.vercel.app/api/cco/catalog?view=members&episode=2ff8d9e21d68f93d0f3d9898&offset=0)
+**Acesso:** a investigação e o assistente em modo local podem ser usados sem login. A análise generativa depende de configuração do modelo e, no fluxo de análise de episódio, de credencial autorizada fornecida por canal privado quando disponível. A interface distingue explicitamente os modos.
 
 ## Dados e resultados
 
@@ -104,15 +104,23 @@ flowchart LR
 
 O motor analítico estima passagens, calcula intervalos entre veículos distintos, cruza referências históricas e nominais e agrupa candidatos. A API disponibiliza consultas paginadas, contratos validados e proveniência dos snapshots.
 
-### Inteligência artificial e decisão humana
+### Agentes de IA e decisão humana
 
-A triagem por regras apresenta hipóteses verificáveis, ações sugeridas e limitações dos dados. A análise generativa opcional utiliza o contexto do episódio via Vercel AI Gateway, quando configurada e autorizada; na ausência de acesso, o sistema retorna a análise por regras.
+O projeto separa a detecção analítica da investigação assistida:
 
-O chat integrado também aceita perguntas sobre linhas, episódios, operadoras e ranking. Abra o assistente e peça: **“Quais linhas têm mais intervalos longos?”**. Confira o modo indicado e a seção **Consultas e evidências**; no modo local as consultas são reais, mas a resposta é determinística, não generativa.
+| Etapa | Responsabilidade |
+| --- | --- |
+| Motor analítico | Detectar candidatos por regras e cruzar referências de GPS e GTFS. |
+| Assistente de investigação | Consultar ferramentas de leitura, reunir evidências e contextualizar hipóteses. |
+| Operador humano | Conferir evidências, escolher o encaminhamento e justificar a decisão. |
 
-A integração generativa pode escolher ferramentas somente de leitura para consultar perfil da linha, indicadores e cobertura de referência. A interface identifica as ferramentas e fontes utilizadas; a execução com um modelo real depende de configuração e autorização e não foi comprovada no deploy desta revisão. Sem acesso, permanece a análise determinística. A decisão permanece humana: o operador pode registrar sua justificativa e exportar a revisão demonstrativa. Ferramentas de IA também auxiliaram o desenvolvimento, a pesquisa, os testes e a documentação.
+O chat possui 23 funções de consulta/navegação e uma integração configurável com DeepSeek. No modo generativo, o modelo pode selecionar ferramentas, consultar endpoints em múltiplas etapas e verificar números contra as evidências retornadas. O fluxo de análise de episódio possui uma integração opcional com Vercel AI Gateway, com ferramentas de consulta ao perfil da linha, métricas e cobertura. A interface registra as consultas e fontes; nenhuma ferramenta autoriza ações operacionais reais.
 
-O chat do gestor consulta o backend por ferramentas de leitura, com 23 funções de consulta/navegação, rastreio de endpoints e modo local por regras. O modelo DeepSeek é configurável; a integração no código não comprova execução generativa no ambiente publicado. [Contrato e limites do chat](docs/chat/CONTRATO.md).
+**Estado verificado na demonstração pública:** o assistente respondeu no modo local determinístico, consultando seis páginas da API de rankings com sucesso. A navegação até as evidências da linha 301 também funcionou. A execução generativa no deploy não foi comprovada nessa verificação; por isso, não apresentamos o fallback por regras como um agente generativo em funcionamento.
+
+A revisão humana é demonstrativa, local e exportável. Não há publicação automática de alertas. [Contrato e limites do chat](docs/chat/CONTRATO.md).
+
+Ferramentas de IA, incluindo Claude Code e ChatGPT, também auxiliaram na pesquisa, implementação, testes, revisão e documentação durante o desenvolvimento.
 
 ### Stack
 
@@ -136,7 +144,11 @@ Dados públicos da **SMTR, Prefeitura do Rio de Janeiro** e acervos disponibiliz
 - Ferramentas de IA usadas no desenvolvimento: assistentes de código, incluindo Claude Code e ChatGPT, para pesquisa, implementação, testes, revisão e documentação.
 - Os arquivos e scripts de referência da organização não são entregas autorais do time.
 
-O histórico de desenvolvimento está disponível nos [commits](https://github.com/devfelipenunes/mobi-1565/commits/main/) e [pull requests](https://github.com/devfelipenunes/mobi-1565/pulls?q=is%3Apr). A elegibilidade é determinada pela organização conforme as [regras oficiais](https://github.com/jucmaluco/builders-day-rio/blob/main/README.md).
+## Desenvolvimento durante o evento
+
+O repositório público registra criação em **28/11/2026 às 10h49min27s** e o [primeiro commit da main](https://github.com/devfelipenunes/mobi-1565/commit/33ae503c90a3c4d012371626d5fe0ee84e729ef9) às **10h59min18s**, no horário de Brasília, após o início autorizado às 10h.
+
+O histórico está disponível nos [commits](https://github.com/devfelipenunes/mobi-1565/commits/main/) e [pull requests](https://github.com/devfelipenunes/mobi-1565/pulls?q=is%3Apr). A decisão de elegibilidade cabe à organização conforme as [regras oficiais](https://github.com/jucmaluco/builders-day-rio/blob/main/README.md).
 
 ## Entregas complementares de previsão (opcionais)
 
@@ -152,7 +164,7 @@ O PR #83 relata 68,6% dentro de dois minutos nos cinco exemplos de calibração 
 
 ## Escopo da demonstração
 
-O produto está em evolução. A investigação demonstrada é histórica; não constitui monitoramento contínuo, previsão de chegada validada ou fiscalização oficial. Cenários financeiros e de planejamento são ilustrativos, e decisões e avisos são simulados, sem publicação automática. A revisão é local e exportável.
+A investigação demonstrada utiliza snapshots de dados históricos identificados por data, origem e hash; não representa monitoramento contínuo ao vivo, previsão de chegada validada ou fiscalização oficial. Cenários financeiros e de planejamento são ilustrativos. As decisões e os avisos são simulados, sem publicação automática. A revisão é local e exportável. Os dados ao vivo são opcionais no desafio e não são necessários para reproduzir o caso histórico.
 
 ## Time — Rio Integra
 
