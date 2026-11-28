@@ -17,9 +17,22 @@ test("tool requests are scoped to episode and cannot choose arbitrary hosts",()=
  assert.throws(()=>toolRequest(new URL("https://private.example/"),{...scope,direction:"2"},"line_metrics"));
 });
 test("reject mismatched version, line, scope and provenance",()=>{
- const d={kind:"cco_line_metrics",historical_only:true,line:"301",day:scope.date,direction:"0",source_run:source,snapshot_sha256:"b".repeat(64),total:1,items:[{line:"301",date:scope.date,direction:"0"}]};
+ const d={kind:"cco_line_metrics",historical_only:true,line:"301",day:scope.date,direction:"0",source_run:"https://github.com/devfelipenunes/mobi-1565/actions/runs/46172671937",snapshot_sha256:"2b325ab45225ce5b2a018cd9028603746e3605b16919b7f67aad4a6d279d4585",total:1,offset:0,limit:25,has_more:false,items:[{line:"301",date:scope.date,direction:"0",eligible:266,long:53,short:0,short_components:0,short_multistop:0,ewt_intervals:266,ewt_strata:71,ewt_weighted_minutes:5.1149,supply_scheduled:74,supply_comparable:71,supply_insufficient:3,supply_below_half:0,supply_expected:426,supply_observed:336}]};
  assert.equal(projectTool(d,scope,"line_metrics").trace.tool,"line_metrics");
  for(const x of [{...d,line:"302"},{...d,day:"2026-11-07"},{...d,source_run:"https://example.com"},{...d,items:[{...d.items[0],line:"302"}]}])assert.throws(()=>projectTool(x,scope,"line_metrics"));
  assert.throws(()=>projectTool({...d,kind:"historical_line_profile",groups:Array(6).fill({direction:"0"})},scope,"line_profile"));
 });
 test("tool error prevents an AI success response",async()=>{await assert.rejects(investigate(scope,async()=>selection(),async()=>{throw Error("upstream unavailable")}));});
+
+test("agent rejects invalid metrics denominators, altered snapshot and incompatible coverage",()=>{
+ const d={kind:"cco_line_reference_coverage",historical_only:true,line:"301",source_run:"https://github.com/devfelipenunes/mobi-1565/actions/runs/46172897747",snapshot_sha256:"bd0df2661caed64716a5d4f7948131173183876f0d4953dffb685368319bdc71",scope:"observed_intervals_reference_match_not_fleet_coverage",items:[{line:"301",date:scope.date,total:10,valid:8,no_key:1,outside_band:1,ambiguous:0}]};
+ assert.equal(projectTool(d,scope,"reference_coverage").data.rows.length,1);
+ for(const x of [{...d,snapshot_sha256:"b".repeat(64)},{...d,items:[{...d.items[0],valid:11}]},{...d,items:[d.items[0],d.items[0]]}])assert.throws(()=>projectTool(x,scope,"reference_coverage"));
+});
+test("profile validates six distinct date/direction rows and null denominators",()=>{
+ const groups=["07","14","21"].flatMap(day=>["0","1"].map(direction=>({date:"2026-11-"+day,direction,candidates:0,dual:0,stops:0,eligible_intervals:null,nominal_long_rate:null})));
+ const p={kind:"historical_line_profile",historical_only:true,line:"301",source_run:source,snapshot_sha256:scope.snapshot_sha256,groups};
+ assert.equal(projectTool(p,scope,"line_profile").data.rows.length,3);
+ assert.throws(()=>projectTool({...p,groups:[...groups.slice(0,5),groups[0]]},scope,"line_profile"));
+ assert.throws(()=>projectTool({...p,groups:[{...groups[0],nominal_long_rate:0},...groups.slice(1)]},scope,"line_profile"));
+});

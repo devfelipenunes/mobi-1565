@@ -342,7 +342,7 @@ def local_answer(text,ctx,api):
     if not line and GREETING.search(text) and not re.search(r"linha|operadora|ranking|epis[óo]dio",t):
         return {"answer":INTRO,"tools_used":[],"actions":[]}
     if not line and not DOMAIN.search(text):return {**refusal("Pergunta fora do escopo do assistente."),"api_calls":[]}
-    if not line and not re.search(r"operadora|empresa|cons[óo]rcio",t):line=ctx.line
+    if not line and re.search(r"essa linha|esta linha|linha atual|linha selecionada|nesta linha|nessa linha",t):line=ctx.line
     if line:
         p=use("line_profile",{"line":line})
         if "groups" in p:
