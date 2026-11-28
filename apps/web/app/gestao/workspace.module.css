@@ -148,3 +148,42 @@
 .cityLogo{height:30px;width:auto;display:block}
 .account .program small{font-size:10.5px;line-height:1.25;text-align:left;color:#ffffffc2;border-left:1px solid #ffffff40;padding-left:10px}
 @media (max-width:760px){.account .program small{display:none}.cityLogo{height:24px}}
+
+/* paleta e tipografia do protótipo (camada gov.br) */
+.shell{--rio:#071D41;--rio-deep:#0C326F;--pri:#1351B4;--rio-soft:#DBE8FB;--crit:#E5484D;--alta:#F2803A;--media:#D4A017;--ok:#2E9E6B;font-family:Raleway,Inter,ui-sans-serif,system-ui,sans-serif;font-feature-settings:"lnum","tnum"}
+.header{background-color:#071D41!important;background-image:none!important;border-bottom:3px solid #1351B4!important}
+.nav button[aria-current=page]{border-bottom-color:#fff!important}
+.shell h1,.shell h2,.shell h3{font-family:Raleway,Inter,sans-serif;letter-spacing:-.015em}
+.refresh,.play{background:var(--pri)!important;border-radius:100em!important}
+.refresh:hover{background:#0C326F!important}
+.levelSeg button[aria-checked=true],.modeSeg button[aria-checked=true]{color:var(--pri)!important}
+.levelSeg button[aria-checked=true]{background:var(--pri)!important;color:#fff!important}
+.metrics{border-top-color:#071D41!important}
+.secondaryNav button[aria-current=page]{color:var(--pri)!important}
+
+/* filtros do mapa no formato do protótipo */
+.mf{pointer-events:auto;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border:1px solid #E6E8EB;border-radius:12px;box-shadow:0 6px 20px rgba(7,29,65,.12);padding:6px;max-width:calc(100% - 60px);min-width:0;margin-right:auto}
+.mfbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.srch{display:flex!important;align-items:center;gap:7px;height:32px;width:190px;border:1px solid #E6E8EB;border-radius:9px;background:#fff;padding:0 10px!important;color:var(--muted);font-weight:400!important}
+.srch:focus-within{border-color:var(--pri);box-shadow:0 0 0 3px var(--rio-soft)}
+.srch input{flex:1;min-width:0;border:0!important;outline:0;background:transparent;font:13px Raleway,Inter,sans-serif;color:var(--fg);height:100%;padding:0!important;box-shadow:none!important}
+.mfd{height:32px;display:inline-flex!important;align-items:center;gap:6px;padding:0 10px!important;border-radius:9px!important;border:1px solid #E6E8EB!important;background:#fff!important;font:600 12.5px Raleway,Inter,sans-serif;color:#2C313A!important;white-space:nowrap;cursor:pointer}
+.mfd:hover{border-color:#C9D2DE!important}
+.mfd b{font-weight:700;color:var(--pri)}
+.mfd em{font-style:normal;font-size:11px;font-weight:700;background:var(--rio-soft);color:var(--pri);border-radius:99px;padding:0 6px;line-height:17px}
+.mfd[aria-expanded=true]{border-color:var(--pri)!important;background:var(--rio-soft)!important}
+.mfd svg{transition:transform .15s}.mfd[aria-expanded=true] svg{transform:rotate(180deg)}
+.mfx{height:32px;border:0!important;background:transparent!important;font:600 12px Raleway,Inter,sans-serif;color:var(--pri)!important;padding:0 8px!important;border-radius:8px!important;cursor:pointer}
+.mfx:hover{background:var(--rio-soft)!important}
+.mfp{margin-top:6px;padding:10px 4px 4px;border-top:1px solid #F0F1F3;display:grid;gap:7px;max-width:420px}
+.ml{font:700 10px Raleway,Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.seg2{display:flex;gap:3px;background:#F3F4F6;border-radius:9px;padding:3px}
+.seg2 button{flex:1 1 auto;height:26px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 10px!important;border:0!important;border-radius:7px!important;background:transparent!important;font:600 12px Raleway,Inter,sans-serif;color:#2C313A!important;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+.seg2 button[aria-checked=true]{background:#fff!important;color:var(--rio)!important;box-shadow:0 1px 3px rgba(7,29,65,.16)}
+.seg2 button[role=switch][aria-checked=false]{opacity:.55}
+.seg2 button:disabled{opacity:.35;cursor:not-allowed}
+.icLn,.icEv,.icBs{display:inline-block;flex:none}
+.icLn{width:12px;height:3px;border-radius:2px;background:#5B7FA6}
+.icEv{width:8px;height:8px;border-radius:50%;background:#E5484D}
+.icBs{width:8px;height:8px;border-radius:50%;background:#1351B4}
+@media (max-width:900px){.mf{max-width:100%}.srch{width:150px}}
