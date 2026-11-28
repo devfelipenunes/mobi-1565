@@ -9,3 +9,8 @@ def historical_evidence(day:date|None=None):
     if not result["days"]:
         raise HTTPException(404,"No evidence for requested date")
     return result
+
+from .capability_evidence import capability_evidence
+@router.get("/capabilities")
+def historical_capabilities():
+    return capability_evidence()
