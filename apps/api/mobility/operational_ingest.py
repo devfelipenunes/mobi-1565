@@ -136,3 +136,20 @@ def prune(db, now, days):
     with db:
         db.execute("DELETE FROM observations WHERE minute<?",(cutoff,))
         db.execute("DELETE FROM attempts WHERE collected<?",(cutoff,))
+
+def bind_source(db,source):
+    """Refuse accidental cross-source writes; old nonempty databases are ITS only."""
+    if source not in ("its","gtfs.bus"):raise ValueError("unknown source")
+    with db:
+        db.execute("CREATE TABLE IF NOT EXISTS pilot_source (id INTEGER PRIMARY KEY CHECK(id=1), source TEXT NOT NULL)")
+        row=db.execute("SELECT source FROM pilot_source WHERE id=1").fetchone()
+        if row is None:
+            old=db.execute("SELECT 1 FROM attempts LIMIT 1").fetchone()
+            if old and source!="its":raise ValueError("existing database requires ITS source")
+            db.execute("INSERT INTO pilot_source VALUES (1,?)",(source,))
+        elif row[0]!=source:raise ValueError("database bound to another source")
+
+def source_name(db):
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='pilot_source'").fetchone():return "its"
+    row=db.execute("SELECT source FROM pilot_source WHERE id=1").fetchone()
+    return row[0] if row else "its"

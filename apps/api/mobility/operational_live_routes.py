@@ -9,7 +9,7 @@ from .operational_remote import authorize,remote_read
 from typing import Literal
 from .operational_recovery import minute_summary
 from .operational_ingest import minute_of
-from .operational_ingest import status
+from .operational_ingest import status,source_name
 
 router=APIRouter(prefix="/v1/sources")
 
@@ -20,7 +20,8 @@ def store_query(query):
     try:
         uri=Path(path).resolve().as_uri()+"?mode=ro"
         with closing(sqlite3.connect(uri,uri=True,timeout=2)) as db:
-            return query(db)
+            result=query(db)
+            return {**result,"source":source_name(db)} if result is not None else None
     except (OSError,sqlite3.Error,ValueError):
         raise HTTPException(503,"operational store unavailable")
 

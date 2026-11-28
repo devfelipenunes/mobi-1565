@@ -6,7 +6,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from mobility.adapters.http import JsonClient
 from mobility.operational_recovery import plan
-from mobility.operational_ingest import MODES,collect_minute,minute_of,open_store,persist,prune,status
+from mobility.operational_ingest import MODES,collect_minute,minute_of,open_store,persist,prune,status,bind_source
 
 def main():
     p=argparse.ArgumentParser()
@@ -43,6 +43,7 @@ def main():
         if not analytics[0]:p.error("no unambiguous GTFS shapes")
     db=open_store(a.db)
     try:
+        bind_source(db,"its")
         while True:
             started=time.monotonic()
             for target in plan(db,a.mode,clock(),a.lag,a.lookback,a.budget):
