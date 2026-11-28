@@ -30,3 +30,13 @@ test("five primary areas, contextual tools, and historical investigation review"
  const short=await (await request.get("/api/cco/drilldown?view=short-case&id=a9c49f72b59f43be17b4b0f9&offset=0")).json();expect(short.total).toBe(52);expect(short.related_long_total).toBe(0);
  const abstain=await (await request.get("/api/cco/catalog?view=members&episode=25ee17c0949a779d5fcdf600")).json();expect(abstain.total).toBe(58);expect(abstain.items.every(x=>x.support==="nominal_only_no_history")).toBe(true);
 });
+
+test("historical player labels real time, retains map and seeks validated frames",async({page})=>{
+ await page.goto("/");await page.getByLabel("GPS histórico",{exact:true}).check();
+ const player=page.getByRole("group",{name:"Reprodução GPS histórica"});await expect(player.getByText("21/11 · 10:01 BRT")).toBeVisible();
+ await expect(player.getByRole("status")).toContainText("Quadro carregado.");await expect(page.getByTestId("mobility-map")).toHaveAttribute("data-map-state","ready");
+ await player.getByRole("button",{name:"Próximo quadro"}).click();await expect(player.getByText("21/11 · 10:06 BRT")).toBeVisible();await expect(player.getByRole("status")).toContainText("posições exibidas às 10:06");
+ await player.getByRole("button",{name:"Quadro anterior"}).click();await expect(player.getByRole("status")).toContainText("posições exibidas às 10:01");
+ await player.getByRole("button",{name:"Reproduzir"}).click();await expect(player.getByText("21/11 · 10:06 BRT")).toBeVisible({timeout:10000});await player.getByRole("button",{name:"Pausar"}).click();
+ await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
