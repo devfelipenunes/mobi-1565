@@ -1,0 +1,25 @@
+name: Municipal network replay cycles
+on:
+  pull_request:
+    paths: ['research/network_replay_cycles.py','research/projected_replay.py','.github/workflows/network-replay-cycles.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  network:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        day: ['07','14','21']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m research.network_replay_cycles "${{ matrix.day }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: municipal-replay-${{ matrix.day }}
+          path: network-replay.json

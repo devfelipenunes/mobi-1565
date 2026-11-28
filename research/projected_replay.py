@@ -30,7 +30,7 @@ def load_shapes(line):
     with gtfs() as z:
         trips={}
         for r in table(z,"trips.txt"):
-            if r.get("trip_short_name")==line and r.get("shape_id"):trips.setdefault(r["shape_id"],r["trip_id"])
+            if (line is None or r.get("trip_short_name")==line) and r.get("shape_id"):trips.setdefault(r["shape_id"],r["trip_id"])
         lookup={t:s for s,t in trips.items()};seq=defaultdict(list);pts=defaultdict(list)
         for r in table(z,"shapes.txt"):
             if r["shape_id"] in trips:pts[r["shape_id"]].append((int(r["shape_pt_sequence"]),xy(r["shape_pt_lat"],r["shape_pt_lon"])))
