@@ -53,7 +53,9 @@ def emit(name,d):
     if "frames" in d:meta["frame_counts"]=[len(f["points"]) for f in d["frames"]]
     packed=base64.b64encode(gzip.compress(raw,mtime=0)).decode()
     print(name+"_META:"+json.dumps(meta|{"sha256":hashlib.sha256(raw).hexdigest(),"raw_bytes":len(raw),"encoded_length":len(packed)}))
-    # Large snapshots kept as CI artifacts, not emitted as giant logs.
+    # Transport only the compressed, anonymized display snapshots in bounded chunks.
+    for i in range(0,len(packed),2000):print(name+"_PACK:"+packed[i:i+2000])
 if __name__=="__main__":
-    emit("cco-network",build_network())
-    emit("cco-positions",build_positions())
+    import sys
+    if len(sys.argv)==1 or sys.argv[1]=="network":emit("cco-network",build_network())
+    if len(sys.argv)==1 or sys.argv[1]=="positions":emit("cco-positions",build_positions())
