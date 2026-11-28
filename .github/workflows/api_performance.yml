@@ -1,0 +1,26 @@
+name: API performance sample
+on:
+  pull_request:
+    paths:
+      - 'research/api_performance.py'
+      - 'tests/test_api_performance.py'
+      - '.github/workflows/api_performance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-research.txt
+      - run: mkdir -p reports && python research/api_performance.py > reports/api-performance.json
+      - run: cat reports/api-performance.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: api-performance-evidence
+          path: reports/api-performance.json
