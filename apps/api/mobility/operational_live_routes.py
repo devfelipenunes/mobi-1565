@@ -32,3 +32,10 @@ def collection_summary(mode:Literal["bus","brt","tram"]="bus",minutes:int=Query(
     cutoff=datetime.now(timezone.utc)
     end=minute_of(cutoff)
     return store_query(lambda db:minute_summary(db,mode,end-timedelta(minutes=minutes),end,cutoff))
+
+@router.get("/pilot-metrics")
+def pilot_metrics(mode:Literal["bus","brt","tram"]="bus"):
+    from .operational_metrics import latest
+    result=store_query(lambda db:latest(db,mode))
+    if result is None:raise HTTPException(503,"pilot metrics not materialized")
+    return result

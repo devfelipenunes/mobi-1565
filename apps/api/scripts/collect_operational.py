@@ -18,6 +18,7 @@ def main():
     p.add_argument("--once",action="store_true")
     p.add_argument("--lookback",type=int,default=1)
     p.add_argument("--budget",type=int,default=1)
+    p.add_argument("--gtfs",help="Optional trusted GTFS file for pilot metrics")
     a=p.parse_args()
     if a.interval<60 or not 1<=a.lag<=15 or not 1<=a.retention_days<=30 or not 1<=a.lookback<=15 or not 1<=a.budget<=3: p.error("invalid collection policy")
     key=os.environ.get("MOBILITY_VEHICLE_HMAC_KEY","").encode()
@@ -32,6 +33,12 @@ def main():
             self.last=time.monotonic()
             return self.client.read(url)
     reader=PacedReader()
+    analytics=None
+    if a.gtfs:
+        from pathlib import Path
+        from mobility.operational_metrics import geometry,materialize
+        with Path(a.gtfs).open("rb") as f:analytics=geometry(f.read(32*1024*1024+1))
+        if not analytics[0]:p.error("no unambiguous GTFS shapes")
     db=open_store(a.db)
     try:
         while True:
@@ -41,6 +48,9 @@ def main():
                 persist(db,result)
                 if result["state"] in ("rate_limited","unavailable"): break
             prune(db,clock(),a.retention_days)
+            if analytics:
+                try:materialize(db,a.mode,clock(),*analytics)
+                except (ValueError,OverflowError):print("pilot metrics unavailable: validation or capacity",flush=True)
             print(json.dumps(status(db,clock()),ensure_ascii=False),flush=True)
             if a.once: break
             time.sleep(max(1,a.interval-(time.monotonic()-started)))

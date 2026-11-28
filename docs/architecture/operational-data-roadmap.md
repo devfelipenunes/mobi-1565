@@ -32,11 +32,11 @@ Use an externally supervised process without --once for periodic collection, aft
 | R10 persistence | Local SQLite pilot, no production credentials configured |
 | R11 snapshot migration | Optional content-addressed external files and exporter for investigation, geometry and display; deployment and new-version registry pending |
 | R12 retention | Pilot configurable 1–30 days and integrity-checked backup command; restoration drill pending |
-| R13 incremental analytics | Receipt-causal telemetry minute aggregates; stop matching and causal headways still pending |
-| R14 indicators | Pending: no operational alerts inferred from sample |
-| R15 materialization | Pending: external snapshot manifests and atomic publication |
-| R16 parity | Pending: replay with existing historical reference |
-| R17 API | Read-only freshness and 120-minute collection summary; current fleet and operational indicators pending |
+| R13 incremental analytics | Bounded rolling receipt replay using promoted research projection engine; verified live GTFS and incremental checkpoint parity pending |
+| R14 indicators | Pilot estimated passages, observed intervals and prior-only candidate threshold; no confirmed incidents |
+| R15 materialization | Atomic SQLite publication of pilot metrics; dynamic historical snapshot registry pending |
+| R16 parity | Synthetic receipt prefix tests and existing historical asset parity; actual historical arrival-reference comparison pending |
+| R17 API | Freshness, collection summary and materialized pilot metrics; current fleet not asserted |
 | R18 frontend | Freshness BFF and Quality panel implemented; production integration and operational metrics pending |
 | R19 observability | Pilot attempt/age reporting; monitoring and alerts pending |
 | R20 acceptance | Pending 24h run, regression suite, cost, recovery and coverage checks |
@@ -48,3 +48,6 @@ Never advertise realtime detection or zero fleet from empty, pending or incomple
 - The receipt timestamp records when our collector first accepted the observation. Legacy rows with unknown first receipt are excluded from point-in-time aggregates. Collection summary is telemetry counts only, not stop passages or fleet counts.
 - Export with PYTHONPATH=. python scripts/export_historical_assets.py --directory /persistent/snapshots. Configure MOBILITY_SNAPSHOT_DIR only after all four files are exported. Configured external reads fail closed if corrupt/missing; unset to use the bundled assets. Hashes remain pinned to the audited release; dynamic version registry is not implemented.
 - Back up via python scripts/backup_operational.py --db /persistent/mobility.sqlite --output /private-backups/mobility.sqlite. Backups contain pseudonymous observations: restrict access and enforce the same retention policy. 
+
+## Analytics pilot
+The promoted research kernel uses a fixed 30-second event watermark, 90-second crossing gap, 60m projection radius, no final flush. It reads a bounded one-hour receipt window, not an unbounded stream; only unambiguous GTFS route/direction/stop sequences qualify. The threshold is descriptive (at least 3 previous intervals, 2x prior median and >=20 minutes), not nominal or contractual. No public raw IDs. Configure --gtfs on the worker or run scripts/materialize_operational.py --db ... --gtfs ... separately. New metrics are stored atomically with a digest; GTFS hash is published. No claims of live coverage or independent arrival accuracy. The first pilot is restricted to bus product use; no automatic deployment.
