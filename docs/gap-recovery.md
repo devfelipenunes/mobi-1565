@@ -1,0 +1,2 @@
+# R09–R10 — observation epochs
+A weak shape receipt bucket invalidates last-passage evidence until a later reconstructed passage becomes available. Compare old and reset policies under original, ten-minute loss and two-minute delay, with and without grace. Report eligible minutes, unique starts, disagreement versus unperturbed reconstruction, abstention and delay. The epoch policy is deliberately conservative: it can suppress genuine gaps. It is not a proof of stop-level coverage or independent accuracy. No production activation.
