@@ -6,8 +6,8 @@ test("historical workspace, review reload, simulated lifecycle and export",async
  await page.goto("/gestao");await page.getByRole("radio",{name:"Observações individuais",exact:true}).click();await expect(page.getByRole("heading",{name:"Central de investigação"})).toBeVisible();
  await page.getByRole("button",{name:/Linha 483/}).click();await expect(page.getByText(/Triagem determinística/)).toBeVisible();
  await page.getByLabel("Justificativa da revisão").fill("Revisar evidência");await page.getByLabel("Texto opcional do aviso simulado").fill("Aviso de teste");
- await page.getByRole("button",{name:"Aprovar revisão"}).click();await expect(page.getByText("Decidido — simulação local")).toBeVisible();
- await page.reload();await page.getByRole("radio",{name:"Observações individuais",exact:true}).click();await page.getByRole("button",{name:/Linha 483/}).click();await expect(page.getByText("Decidido — simulação local")).toBeVisible();
+ await page.getByRole("button",{name:"Aprovar revisão"}).click();await expect(page.getByText("Decidido · simulação local")).toBeVisible();
+ await page.reload();await page.getByRole("radio",{name:"Observações individuais",exact:true}).click();await page.getByRole("button",{name:/Linha 483/}).click();await expect(page.getByText("Decidido · simulação local")).toBeVisible();
  await page.getByRole("button",{name:"Simular confirmação"}).click();await page.getByRole("button",{name:"Encerrar simulação"}).click();
  await page.getByRole("button",{name:"Investigações",exact:true}).click();await page.getByRole("button",{name:"Avisos",exact:true}).click();await expect(page.getByText("Aviso de teste")).toBeVisible();await expect(page.getByText(/Encerrado ·/)).toBeVisible();
  const dl=page.waitForEvent("download");await page.getByRole("button",{name:/Exportar decisões/}).click();expect((await dl).suggestedFilename()).toBe("decisoes-simuladas.csv");
