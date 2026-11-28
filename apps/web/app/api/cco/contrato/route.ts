@@ -1,0 +1,2 @@
+import {prototypeReference} from "../../../lib/cco-prototype-reference";
+export function GET(req:Request){const q=new URL(req.url).searchParams;if([...q.keys()].some(k=>k!=="dia"||q.getAll(k).length!==1))return Response.json({state:"invalid_filter"},{status:400});if(q.has("dia")&&q.get("dia")!==prototypeReference.day)return Response.json({state:"unavailable_for_period"},{status:404});return Response.json(prototypeReference);}

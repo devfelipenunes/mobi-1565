@@ -1,0 +1,132 @@
+{
+  "kind": "prototype_reference",
+  "verification": "not_independently_reproduced",
+  "day": "2026-01-03",
+  "window": "10:00–11:10 BRT",
+  "telemetry_window": "10:30–10:34 BRT",
+  "source": [
+    {
+      "url": "https://github.com/devfelipenunes/mobi-1565/blob/bf0ccb2109c8f08c44b980c134a4c80e94acc868/prototipo/rio-integra/contrato.json",
+      "blob_sha": "28ee296a27b4739d889a8b2beeb48dc6ca3fc8d5"
+    },
+    {
+      "url": "https://github.com/devfelipenunes/mobi-1565/blob/bf0ccb2109c8f08c44b980c134a4c80e94acc868/prototipo/rio-integra/dados.json",
+      "blob_sha": "5dd2bf639c2c1b3960cab55630076d303bed30a3"
+    },
+    {
+      "url": "https://github.com/devfelipenunes/mobi-1565/blob/bf0ccb2109c8f08c44b980c134a4c80e94acc868/prototipo/rio-integra/its.json",
+      "blob_sha": "d17a67213895505da983a27528d25c2b1b8c6741"
+    }
+  ],
+  "items": [
+    {
+      "nome": "Internorte",
+      "km_ratio_capped": 0.675,
+      "lines": 96,
+      "lines_below_60": 30,
+      "minimum_fleet": 535,
+      "observed_fleet_capped": 662,
+      "lines_fleet_below_80": 10,
+      "lines_with_fleet_reference": 92,
+      "off_route_fraction": 0.1419,
+      "coverage": 0.849,
+      "missing_shape": 0.148,
+      "km_planned": 13440,
+      "km_gps_unadjusted": 9291.4,
+      "prototype_financial_max": 13373.5,
+      "off_route_sample": {
+        "n": 16221,
+        "acima_60m": 0.148,
+        "mediana_m": 4,
+        "p90_m": 156
+      },
+      "distinct_5min": 809
+    },
+    {
+      "nome": "Intersul",
+      "km_ratio_capped": 0.499,
+      "lines": 53,
+      "lines_below_60": 23,
+      "minimum_fleet": 176,
+      "observed_fleet_capped": 206,
+      "lines_fleet_below_80": 8,
+      "lines_with_fleet_reference": 42,
+      "off_route_fraction": 0.1507,
+      "coverage": 0.804,
+      "missing_shape": 0.237,
+      "km_planned": 4095.9,
+      "km_gps_unadjusted": 2174.4,
+      "prototype_financial_max": 6280.4,
+      "off_route_sample": {
+        "n": 5096,
+        "acima_60m": 0.14,
+        "mediana_m": 5,
+        "p90_m": 141
+      },
+      "distinct_5min": 268
+    },
+    {
+      "nome": "Santa Cruz",
+      "km_ratio_capped": 0.668,
+      "lines": 100,
+      "lines_below_60": 23,
+      "minimum_fleet": 451,
+      "observed_fleet_capped": 550,
+      "lines_fleet_below_80": 11,
+      "lines_with_fleet_reference": 95,
+      "off_route_fraction": 0.1165,
+      "coverage": 0.854,
+      "missing_shape": 0.141,
+      "km_planned": 12951.7,
+      "km_gps_unadjusted": 9564.8,
+      "prototype_financial_max": 13172.8,
+      "off_route_sample": {
+        "n": 15135,
+        "acima_60m": 0.113,
+        "mediana_m": 3,
+        "p90_m": 79
+      },
+      "distinct_5min": 707
+    },
+    {
+      "nome": "Transcarioca",
+      "km_ratio_capped": 0.741,
+      "lines": 66,
+      "lines_below_60": 9,
+      "minimum_fleet": 367,
+      "observed_fleet_capped": 483,
+      "lines_fleet_below_80": 2,
+      "lines_with_fleet_reference": 59,
+      "off_route_fraction": 0.1349,
+      "coverage": 0.801,
+      "missing_shape": 0.144,
+      "km_planned": 9377.8,
+      "km_gps_unadjusted": 7281.5,
+      "prototype_financial_max": 7427.2,
+      "off_route_sample": {
+        "n": 12556,
+        "acima_60m": 0.13,
+        "mediana_m": 4,
+        "p90_m": 119
+      },
+      "distinct_5min": 631
+    }
+  ],
+  "telemetry": {
+    "records": 64718,
+    "coverage": {
+      "Arquivo do desafio (sem o campo fornecedor)": {
+        "registros": 64718,
+        "servico": 0.938,
+        "shape_id": 0.845,
+        "sentido": 0.9,
+        "posicao": 1,
+        "fonte_velocidade": null,
+        "qualidade_sinal": null,
+        "fonte_posicao": null,
+        "hdop": null
+      }
+    },
+    "provider_available": false
+  }
+}
