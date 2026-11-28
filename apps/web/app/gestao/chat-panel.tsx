@@ -26,24 +26,26 @@ function Rich({text,onLine}:{text:string;onLine:(l:string)=>void}){
 
 export function ChatPanel({context,onOpenLine}:{context:Ctx;onOpenLine:(line:string)=>void}){
  const [open,setOpen]=useState(false),[big,setBig]=useState(false),[msgs,setMsgs]=useState<Msg[]>([]),[input,setInput]=useState(""),[busy,setBusy]=useState(false);
- const ctrl=useRef<AbortController|null>(null),bottom=useRef<HTMLDivElement>(null),field=useRef<HTMLInputElement>(null);
+ const ctrl=useRef<AbortController|null>(null),conv=useRef(0),bottom=useRef<HTMLDivElement>(null),field=useRef<HTMLInputElement>(null);
  useEffect(()=>{bottom.current?.scrollIntoView({block:"end"});},[msgs,busy,open]);
  useEffect(()=>{if(open)field.current?.focus();},[open]);
  useEffect(()=>()=>ctrl.current?.abort(),[]);
  async function ask(text:string){
   const q=text.trim();if(!q||busy)return;
   const history=[...msgs,{role:"user" as const,content:q}];setMsgs(history);setInput("");setBusy(true);
-  const c=new AbortController();ctrl.current=c;
+  const c=new AbortController();ctrl.current=c;const id=conv.current;
   const payload={messages:history.slice(-12).map(m=>({role:m.role,content:m.content})),context:{line:context.line||undefined,day:context.day||undefined,direction:context.direction||undefined,episode_id:context.episode_id||undefined}};
   try{
    const r=await fetch("/api/cco/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:AbortSignal.any([c.signal,AbortSignal.timeout(58000)])});
    if(!r.ok)throw Error("chat");
    const d=await r.json();
+   if(conv.current!==id)return;
    const seen=new Set<string>(),tools:{label:string;title:string}[]=[];
    for(const t of (d.tools_used??[]) as {name:string;endpoints?:string[]}[]){const label=NAMES[t.name]??t.name;if(seen.has(label))continue;seen.add(label);tools.push({label,title:(t.endpoints??[]).join("\n")||"sem chamada à API"});}
    setMsgs(h=>[...h,{role:"assistant",content:d.answer,tools,notice:d.notice,mode:d.mode,calls:d.api_calls}]);
    const a=(d.actions??[]).find((x:{type:string})=>x.type==="open_line");if(a)onOpenLine(a.line);
   }catch(e){
+   if(conv.current!==id)return;
    if(c.signal.aborted&&!(e instanceof DOMException&&e.name==="TimeoutError"))setMsgs(h=>[...h,{role:"assistant",content:"Interrompido."}]);
    else setMsgs(h=>[...h,{role:"assistant",content:"Não consegui responder agora. Tente de novo em instantes.",notice:"Assistente indisponível."}]);
   }finally{ctrl.current=null;setBusy(false);}
@@ -55,7 +57,7 @@ export function ChatPanel({context,onOpenLine}:{context:Ctx;onOpenLine:(line:str
   <section className={`${styles.panel} ${open?styles.on:""} ${big?styles.big:""}`} role="dialog" aria-label="Assistente Rio Integra" aria-hidden={!open} inert={!open} data-testid="chat-panel">
    <header className={styles.head}><span className={styles.spark}><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z" fill="#fff"/></svg></span>
     <div><b>Assistente Rio Integra</b><small>pergunte sobre linhas, episódios e operadoras</small></div>
-    <button type="button" className={styles.x} aria-label="Nova conversa" title="Nova conversa" onClick={()=>{ctrl.current?.abort();setMsgs([]);}}>↺</button>
+    <button type="button" className={styles.x} aria-label="Nova conversa" title="Nova conversa" onClick={()=>{conv.current++;ctrl.current?.abort();setMsgs([]);}}>↺</button>
     <button type="button" className={styles.x} aria-label="Ampliar" title="Ampliar" onClick={()=>setBig(b=>!b)}>⤢</button>
     <button type="button" className={styles.x} aria-label="Fechar" title="Fechar" onClick={()=>setOpen(false)}>×</button></header>
    <div className={styles.body} aria-live="polite">
