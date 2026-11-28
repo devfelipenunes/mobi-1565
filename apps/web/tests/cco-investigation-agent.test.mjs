@@ -7,7 +7,7 @@ const selection=(name="line_profile",args="{}")=>({choices:[{message:{tool_calls
 test("model selects a real tool, result reaches synthesis and trace reflects execution",async()=>{
  const steps=[];let n=0;
  const result=await investigate(scope,async body=>{steps.push(body);return n++===0?selection():{choices:[{message:{content:"Revisar line_profile"}}]};},async name=>({data:{intervals:266},trace:{tool:name,source_run:source,snapshot_sha256:scope.snapshot_sha256}}));
- assert.equal(steps.length,2);assert.equal(steps[0].tool_choice,"required");assert.equal(steps[1].messages.at(-1).role,"tool");assert.equal(steps[1].messages.at(-1).tool_call_id,"call_1");assert.match(steps[1].messages.at(-1).content,/266/);assert.equal(result.trace[0].tool,"line_profile");
+ assert.equal(steps.length,2);assert.equal(steps[1].tool_choice,"none");assert.deepEqual(steps[1].tools,steps[0].tools);assert.equal(steps[0].tool_choice,"required");assert.equal(steps[1].messages.at(-1).role,"tool");assert.equal(steps[1].messages.at(-1).tool_call_id,"call_1");assert.match(steps[1].messages.at(-1).content,/266/);assert.equal(result.trace[0].tool,"line_profile");
 });
 test("reject model-defined scope, unknown tools, repeated or absent tool calls",async()=>{
  for(const response of [selection("line_profile",'{"line":"other"}'),selection("fetch_url"),{choices:[{message:{content:"no tool"}}]},{choices:[{message:{tool_calls:[...selection().choices[0].message.tool_calls,...selection().choices[0].message.tool_calls]}}]}])await assert.rejects(investigate(scope,async()=>response,async()=>{throw Error("must not execute")}));
@@ -35,4 +35,12 @@ test("profile validates six distinct date/direction rows and null denominators",
  assert.equal(projectTool(p,scope,"line_profile").data.rows.length,3);
  assert.throws(()=>projectTool({...p,groups:[...groups.slice(0,5),groups[0]]},scope,"line_profile"));
  assert.throws(()=>projectTool({...p,groups:[{...groups[0],nominal_long_rate:0},...groups.slice(1)]},scope,"line_profile"));
+});
+
+import {POST} from "../app/api/cco/analise/route.ts";
+test("analysis rejects oversized and malformed streamed requests before upstream",async(t)=>{
+ const call=t.mock.method(globalThis,"fetch",async()=>{throw Error("must not fetch")});
+ for(const body of ["x".repeat(513),JSON.stringify({id:scope.id,extra:true}),"not json"]){const r=await POST(new Request("https://public.test/api/cco/analise",{method:"POST",body}));assert.equal(r.status,400);}
+ const streamed=new ReadableStream({start(c){c.enqueue(new Uint8Array(400));c.enqueue(new Uint8Array(200));c.close();}});
+ const r=await POST(new Request("https://public.test/api/cco/analise",{method:"POST",body:streamed,duplex:"half"}));assert.equal(r.status,400);assert.equal(call.mock.callCount(),0);
 });
