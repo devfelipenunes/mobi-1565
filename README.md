@@ -49,10 +49,10 @@ O objetivo é reduzir o esforço de investigação, melhorar a priorização das
 
 Assuma o papel de um analista de mobilidade e investigue um episódio histórico do dia **21/11/2026**.
 
-1. Abra **Operação** e selecione a data **21/11/2026**, linha **301** e sentido GTFS **0**.
+1. Abra **Investigações → Episódios** e selecione a data **21/11/2026**, linha **301** e sentido GTFS **0**.
 2. Escolha o episódio com **50 observações** e razão máxima de aproximadamente **2,78×**.
 3. Examine as evidências vinculadas, o mapa e as hipóteses de investigação.
-4. Clique em **Analisar episódio** para consultar a análise disponível.
+4. Clique em **Analisar episódio** para consultar a análise disponível. Com acesso autorizado ao modelo, confira a trilha de ferramentas e fontes; sem acesso, a interface identifica a análise por regras.
 5. Registre uma decisão com justificativa e exporte as evidências da página.
 
 | Evidência consultada | Resultado |
@@ -107,6 +107,8 @@ O motor analítico estima passagens, calcula intervalos entre veículos distinto
 ### Inteligência artificial e decisão humana
 
 A triagem por regras apresenta hipóteses verificáveis, ações sugeridas e limitações dos dados. A análise generativa opcional utiliza o contexto do episódio via Vercel AI Gateway, quando configurada e autorizada; na ausência de acesso, o sistema retorna a análise por regras.
+
+O chat integrado também aceita perguntas sobre linhas, episódios, operadoras e ranking. Abra o assistente e peça: **“Quais linhas têm mais intervalos longos?”**. Confira o modo indicado e a seção **Consultas e evidências**; no modo local as consultas são reais, mas a resposta é determinística, não generativa.
 
 A integração generativa pode escolher ferramentas somente de leitura para consultar perfil da linha, indicadores e cobertura de referência. A interface identifica as ferramentas e fontes utilizadas; a execução com um modelo real depende de configuração e autorização e não foi comprovada no deploy desta revisão. Sem acesso, permanece a análise determinística. A decisão permanece humana: o operador pode registrar sua justificativa e exportar a revisão demonstrativa. Ferramentas de IA também auxiliaram o desenvolvimento, a pesquisa, os testes e a documentação.
 

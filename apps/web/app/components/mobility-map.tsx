@@ -18,7 +18,7 @@ function Coordinates({points,lines}:{points:readonly MapPoint[];lines:readonly D
 const EMPTY_LINES:readonly DisplayLine[]=[];
 export function MobilityMap({points,description="Demonstração técnica de coordenadas.",height=320,fitPoints=false,lines=EMPTY_LINES,onPointSelect,focusPoint}:{points:readonly MapPoint[];description?:string;height?:number;fitPoints?:boolean;lines?:readonly DisplayLine[];onPointSelect?:(id:string)=>void;focusPoint?:MapPoint}){
  const container=useRef<HTMLDivElement>(null),map=useRef<MapInstance|null>(null),latest=useRef(points),latestLines=useRef(lines),firstFit=useRef(false);
- const pulseStart=useRef<()=>void>(()=>{});const selectRef=useRef(onPointSelect);selectRef.current=onPointSelect;
+ const pulseStart=useRef<()=>void>(()=>{});const pointUpdate=useRef<()=>void>(()=>{});const selectRef=useRef(onPointSelect);selectRef.current=onPointSelect;
  const [state,setState]=useState<"loading"|"ready"|"fallback">("loading"),[baseError,setBaseError]=useState(false),[mapBase,setMapBase]=useState("loading"),[rendered,setRendered]=useState(0);
  latest.current=points;latestLines.current=lines;
  useEffect(()=>{
@@ -46,14 +46,25 @@ export function MobilityMap({points,description="Demonstração técnica de coor
    const tip=new Popup({closeButton:false,closeOnClick:false,offset:12,className:"ri-tip",maxWidth:"240px"});
    instance.on("mouseenter","observations",()=>{if(selectRef.current&&instance)instance.getCanvas().style.cursor="pointer";});instance.on("mouseleave","observations",()=>{if(instance)instance.getCanvas().style.cursor="";tip.remove();});
    instance.on("mousemove","observations",e=>{const fs=e.features??[];const f=fs.find(x=>Number(x.properties?.observations??0)>0)??fs[0];if(!f||!instance)return;const n=Number(f.properties?.observations??0);if(!(n>0)){tip.remove();return;}const lv=n>=7?["Muito alta","#E5484D"]:n>=4?["Alta","#D9661F"]:n>=2?["Média","#B08200"]:["Baixa","#6B7280"];const box=document.createElement("div"),h=document.createElement("b"),p=document.createElement("span"),k=document.createElement("small");h.textContent="Concentração "+lv[0].toLowerCase();h.style.color=lv[1];p.textContent=n+(n===1?" observação":" observações")+" · parada "+String(f.properties?.sid??f.id??"");k.textContent=selectRef.current?"Clique para ver o detalhe":"";box.append(h,p,k);tip.setLngLat(e.lngLat).setDOMContent(box).addTo(instance);});
-   instance.on("idle",()=>{if(!active||failed||!instance?.getLayer("observations"))return;const count=instance.queryRenderedFeatures({layers:["observations"]}).length;setRendered(count);if(count>0||!latest.current.length){clearTimeout(timeout);setState("ready");setTimeout(()=>pulseStart.current(),300);}});
+   // Animated paint changes can prevent MapLibre's idle event indefinitely.
+   // Sample once after actual source data becomes ready, not every animation frame.
+   let pointsDirty=true;
+   pointUpdate.current=()=>{pointsDirty=true;};
+   const refreshRendered=()=>{if(!active||failed||!instance?.getLayer("observations"))return;
+     const count=instance.queryRenderedFeatures({layers:["observations"]}).length;setRendered(count);
+     if(count>0||!latest.current.length){clearTimeout(timeout);setState("ready");pulseStart.current();}
+   };
+   instance.on("sourcedata",e=>{if(e.sourceId==="observations"&&e.isSourceLoaded)pointsDirty=true;});
+   instance.on("moveend",()=>{pointsDirty=true;});
+   instance.on("render",()=>{if(!pointsDirty||!active||failed||!instance?.getSource("observations")||!instance.isSourceLoaded("observations"))return;pointsDirty=false;refreshRendered();});
+   instance.on("idle",refreshRendered);
    let recovered=false;
    instance.on("error",(e)=>{if(!active||failed||!instance)return;if(/worker|webgl/i.test(String(e.error))){fail();return;}if(!recovered){recovered=true;if(baseStyle||osm){loadLocalBasemap().then(style=>{if(active&&!failed&&instance){setMapBase("local");instance.setStyle(style);}}).catch(()=>{if(active&&!failed&&instance){setBaseError(true);setMapBase("neutral");instance.setStyle(neutral);}});}else{setBaseError(true);setMapBase("neutral");instance.setStyle(neutral);}}});
   }).catch(fail);
-  let raf=0;const pulse=(t:number)=>{if(!active)return;if(instance?.getLayer("obs-pulse")){const k=(t%1800)/1800;instance.setPaintProperty("obs-pulse","circle-radius",9+k*14);instance.setPaintProperty("obs-pulse","circle-opacity",0.35*(1-k));}raf=requestAnimationFrame(pulse);};pulseStart.current=()=>{if(!raf&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)raf=requestAnimationFrame(pulse);};
-  return()=>{active=false;cancelAnimationFrame(raf);clearTimeout(timeout);if(!failed)instance?.remove();map.current=null;};
+  let raf=0;const hasPulse=()=>latest.current.some(p=>(p.observation_count??0)>=7);const pulse=(t:number)=>{if(!active||failed||!hasPulse()){raf=0;return;}if(instance?.getLayer("obs-pulse")){const k=(t%1800)/1800;instance.setPaintProperty("obs-pulse","circle-radius",9+k*14);instance.setPaintProperty("obs-pulse","circle-opacity",0.35*(1-k));}raf=requestAnimationFrame(pulse);};pulseStart.current=()=>{if(active&&!failed&&!raf&&hasPulse()&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)raf=requestAnimationFrame(pulse);};
+  return()=>{active=false;pointUpdate.current=()=>{};pulseStart.current=()=>{};cancelAnimationFrame(raf);clearTimeout(timeout);if(!failed)instance?.remove();map.current=null;};
  },[fitPoints]);
- useEffect(()=>{const source=map.current?.getSource("observations") as GeoJSONSource|undefined;source?.setData(geo(points));},[points]);
+ useEffect(()=>{const source=map.current?.getSource("observations") as GeoJSONSource|undefined;if(source){pointUpdate.current();source.setData(geo(points));pulseStart.current();}},[points]);
  useEffect(()=>{const source=map.current?.getSource("network") as GeoJSONSource|undefined;source?.setData(lineGeo(lines));},[lines]);
  useEffect(()=>{if(state==="ready"&&focusPoint)map.current?.easeTo({center:[focusPoint.longitude,focusPoint.latitude],zoom:14,duration:700});},[state,focusPoint?.longitude,focusPoint?.latitude]);
  return <div data-testid="mobility-map" data-map-state={state} data-map-base={mapBase} data-rendered-points={rendered} data-network-lines={lines.length}>
