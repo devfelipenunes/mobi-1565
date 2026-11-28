@@ -134,6 +134,49 @@ body.mapfull #fab{display:none}
 .imp s{color:var(--muted);font-weight:500}
 .sug .sa{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .lnk{color:var(--pri);text-decoration:underline;font-weight:600}
+.plx{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;margin-bottom:22px}
+@media (max-width:980px){.plx{grid-template-columns:minmax(0,1fr)}}
+.plr{padding:0;display:flex;flex-direction:column;max-height:720px}
+.plr h3{font-size:14px;margin:0;padding:14px 16px 4px}.plr p{font-size:12px;color:var(--muted);margin:0;padding:0 16px 10px}
+.plr ol{list-style:none;margin:0;padding:0 8px 10px;overflow:auto}
+.plr li button{width:100%;display:grid;grid-template-columns:22px 44px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;padding:9px 8px;border-radius:10px;font-size:12.5px}
+.plr li button:hover{background:var(--bg)}.plr li button.on{background:var(--rio-soft)}
+.plr .rk{font-family:var(--m,monospace);color:var(--muted);font-size:11px}
+.plr .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg-2)}
+.plr .gn{font-family:var(--h);font-weight:700;color:var(--ok);white-space:nowrap}
+.plr .bar{grid-column:2/5;height:4px;border-radius:4px;background:var(--line);overflow:hidden}.plr .bar i{display:block;height:100%;background:var(--ok)}
+.pld{padding:0;overflow:hidden}
+.pld .ph2{display:flex;gap:10px;align-items:center;padding:14px 16px;flex-wrap:wrap}
+.pld .ph2 h3{margin:0;font-size:17px}.pld .ph2 small{color:var(--muted);font-size:12px;display:block}
+.pld .ph2 .tg{margin-left:auto;font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;background:var(--rio-soft);color:var(--pri)}
+.plm{position:relative;width:100%;aspect-ratio:16/8;background:var(--land);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.plm>svg{position:absolute;inset:0;width:100%;height:100%}
+.plm .pop{width:min(320px,calc(100% - 16px))}
+.plm .bv{fill:var(--park)}.plm .ba{fill:var(--water)}.plm .bre{fill:none;stroke:var(--road-edge);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.plm .br{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.plm .rn{fill:none;stroke:var(--pri);stroke-width:1;opacity:.18}
+.plm .rcv0{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}.plm .rcv{fill:none;stroke:var(--rio);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.plm .don0{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round}.plm .don{fill:none;stroke:#E07B24;stroke-width:3.5;stroke-dasharray:8 6;stroke-linecap:round;stroke-linejoin:round}
+.plm .mv{fill:none;stroke:var(--ok);stroke-width:3.5;marker-end:url(#arr)}
+.plm .bus{fill:var(--pri);stroke:#fff;stroke-width:1.5}.plm .bus.d{fill:#E07B24}
+.plm .hot{fill:var(--crit);stroke:#fff;stroke-width:2}.plm .hot2{fill:none;stroke:var(--crit);stroke-width:2;opacity:.35}
+.plm .lbl{font:600 12px var(--f);paint-order:stroke;stroke:#fff;stroke-width:4px;fill:var(--fg)}
+.plm .lg{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.92);border-radius:8px;padding:6px 10px;font-size:11.5px;display:flex;gap:12px;flex-wrap:wrap}
+.plm .lg i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.plb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0}
+@media (max-width:760px){.plb{grid-template-columns:minmax(0,1fr)}}
+.plb>div{padding:14px 16px}.plb>div+div{border-left:1px solid var(--line)}
+.plb h4{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.plb ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:13px;line-height:1.4}.plb li::marker{color:var(--pri);font-weight:700}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.res div{background:var(--bg);border-radius:10px;padding:9px 11px}.res div.big{grid-column:1/3;background:#E7F6EE}
+.res small{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.res b{font-family:var(--h);font-size:17px}.res div.big b{font-size:22px;color:#13734A}.res s{color:var(--muted);font-weight:500}
+.plh{font-size:15px;margin:0 0 10px}
+.hchip{display:inline-block;font:600 10.5px var(--f);border-radius:99px;padding:2px 7px;background:var(--sunk);color:var(--muted);white-space:nowrap;vertical-align:1px}
+.hchip.r{background:#FDECEC;color:var(--crit)}
+.hist{margin-top:10px;background:#FDF3F3;border-left:3px solid var(--crit);border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.45}
+.plm .hot{cursor:pointer}.plm .bus{cursor:pointer}
+.plm .pop{position:absolute}
 .pl-sw{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
 .pl-sw .f{font-size:13px;padding:6px 14px;border:1px solid var(--line);background:var(--surface)}
 .sit{font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;white-space:nowrap}
@@ -331,7 +374,23 @@ td small{color:var(--muted);display:block}
 .dossie{padding:20px;display:grid;gap:10px;margin-top:16px;border-color:var(--fg)}
 .dossie[hidden]{display:none}
 .dossie ul{margin:0;padding-left:18px;display:grid;gap:4px;color:var(--fg-2)}
-.regime{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.regime{display:flex;gap:8px;flex-wrap:wrap}
+.sech{display:flex;gap:12px;align-items:flex-start;margin:26px 0 12px}
+.sech>span{flex:none;width:26px;height:26px;border-radius:50%;background:var(--rio);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;margin-top:2px}
+.sech h2{margin:0;font-size:18px}.sech p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.itsg{display:grid;gap:4px}
+.itsg>div{padding:4px 16px 8px}.itsg h4{margin:10px 0 6px;font-size:13px}
+.itsg .nt{font-size:12px;color:var(--muted);margin:6px 0 4px;line-height:1.45}
+.itsg .sd{font-size:11.5px;color:var(--muted);font-style:italic}
+.cm summary{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;cursor:pointer;font-size:14px}
+.cm summary::marker{color:var(--pri)}
+.cm .chip b{color:var(--fg);margin-left:4px}
+.op .oh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.op .vjv{font-family:var(--h);font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1;color:var(--rio)}
+.op .vjv small{display:block;font-family:var(--f);font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.op .gate{font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;background:var(--alta-bg);color:#B4561A}
+.op .gate.ok{background:#E7F6EE;color:#13734A}
+.op.worst .vjv{color:var(--crit)}
 .av-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start;padding-bottom:40px}
 .alist{display:grid;gap:10px}
 .aitem{padding:14px 16px;display:grid;gap:6px}
@@ -516,27 +575,41 @@ a{color:var(--pri)}
 <section class="page wrap" id="v-operadoras" hidden>
   <div class="head">
     <div><span class="eyebrow">Fiscalização do contrato</span><h1>Como cada operadora está entregando</h1>
-    <p>Prévia calculada sobre o GPS para orientar a conversa com a concessionária. Não substitui a apuração oficial nem gera nota contratual.</p></div>
+    <p>Prévia calculada sobre o GPS do sábado A (10h às 11h10) para orientar a conversa com a concessionária. Não substitui a apuração oficial nem gera nota contratual.</p></div>
     <span class="badge" style="color:#8A5A00;background:#FFF7E6;border-color:#F6E2B3">Prévia · não é apuração oficial</span>
   </div>
-  <div class="regime"><span class="chip">Regime atual: <b style="color:var(--fg);margin-left:4px">IQT · SPPO (Nota Técnica 001/2025)</b></span><span class="chip">Contrato novo, por lote: <b style="color:var(--fg);margin-left:4px">IDT · Sistema RIO (Anexo I.7)</b></span></div>
+  <div class="stats" id="op-k"></div>
+
+  <div class="sech"><span>1</span><div><h2>Por operadora</h2><p>Ordenadas pelo valor em jogo. Clique em "Gerar dossiê" para levar à reunião.</p></div></div>
   <div class="ops" id="ops"></div>
   <div class="card dossie" id="dossie" hidden></div>
-  <div class="card ctr vj"><div class="ch"><h2>Valor em jogo: subsídio por km não comprovado</h2><span class="c">R$ 3,06 por km · sábado A, 10h às 11h10 · estimativa para conversa, não é glosa</span></div>
-    <div class="vjk" id="vjk"></div>
+
+  <div class="sech"><span>2</span><div><h2>Quanto está em jogo</h2><p>Subsídio de R$ 3,06 por km que o GPS não comprova. Faixa entre o máximo e o valor ajustado pela falha de GPS.</p></div></div>
+  <div class="card ctr vj">
     <div class="tbl"><table><thead><tr><th>Operadora</th><th class="n">Km não comprovado no GPS</th><th class="n">Na janela (máximo)</th><th class="n">Ajustado pela cobertura do GPS</th><th class="n">Mês, ilustrativo</th></tr></thead><tbody id="vj"></tbody></table></div>
     <div class="src" style="padding:10px 14px"><b>Máximo:</b> todo o km programado que não aparece no traçado, linha a linha, vezes R$ 3,06. <b>Ajustado:</b> desconta o km que pode ser só GPS que não transmitiu (km medido dividido pela cobertura de minutos da operadora). <b>Mês ilustrativo:</b> se o ritmo da janela se repetisse 16 h por dia, 30 dias; serve só para dar ordem de grandeza. Antes de virar desconto, precisa de cobertura acima de 90% e da apuração oficial.</div></div>
-  <div class="card ctr"><div class="ch"><h2>Indicadores do contrato que já dá para medir</h2><span class="c">GPS e GTFS abertos · sábado A, 10h às 11h10 · prévia, não é apuração</span></div>
+
+  <div class="sech"><span>3</span><div><h2>Onde agir</h2><p>Linhas com mais espera além do planejado. "3/3 sáb." = a API do produto viu intervalos longos nos três sábados de novembro: problema recorrente. Clique para abrir a linha.</p></div></div>
+  <div class="card ctr">
+    <div class="tbl"><table><thead><tr><th>Linha</th><th>Operadora</th><th>Pior sentido</th><th class="n">Espera real / plan.</th><th class="n">EWT</th><th>Histórico (API)</th></tr></thead><tbody id="worst" class="click"></tbody></table></div>
+  </div>
+
+  <div class="sech"><span>4</span><div><h2>Como medimos</h2><p>Os indicadores do contrato que já dá para calcular com dados abertos, e o que ainda falta.</p></div></div>
+  <div class="card ctr">
     <div class="tbl"><table><thead><tr><th>Operadora</th><th class="n" title="Km percorrido no traçado contra o programado">Km cumprido (IA)</th><th class="n">Linhas abaixo de 60% (IFPA)</th><th class="n" title="Linhas com menos de 80% da frota mínima planejada em rua">Linhas com frota abaixo de 80%</th><th class="n">Fora do traçado (T4)</th><th>Qualidade do dado</th></tr></thead><tbody id="ctr"></tbody></table></div>
     <div class="src" style="padding:10px 14px">Qualidade do dado: minutos com registro no período ativo do ônibus e registros sem traçado. Com cobertura abaixo de 90%, a medida serve para conversar com a operadora, não para impugnar. Frota em rua abaixo do planejado é indício a confirmar com a operadora (o GPS pode faltar), não prova de frota faltante.</div></div>
-  <div class="two">
-    <div class="card">
-      <div class="ch"><h2>Linhas com maior espera a mais</h2><span class="c">clique para ver a linha</span></div>
-      <div class="tbl"><table><thead><tr><th>Linha</th><th>Operadora</th><th>Pior sentido</th><th class="n">Espera real / plan.</th><th class="n">EWT</th></tr></thead><tbody id="worst" class="click"></tbody></table></div>
+  <div class="card ctr its"><div class="ch"><h2>Telemetria e frota ativa (ITS)</h2><span class="c">prévia, não é apuração oficial</span></div>
+    <div class="itsg">
+      <div><h4>1. Cobertura do dado por fornecedor</h4><div class="tbl"><table><thead><tr><th>Fornecedor</th><th class="n">Registros</th><th class="n">Linha</th><th class="n">Traçado</th><th class="n">Sentido</th><th class="n">Posição</th><th>Telemetria (hdop, sinal, fontes)</th></tr></thead><tbody id="its-c"></tbody></table></div>
+        <p class="nt">Diagnóstico do dado, não nota. Campo que o fornecedor não envia aparece como "sem dado do fornecedor", nunca como 0%. Falta de campo é falta de dado, não descumprimento.</p></div>
+      <div><h4>2. Desvio de itinerário por operadora</h4><div class="tbl"><table><thead><tr><th>Operadora</th><th class="n">Registros</th><th class="n">Acima de 60 m</th><th class="n">Mediana</th><th class="n">P90</th></tr></thead><tbody id="its-d"></tbody></table></div>
+        <p class="nt">Distância de cada posição ao traçado informado (shape_id do GTFS). <b>60 m é hipótese, não regra oficial.</b> Inclui garagem, terminal e erro de GPS: é pista, não resultado.</p></div>
+      <div><h4>3. Frota ativa por operadora</h4><div class="tbl"><table><thead><tr><th>Operadora</th><th class="n">Veículos distintos na janela</th><th class="n">Média por minuto</th></tr></thead><tbody id="its-f"></tbody></table></div>
+        <p class="nt">Operadora pela linha (servico × route_short_name do GTFS), só quando a linha tem uma única operadora. Sem comparação com o planejado nesta versão.</p></div>
     </div>
-    <div class="card">
-      <div class="ch"><h2>O que o contrato mede</h2><span class="c">e o que dá para medir hoje</span></div>
-      <div class="tbl"><table><thead><tr><th>Indicador</th><th>Nossa medida</th><th>Status</th></tr></thead><tbody>
+    <div class="src" id="its-src" style="padding:10px 14px"></div></div>
+  <details class="card ctr cm"><summary><b>O que o contrato mede e o que dá para medir hoje</b><span class="regime"><span class="chip">Regime atual: <b>IQT · SPPO (NT 001/2025)</b></span><span class="chip">Contrato novo: <b>IDT · Sistema RIO (Anexo I.7)</b></span></span></summary>
+    <div class="tbl"><table><thead><tr><th>Indicador</th><th>Nossa medida</th><th>Status</th></tr></thead><tbody>
         <tr><td><b>Regularidade (IR)</b><small>IQT · SPPO</small></td><td>Aproximação nas passagens pelos pontos; falta reconciliar com a fórmula oficial</td><td><span class="st pre">Aproximação</span></td></tr>
         <tr><td><b>Km entre falhas (IQF)</b><small>IDT · coef. 0,6</small></td><td>Suspeitas (parado, sem sinal) para cruzar com falhas confirmadas pela operadora</td><td><span class="st pre">Insumo</span></td></tr>
         <tr><td><b>Pontualidade de partida (IPP)</b><small>IDT · peso 0,5</small></td><td>Reconstruir a partida de cada viagem no GPS contra as frequências do GTFS. Falta a tolerância oficial</td><td><span class="st pre">Próximo</span></td></tr>
@@ -548,8 +621,7 @@ a{color:var(--pri)}
         <tr><td><b>Infrações (IIT)</b><small>IDT · coef. 0,3</small></td><td>Velocidade anômala só como pista</td><td><span class="st no">Não mede</span></td></tr>
         <tr><td><b>IOV, IVC, IST, IRR, IPQ, IVE</b><small>climatização, ocupação, sinistros e outros</small></td><td>Sensor, Jaé e registros oficiais, sem dado aberto</td><td><span class="st no">Sem dado</span></td></tr>
       </tbody></table></div>
-    </div>
-  </div>
+  </details>
 </section>
 
 <section class="page wrap" id="v-planejamento" hidden>
@@ -560,7 +632,7 @@ a{color:var(--pri)}
   </div>
   <div class="stats" id="pl-k"></div>
   <div class="pl-sw" id="pl-sw"><button class="f on" data-p="lin">Sugestões de replanejamento</button><button class="f" data-p="fav">Acesso (contexto)</button><button class="f" data-p="con">Conduta e velocidade</button></div>
-  <div id="pl-lin"><div class="sugs" id="sugs"></div>
+  <div id="pl-lin"><div class="plx" id="plx"></div><h3 class="plh">Todas as sugestões</h3><div class="sugs" id="sugs"></div>
     <div class="src" style="padding:12px 2px 40px">Conta de primeira ordem: a espera cai na proporção do intervalo (mais carros, intervalo menor) e a irregularidade fica igual. Base: sábado A, 10h às 11h10; precisa repetir em outros dias antes de virar decisão. Sem dado de demanda: não estima passageiros afetados nem valores financeiros.</div></div>
   <div id="pl-fav" class="lines-grid" hidden>
     <div class="card" style="display:flex;flex-direction:column;max-height:820px">
@@ -743,7 +815,7 @@ function busPos() {
   for (const [id, p] of A) { const q = B.get(id); out.push([id, q ? p[0] + (q[0] - p[0]) * a : p[0], q ? p[1] + (q[1] - p[1]) * a : p[1]]); }
   return out;
 }
-let evPts = [], CT = null;
+let evPts = [], CT = null, HI = null, ITS = null;
 /* filtros do mapa */
 const MF = { l: "", op: "", g: "" };
 function linOk(serv) { if (MF.l && serv !== MF.l) return false; if (MF.op && (D.linhas[serv] || {}).operadora !== MF.op) return false; return true; }
@@ -808,6 +880,7 @@ cv.addEventListener("pointerup", e => {
   const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; drag = null;
   if (moved || !M) return;
   const h = hitEv(mx, my); if (h) { openCase(h.id_evento, false, true); popEvento(h); return; }
+  if ($("#pop").classList.contains("on")) { closePop(); return; }
   if (LY.fav && FAV) { const [lo, la] = unproj(mx, my), f = hitFav(lo, la); if (f) { popFavela(f); return; } }
   const l = hitLine(mx, my); if (l) { const [lo, la] = unproj(mx, my); S.linha = l; baseKey = ""; $("#hintmap").style.display = "none"; popLinha(l, lo, la); } else { closePop(); closeDrawer(); }
 });
@@ -868,16 +941,23 @@ function showPop(html, lon, lat) {
   const el = $("#pop"); el.innerHTML = `<button class="px" data-pop="x" aria-label="Fechar">×</button>` + html;
   POP.lon = lon; POP.lat = lat; el.classList.add("on"); $("#tip").style.opacity = 0; posPop();
 }
+document.addEventListener("click", ev => {
+  if (ev.target.closest(".pop") || ev.target.closest("[data-pe],[data-pb],[data-ai]")) return;
+  document.querySelectorAll(".plm .pop.on").forEach(el => el.classList.remove("on"));
+  if ($("#pop").classList.contains("on") && !ev.target.closest("#map") && !ev.target.closest(".qi,[data-id],.qlist,#queue")) closePop();
+}, true);
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") { document.querySelectorAll(".plm .pop.on").forEach(el => el.classList.remove("on")); if ($("#pop").classList.contains("on")) closePop(); } });
 function closePop() { $("#pop").classList.remove("on"); POP.lon = null; }
-function popEvento(e) {
+function popEvento(e) { showPop(evPopHTML(e), e.lon, e.lat); }
+function evPopHTML(e) {
   const p = plano(e), dec = S.decisoes[e.id_evento], L = D.linhas[e.servico] || {};
-  showPop(`<div class="ph"><span class="lb">${esc(e.servico)}</span><span class="chip sevc g-${e.gravidade}">${e.gravidade}</span><span class="chip">${esc(e.operadora)}</span></div>
+  return (`<div class="ph"><span class="lb">${esc(e.servico)}</span><span class="chip sevc g-${e.gravidade}">${e.gravidade}</span><span class="chip">${esc(e.operadora)}</span></div>
     <h4>${esc(e.rotulo)}${e.sentido ? " · sentido " + esc(e.sentido) : ""}</h4>
     <p>${esc(e.descricao)}</p>
     <div class="pk"><div><small>Detectado</small><b>${hm(ts(e.detectado_em))}</b></div><div><small>Alertas</small><b>${e.n_alertas ?? "—"}</b></div><div><small>Espera +</small><b class="${(L.ewt || 0) > 5 ? "bad" : ""}">${L.ewt == null ? "—" : fmt(L.ewt) + " min"}</b></div></div>
-    <div class="diag"><b>Causa provável:</b> ${esc(causaTop(e))}<br><b>Fazer:</b> ${esc(causa(e).faz[0])}</div>
+    <div class="diag"><b>Causa provável:</b> ${esc(causaTop(e))}<br><b>Fazer:</b> ${esc(causa(e).faz[0])}${HI ? `<br><b>Histórico:</b> ${histTxt(e.servico, 1)} (API)` : ""}</div>
     <div class="ai-out" hidden></div>
-    <div class="pa"><button class="btn sm pri" data-pop="caso">${dec ? "Ver caso" : "Decidir"}</button><button class="btn sm" data-pop="linha" data-s="${esc(e.servico)}">Ver linha</button><button class="aibtn" data-ai="ev" data-id="${esc(e.id_evento)}" aria-label="Analisar com IA: por que aconteceu e o que fazer">${SPARK}</button></div>`, e.lon, e.lat);
+    <div class="pa"><button class="btn sm pri" data-pop="caso">${dec ? "Ver caso" : "Decidir"}</button><button class="btn sm" data-pop="linha" data-s="${esc(e.servico)}">Ver linha</button><button class="aibtn" data-ai="ev" data-id="${esc(e.id_evento)}" aria-label="Analisar com IA: por que aconteceu e o que fazer">${SPARK}</button></div>`);
 }
 function popLinha(serv, lon, lat) {
   const L = D.linhas[serv] || {}, nbus = M ? busPos().filter(([id]) => M.serv[id] === serv).length : 0;
@@ -963,11 +1043,11 @@ function popFavela(f) {
 $("#pop").addEventListener("click", ev => { const b = ev.target.closest("[data-fav]"); if (b) { closePop(); PL.fav = +b.dataset.fav; PL.aba = "fav"; location.hash = "planejamento"; } });
 
 /* ---------- aba Planejamento ---------- */
-const PL = { aba: "lin", fav: null };
+const PL = { aba: "lin", fav: null, sel: null };
 $("#pl-sw").onclick = ev => { const b = ev.target.closest("[data-p]"); if (b) { PL.aba = b.dataset.p; renderPlan(); } };
 $("#fs").oninput = () => renderFavTab(); $("#fsit").onchange = () => renderFavTab();
 $("#ftab").onclick = ev => { const tr = ev.target.closest("tr[data-f]"); if (tr) { PL.fav = +tr.dataset.f; renderFavTab(); renderFavDet(); } };
-$("#sugs").onclick = ev => { const b = ev.target.closest("[data-sl]"); if (b) irLinha(b.dataset.sl); const f = ev.target.closest("[data-sf]"); if (f) { PL.aba = "fav"; PL.fav = +f.dataset.sf; renderPlan(); } };
+$("#sugs").onclick = ev => { const pv = ev.target.closest("[data-pv]"); if (pv) { PL.sel = pv.dataset.pv; renderPlx(); $("#plx").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); return; } const b = ev.target.closest("[data-sl]"); if (b) irLinha(b.dataset.sl); const f = ev.target.closest("[data-sf]"); if (f) { PL.aba = "fav"; PL.fav = +f.dataset.sf; renderPlan(); } };
 $("#ctab").onclick = ev => { const tr = ev.target.closest("tr[data-e]"); if (!tr) return; const e = D.eventos.find(x => x.id_evento === tr.dataset.e); irMapa(() => { openCase(e.id_evento, true, true); if (e.lat != null) popEvento(e); }); };
 const nf = n => n.toLocaleString("pt-BR");
 function renderPlan() {
@@ -1080,7 +1160,102 @@ function sugestoesPlan() {
   }).filter(x => x.m);
   return SUGC;
 }
+
+/* ---------- histórico real da API do Rio Integra (main) ---------- */
+function hist(n) { return HI && HI.linhas[n] ? HI.linhas[n] : null; }
+function histTxt(n, curto) {
+  const h = hist(n); if (!HI) return "";
+  if (!h) return curto ? "sem intervalo longo nos sábados de novembro" : "Na API do produto: nenhum intervalo longo desta linha nos sábados 07, 14 e 21/11.";
+  const d = h.dias.length;
+  return curto ? `${h.n} intervalos longos em ${d} de 3 sábados` : `Na API do produto: <b>${h.n} intervalos longos</b> em <b>${d} de 3 sábados</b> de novembro (mediana ${fmt(h.med_min)} min contra ${fmt(h.nom_min)} nominais; pior ${h.max_min} min). ${d === 3 ? "Problema <b>recorrente</b>, não de um dia só." : "Aparece em parte dos sábados."}`;
+}
+function histChip(n) { const h = hist(n); if (!HI) return ""; return h ? `<span class="hchip ${h.dias.length === 3 ? "r" : ""}" title="${h.n} intervalos longos nos sábados 07, 14 e 21/11 (API do produto)">${h.dias.length}/3 sáb.</span>` : `<span class="hchip">0/3 sáb.</span>`; }
+
+/* ---------- replanejamento tangível: ranking + mapa da sugestão ---------- */
+function plRank() { return sugestoesPlan().filter(x => x.ganho > 0).slice().sort((a, b) => b.ganho - a.ganho); }
+function plMapSVG(x) {
+  if (!M) return "";
+  const rcv = M.byServ[x.n] || [], don = x.mov ? (M.byServ[x.mov.de] || []) : [];
+  const pts = []; for (const i of rcv.concat(don)) { const l = M.lines[i]; for (let j = 0; j < l.length; j += 2) pts.push([l[j], l[j + 1]]); }
+  if (!pts.length) return "";
+  const W2 = 900, H2 = 450, cosv = Math.cos(pts[0][1] * Math.PI / 180);
+  let x0 = Math.min(...pts.map(p => p[0] * cosv)), x1 = Math.max(...pts.map(p => p[0] * cosv)), y0 = Math.min(...pts.map(p => p[1])), y1 = Math.max(...pts.map(p => p[1]));
+  const pd = Math.max(x1 - x0, y1 - y0) * .08 + .002; x0 -= pd; x1 += pd; y0 -= pd; y1 += pd;
+  const k = Math.min(W2 / (x1 - x0), H2 / (y1 - y0)), ox = (W2 - (x1 - x0) * k) / 2, oy = (H2 - (y1 - y0) * k) / 2;
+  const P = (lon, lat) => [ox + (lon * cosv - x0) * k, oy + (y1 - lat) * k];
+  const inb = r => { for (let i = 0; i < r.length; i += 4) { const [a, b] = P(r[i], r[i + 1]); if (a > -60 && a < W2 + 60 && b > -60 && b < H2 + 60) return true; } return false; };
+  const dp = (r, cl) => { let d = ""; for (let i = 0; i < r.length; i += 2) { const [a, b] = P(r[i], r[i + 1]); d += (i ? "L" : "M") + a.toFixed(1) + " " + b.toFixed(1); } return d + (cl ? "Z" : ""); };
+  let g = "";
+  if (BASE) {
+    g += (BASE.verde || []).filter(inb).map(r => `<path class="bv" d="${dp(r, 1)}"/>`).join("");
+    g += (BASE.agua || []).filter(inb).map(r => `<path class="ba" d="${dp(r, 1)}"/>`).join("");
+    const vs = (BASE.vias || []).filter(inb).map(r => dp(r)).join(""); if (vs) g += `<path class="bre" d="${vs}"/><path class="br" d="${vs}"/>`;
+  }
+  const rede = []; M.lines.forEach(l => { if (inb(l)) rede.push(dp(l)); }); if (rede.length) g += `<path class="rn" d="${rede.join("")}"/>`;
+  const dd = don.map(i => dp(M.lines[i])).join(""), rd = rcv.map(i => dp(M.lines[i])).join("");
+  if (dd) g += `<path class="don0" d="${dd}"/><path class="don" d="${dd}"/>`;
+  g += `<path class="rcv0" d="${rd}"/><path class="rcv" d="${rd}"/>`;
+  const cen = idx => { let a = 0, b = 0, n = 0; for (const i of idx) { const l = M.lines[i]; for (let j = 0; j < l.length; j += 2) { a += l[j]; b += l[j + 1]; n++; } } return P(a / n, b / n); };
+  const near = (idx, q) => { let best = null, bd = 1e18; for (const i of idx) { const l = M.lines[i]; for (let j = 0; j < l.length; j += 2) { const [a, b] = P(l[j], l[j + 1]), d = (a - q[0]) ** 2 + (b - q[1]) ** 2; if (d < bd) { bd = d; best = [a, b]; } } } return best; };
+  if (don.length) {
+    const cd = cen(don), cr = cen(rcv), a = near(don, cr), b = near(rcv, cd);
+    if (a && b && Math.hypot(a[0] - b[0], a[1] - b[1]) > 30) g += `<path class="mv" d="M${a[0].toFixed(1)} ${a[1].toFixed(1)}Q${((a[0] + b[0]) / 2).toFixed(1)} ${(Math.min(a[1], b[1]) - 40).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}"/>`;
+    const mid = a && b ? [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - 26] : cr;
+    g += `<text class="lbl" x="${mid[0].toFixed(1)}" y="${mid[1].toFixed(1)}" text-anchor="middle" style="fill:#13734A">+${x.mov.n} ônibus</text>`;
+    g += `<text class="lbl" x="${cd[0].toFixed(1)}" y="${(cd[1] + 4).toFixed(1)}" text-anchor="middle" style="fill:#B4561A">${esc(x.mov.de)}</text>`;
+  }
+  if (S && M.fr) for (const [id, lon, lat] of busPos()) { const sv = M.serv[id]; if (sv !== x.n && !(x.mov && sv === x.mov.de)) continue; const [a, b] = P(lon, lat); if (a < 0 || a > W2 || b < 0 || b > H2) continue; g += `<circle class="bus${sv === x.n ? "" : " d"}" data-pb="${esc(sv)}" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="5"><title>Ônibus da linha ${esc(sv)}</title></circle>`; }
+  for (const e of D.eventos.filter(e => e.servico === x.n && e.lat != null)) { const [a, b] = P(e.lon, e.lat); g += `<circle class="hot2" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="13"/><circle class="hot" data-pe="${e.id_evento}" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="7"><title>${esc(e.rotulo)}: clique para ver o detalhe</title></circle>`; }
+  const cr = cen(rcv); g += `<text class="lbl" x="${cr[0].toFixed(1)}" y="${(cr[1] - 12).toFixed(1)}" text-anchor="middle" style="fill:var(--rio)">${esc(x.n)}</text>`;
+  return `<svg viewBox="0 0 ${W2} ${H2}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa da sugestão para a linha ${esc(x.n)}"><defs><marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ok)"/></marker></defs>${g}</svg>
+    <div class="lg"><span><i style="background:var(--rio)"></i>Linha ${esc(x.n)} (recebe)</span>${x.mov ? `<span><i style="background:#E07B24"></i>Linha ${esc(x.mov.de)} (cede, tem folga)</span><span><i style="background:var(--ok)"></i>remanejamento</span>` : ""}<span><i style="background:var(--crit);width:8px;height:8px;border-radius:50%"></i>onde a espera estourou</span><span><i style="background:var(--pri);width:8px;height:8px;border-radius:50%"></i>ônibus agora</span></div>`;
+}
+function plComo(x) {
+  if (x.mov) return [`Confirmar com a ${esc(x.L.operadora)} os carros da ${esc(x.mov.de)} e da ${esc(x.n)} nesta faixa (o GPS pode não ver todos)`, `Tirar <b>${x.mov.n} ônibus</b> da ${esc(x.mov.de)} no fim da viagem, no terminal, e colocar na ${esc(x.n)} no sentido com maior espera`, `Ajustar o quadro de horários das duas linhas para 10h às 11h10 de sábado`, `Acompanhar por 2 sábados: a espera na ${esc(x.n)} cai e a ${esc(x.mov.de)} fica abaixo de 1 min a mais?`];
+  if (x.tipo === "reg") return [`Mostrar à ${esc(x.L.operadora)} o diagrama dos ônibus andando juntos na ${esc(x.n)}`, `Combinar saídas espaçadas no terminal (intervalo fixo, sem sair em dupla)`, `Retenção curta (1 a 2 min) do ônibus de trás nos pontos de controle quando encostar no da frente`, `Acompanhar a regularidade (IR) por 2 sábados`];
+  return [esc(x.acao), "Repetir a medição em outros dias antes de decidir"];
+}
+function renderPlx() {
+  const el = $("#plx"); if (!el) return;
+  const R = plRank(); if (!R.length) { el.innerHTML = ""; return; }
+  if (!PL.sel || !R.find(x => x.n === PL.sel)) PL.sel = R[0].n;
+  const x = R.find(y => y.n === PL.sel), mx = R[0].ganho;
+  const antes = x.m.r - x.m.p, dep = Math.max(0, x.depois), hAno = x.ganho * 2 * 250 / 60, v = x.L.veic || 0;
+  const tit = x.mov ? `Remanejar ${x.mov.n} ônibus da ${esc(x.mov.de)} para a ${esc(x.n)}` : `Regularizar a ${esc(x.n)}: ônibus sem andar juntos`;
+  el.innerHTML = `<div class="card plr"><h3>Onde há mais ganho</h3><p>Minutos de espera a menos por viagem, se a sugestão funcionar como na conta.</p><ol>${R.map((y, i) => `<li><button class="${y.n === x.n ? "on" : ""}" data-px="${esc(y.n)}"><span class="rk">${i + 1}</span><span class="lb">${esc(y.n)}</span><span class="nm">${y.mov ? `+${y.mov.n} ônibus da ${esc(y.mov.de)}` : "regularidade"}</span><span class="gn">${histChip(y.n)} −${fmt(y.ganho)} min</span><span class="bar"><i style="width:${(y.ganho / mx * 100).toFixed(0)}%"></i></span></button></li>`).join("")}</ol></div>
+  <div class="card pld">
+    <div class="ph2"><span class="lb">${esc(x.n)}</span><div><h3>${tit}</h3><small>${esc(x.L.nome || "")} · ${esc(x.L.operadora)} · causa provável: ${esc(x.causa.toLowerCase())}</small></div><span class="tg">${x.mov ? "Reforço de frota" : "Regularidade"}</span></div>
+    <div class="plm">${plMapSVG(x)}</div>
+    <div class="plb">
+      <div><h4>Como fazer</h4><ol>${plComo(x).map(t => `<li>${t}</li>`).join("")}</ol>${HI ? `<div class="hist">${histTxt(x.n)}</div>` : ""}</div>
+      <div><h4>Resultado esperado</h4><div class="res">
+        <div class="big"><small>Quem chega no ponto da ${esc(x.n)} espera</small><b><s>${fmt(x.m.r)}</s> → ${fmt(x.m.r - x.ganho)} min</b></div>
+        <div><small>Espera a mais</small><b><s>${fmt(antes)}</s> → ${fmt(dep)} min</b></div>
+        <div><small>Por viagem</small><b>−${fmt(x.ganho)} min</b></div>
+        <div><small>Quem usa todo dia, por ano</small><b>≈ ${fmt(hAno, 0)} h</b></div>
+        ${x.mov ? `<div><small>Ônibus na ${esc(x.n)}</small><b>${v} → ${v + x.mov.n}</b></div><div><small>Efeito na ${esc(x.mov.de)}</small><b>${fmt(x.mov.antes)} → ${fmt(x.mov.depois)} min</b></div><div><small>Frota nova</small><b>0</b></div>` : `<div><small>Ônibus novos</small><b>0</b></div><div><small>Regularidade</small><b>metade do desvio</b></div>`}
+      </div></div>
+    </div>
+    <div class="sa" style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid var(--line)"><span class="src" style="padding:0">Base: sábado A, 10h às 11h10. Conta de primeira ordem; confirmar em outros dias.</span><button class="btn sm" data-sl="${esc(x.n)}">Ver na operação</button></div>
+  </div>`;
+}
+function plPop(html, ev) {
+  const box = ev.target.closest(".plm"); if (!box) return; let el = box.querySelector(".pop");
+  if (!el) { el = document.createElement("div"); el.className = "pop"; box.appendChild(el); }
+  el.innerHTML = `<button class="px" data-ppx aria-label="Fechar">×</button>` + html; el.classList.add("on");
+  const r = box.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, w = el.offsetWidth, h = el.offsetHeight;
+  let left = Math.max(8, Math.min(r.width - w - 8, x - w / 2)), top = y > r.height / 2 ? y - h - 14 : y + 14; top = Math.max(8, Math.min(r.height - h - 8, top));
+  el.style.left = left + "px"; el.style.top = top + "px"; el.classList.toggle("up", y > r.height / 2); el.classList.toggle("down", y <= r.height / 2); el.style.setProperty("--ax", Math.max(16, Math.min(w - 16, x - left)) + "px");
+}
+$("#plx").addEventListener("click", ev => {
+  if (ev.target.closest("[data-ppx]")) { ev.target.closest(".pop").classList.remove("on"); return; }
+  const pe = ev.target.closest("[data-pe]"); if (pe) { const e = D.eventos.find(z => z.id_evento === pe.dataset.pe); if (e) plPop(evPopHTML(e), ev); return; }
+  const pb = ev.target.closest("[data-pb]"); if (pb) { const L = D.linhas[pb.dataset.pb] || {}; plPop(`<div class="ph"><span class="lb">${esc(pb.dataset.pb)}</span><span class="chip">${esc(L.operadora || "")}</span></div><h4>${esc(L.nome || "")}</h4><p>Ônibus desta linha no minuto atual do replay. Espera a mais na linha: ${L.ewt == null ? "sem medida" : fmt(L.ewt) + " min"}.</p><p>${histTxt(pb.dataset.pb)}</p>`, ev); return; }
+  const pop = ev.target.closest(".plm .pop [data-pop]"); if (pop) { const k = pop.dataset.pop; if (k === "caso") { const id = pop.closest(".pop").querySelector("[data-ai]")?.dataset.id; if (id) { location.hash = "operacao"; setTimeout(() => openCase(id, true), 300); } } if (k === "linha") irLinha(pop.dataset.s); return; }
+  const b = ev.target.closest("[data-px]"); if (b) { PL.sel = b.dataset.px; renderPlx(); return; } const l = ev.target.closest("[data-sl]"); if (l) irLinha(l.dataset.sl); });
+
 function renderSugs() {
+  renderPlx();
   const sg = sugestoesPlan();
   $("#sugs").innerHTML = sg.map(x => {
     const antes = x.m.r - x.m.p;
@@ -1091,10 +1266,11 @@ function renderSugs() {
     return `<article class="card sug">
       <div class="sh"><span class="lb">${esc(x.n)}</span><div><b>${esc(x.L.nome || "")}</b><small>${esc(x.L.operadora)} · espera ${fmt(x.m.r)} min contra ${fmt(x.m.p)} planejados${x.m.inc ? " · leitura incerta" : ""}</small></div><span class="tg tg-${x.tipo}">${{ frota: "Reforço de frota", reg: "Regularidade", ciclo: "Quadro de horários", via: "Infraestrutura" }[x.tipo]}</span></div>
       <div class="sr"><span class="k">Causa provável</span><span>${esc(x.causa)}</span></div>
+      ${HI ? `<div class="sr"><span class="k">Histórico</span><span>${histTxt(x.n)}</span></div>` : ""}
       <div class="sr"><span class="k">Sugestão</span><span><b>${x.mov ? `Remanejar ${x.mov.n} ônibus da linha ${esc(x.mov.de)} para a ${esc(x.n)} nesta faixa` : esc(x.acao)}</b>${x.mov ? `<br><small>${esc(x.acao)}. A ${esc(x.mov.de)} tem folga nesta janela.</small>` : ""}</span></div>
       ${imp}
       ${x.fav.n ? `<div class="sr fv"><span class="k">Contexto</span><span>A linha passa a até ~450 m de ${x.fav.n} favela${x.fav.n > 1 ? "s" : ""} com acesso fraco ao ônibus (${nf(x.fav.pop)} moradores, Censo 2022): ${x.fav.ids.map(f => `<button class="lnk" data-sf="${f.id}">${esc(f.n)}</button>`).join(", ")}. Parte da demanda pode estar indo para mototáxi e van: vale avaliar ponto novo ou alimentadora junto com a mudança.</span></div>` : ""}
-      <div class="sa"><button class="btn sm" data-sl="${esc(x.n)}">Ver linha no mapa</button><span class="chip">sugestão da IA · para estudo</span></div>
+      <div class="sa"><span style="display:flex;gap:6px">${x.ganho > 0 ? `<button class="btn sm pri" data-pv="${esc(x.n)}">Ver no mapa do plano</button>` : ""}<button class="btn sm" data-sl="${esc(x.n)}">Ver na operação</button></span><span class="chip">sugestão da IA · para estudo</span></div>
     </article>`;
   }).join("") || '<div class="empty">Nenhuma linha acima do planejado nesta janela.</div>';
 }
@@ -1136,7 +1312,7 @@ function analiseLocal(kind, id) {
   return sg ? `**Motivo mais provável:** ${sg.causa}.\n**Recomendação:**\n- ${sg.mov ? `Remanejar ${sg.mov.n} ônibus da linha ${sg.mov.de}` : sg.acao}\n- Repetir a medição em outros dias antes de decidir` : `**Leitura:** a linha ${id} está com espera a mais de ${fmt(L.ewt)} min, dentro do aceitável nesta janela.\n**Recomendação:** acompanhar; nada a mudar agora.`;
 }
 async function analisarIA(btn) {
-  const kind = btn.dataset.ai, id = btn.dataset.id, inPop = !!btn.closest("#pop"), out = btn.closest(".aibox, #pop").querySelector(".ai-out"), rp = () => { if (inPop) posPop(); };
+  const kind = btn.dataset.ai, id = btn.dataset.id, inPop = !!btn.closest("#pop"), out = btn.closest(".aibox, .pop").querySelector(".ai-out"), rp = () => { if (inPop) posPop(); };
   btn.disabled = true; out.hidden = false;
   const head = `<div class="ah2">${SPARK.replace('fill="#fff"', 'fill="var(--pri)"')} Análise da IA</div>`;
   out.innerHTML = head + '<div class="typing"><span></span><span></span><span></span></div>'; rp();
@@ -1386,9 +1562,22 @@ function renderVJ() {
     return `<tr><td><b>${n}</b></td><td class="n">${Math.round(gap).toLocaleString("pt-BR")} km</td><td class="n"><b>${R(max)}</b></td><td class="n">${R(adj)}</td><td class="n">${Rk(adj * MES)} a ${Rk(max * MES)}</td></tr>`;
   });
   el.innerHTML = rows.join("") + `<tr class="tot"><td><b>Quatro consórcios</b></td><td class="n">${Math.round(tk).toLocaleString("pt-BR")} km</td><td class="n"><b>${R(tm)}</b></td><td class="n">${R(ta)}</td><td class="n">${Rk(ta * MES)} a ${Rk(tm * MES)}</td></tr>`;
-  $("#vjk").innerHTML = `<div><small>Em jogo na janela de 1h10</small><b>${R(ta)} a ${R(tm)}</b></div><div><small>Por hora de operação</small><b>${R(ta / (70 / 60))} a ${R(tm / (70 / 60))}</b></div><div><small>Mês, se o ritmo se repetisse</small><b>${Rk(ta * MES)} a ${Rk(tm * MES)}</b></div>`;
+  if ($("#vjk")) $("#vjk").innerHTML = `<div><small>Em jogo na janela de 1h10</small><b>${R(ta)} a ${R(tm)}</b></div><div><small>Por hora de operação</small><b>${R(ta / (70 / 60))} a ${R(tm / (70 / 60))}</b></div><div><small>Mês, se o ritmo se repetisse</small><b>${Rk(ta * MES)} a ${Rk(tm * MES)}</b></div>`;
+}
+function renderITS() {
+  const X = ITS; if (!$("#its-c")) return;
+  if (!X) { $("#its-c").innerHTML = $("#its-d").innerHTML = $("#its-f").innerHTML = '<tr><td colspan="7" class="sd">sem dado</td></tr>'; return; }
+  const pc = v => v == null ? '<span class="sd">sem dado do fornecedor</span>' : (v * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%", nf2 = v => Math.round(v).toLocaleString("pt-BR");
+  $("#its-c").innerHTML = Object.entries(X.cobertura_fornecedor).map(([f, r]) => { const tel = ["hdop", "qualidade_sinal", "fonte_posicao", "fonte_velocidade"].map(k => r[k]); const tt = tel.every(v => v == null) ? '<span class="sd">sem dado do fornecedor</span>' : ["hdop", "qualidade_sinal", "fonte_posicao", "fonte_velocidade"].map(k => `${k} ${pc(r[k])}`).join(" · ");
+    return `<tr><td><b>${esc(f)}</b></td><td class="n">${nf2(r.registros)}</td><td class="n">${pc(r.servico)}</td><td class="n">${pc(r.shape_id)}</td><td class="n">${pc(r.sentido)}</td><td class="n">${pc(r.posicao)}</td><td style="font-size:12px">${tt}</td></tr>`; }).join("");
+  const ord = ["Internorte", "Intersul", "Transcarioca", "Santa Cruz", "MOBI-Rio", "não identificada", "Rede"];
+  $("#its-d").innerHTML = ord.filter(o => X.desvio[o]).map(o => { const d = X.desvio[o]; return `<tr${o === "Rede" ? ' class="tot"' : ""}><td><b>${o}</b></td><td class="n">${nf2(d.n)}</td><td class="n">${pc(d.acima_60m)}</td><td class="n">${d.mediana_m} m</td><td class="n">${d.p90_m} m</td></tr>`; }).join("");
+  $("#its-f").innerHTML = ord.filter(o => X.frota[o]).map(o => { const f = X.frota[o]; return `<tr><td><b>${o}</b></td><td class="n">${nf2(f.distintos_janela)}</td><td class="n">${f.media_por_minuto.toLocaleString("pt-BR")}</td></tr>`; }).join("");
+  const m = X.minutos || [];
+  $("#its-src").innerHTML = `<b>Fonte:</b> ${esc(X.fonte)}. Janela: ${m.length} minuto${m.length > 1 ? "s" : ""} (${esc((m[0] || "").slice(11, 16))} a ${esc((m[m.length - 1] || "").slice(11, 16))} UTC), ${nf2(X.registros)} registros; operadora identificada em ${pc(X.pct_operadora_identificada)}. ${X.nota ? esc(X.nota) : ""}`;
 }
 function renderCtr() {
+  renderITS();
   renderVJ();
   const el = $("#ctr"); if (!el) return;
   if (!CT) { el.innerHTML = '<tr><td colspan="6">Sem dados de contrato.</td></tr>'; return; }
@@ -1397,23 +1586,39 @@ function renderCtr() {
     const g = o.gate === "apto" ? "ok" : o.gate === "atenção" ? "pre" : "no";
     return `<tr><td><b>${n}</b></td><td class="n"><b class="${o.km_cumprimento < .8 ? "bad" : ""}">${pc(o.km_cumprimento)}</b></td><td class="n">${o.linhas_abaixo_60} de ${o.linhas}</td><td class="n">${o.linhas_frota_abaixo_80} de ${o.linhas_com_frota_plan}</td><td class="n">${pc(o.desvio_pct, 1)}</td><td><span class="st ${g}">${o.gate}</span><small style="display:block;color:var(--muted)">cobertura ${pc(o.cobertura_min)} · sem traçado ${pc(o.sem_tracado_pct)}</small></td></tr>`; }).join("");
 }
+function vjOp(n) {
+  const o = D.operadoras[n], c = CT && CT.operadoras[n]; if (!o) return null;
+  const gap = Math.max(0, o.km_planejado - o.km_gps), gapA = c ? Math.max(0, o.km_planejado - o.km_gps / (c.cobertura_min || 1)) : gap;
+  return { gap, max: o.subsidio_em_risco, adj: gap ? o.subsidio_em_risco * gapA / gap : 0 };
+}
 function renderOps() {
   renderCtr();
-  const ops = ["Internorte", "Transcarioca", "Santa Cruz", "Intersul"].map(n => ({ n, ...D.operadoras[n] })), max = .2, rede = .085;
+  const R = v => "R$ " + Math.round(v).toLocaleString("pt-BR"), Rm = v => "R$ " + (v / 1e3).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mil", pc = v => v == null ? "—" : Math.round(v * 100) + "%";
+  const ops = ["Internorte", "Transcarioca", "Santa Cruz", "Intersul"].map(n => ({ n, ...D.operadoras[n], c: CT ? CT.operadoras[n] : null, v: vjOp(n) })).sort((a, b) => b.v.max - a.v.max), max = .2, rede = .085;
+  const tm = ops.reduce((a, o) => a + o.v.max, 0), ta = ops.reduce((a, o) => a + o.v.adj, 0), kp = ops.reduce((a, o) => a + o.km_planejado, 0), kg = ops.reduce((a, o) => a + Math.min(o.km_gps, o.km_planejado), 0);
+  const aptas = ops.filter(o => o.c && o.c.gate === "apto").length;
+  $("#op-k").innerHTML = `<div class="stat"><div class="eyebrow">Em jogo na janela de 1h10</div><div class="v">${Rm(ta)} a ${Rm(tm)}</div><div class="s">subsídio por km não comprovado</div></div>
+    <div class="stat"><div class="eyebrow">Km cumprido na rede</div><div class="v">${pc(kg / kp)}</div><div class="s">${Math.round(kg).toLocaleString("pt-BR")} de ${Math.round(kp).toLocaleString("pt-BR")} km programados</div></div>
+    <div class="stat ${aptas ? "" : "crit"}"><div class="eyebrow">Dado bom para cobrar</div><div class="v">${aptas} de 4</div><div class="s">operadoras com GPS acima de 90%</div></div>
+    <div class="stat"><div class="eyebrow">Linhas com espera alta</div><div class="v">${D.piores.filter(l => l.ewt_min > 5).length}</div><div class="s">mais de 5 min além do planejado</div></div>`;
   $("#ops").innerHTML = ops.map((o, i) => `
     <div class="card op ${i === 0 ? "worst" : ""}">
-      <div class="chips" style="justify-content:space-between"><h3>${o.n}</h3>${i === 0 ? '<span class="chip sevc g-crítica">maior irregularidade</span>' : ""}</div>
-      <div><div class="eyebrow">IR mediano das linhas</div><div class="big">${fmt(o.ir_cv_mediano, 3)}</div></div>
-      <div class="track" title="traço azul: mediana da rede, 0,085"><b style="width:${o.ir_cv_mediano / max * 100}%"></b><i style="left:${rede / max * 100}%"></i></div>
-      <div class="row"><span>EWT mediano</span><b>${o.ewt_mediano_min > 0 ? "+" : ""}${fmt(o.ewt_mediano_min)} min</b></div>
+      <div class="oh"><h3>${o.n}</h3>${o.c ? `<span class="gate ${o.c.gate === "apto" ? "ok" : ""}" title="Cobertura do GPS ${pc(o.c.cobertura_min)}">GPS ${pc(o.c.cobertura_min)}</span>` : ""}</div>
+      <div class="vjv"><small>Em jogo na janela</small>${Rm(o.v.adj)} a ${Rm(o.v.max)}</div>
+      <div class="row"><span>Km cumprido</span><b>${pc(o.c ? o.c.km_cumprimento : o.cumprimento)}</b></div>
+      <div class="row"><span>Regularidade (IR)</span><b>${fmt(o.ir_cv_mediano, 3)}</b></div>
+      <div class="track" title="traço azul: mediana da rede, 0,085"><b style="width:${Math.min(100, o.ir_cv_mediano / max * 100)}%"></b><i style="left:${rede / max * 100}%"></i></div>
+      <div class="row"><span>Espera a mais (mediana)</span><b>${o.ewt_mediano_min > 0 ? "+" : ""}${fmt(o.ewt_mediano_min)} min</b></div>
+      ${o.c ? `<div class="row"><span>Linhas com frota abaixo de 80%</span><b>${o.c.linhas_frota_abaixo_80} de ${o.c.linhas_com_frota_plan}</b></div>` : ""}
       <div class="row"><span>Eventos · linhas</span><b>${o.eventos} · ${o.linhas}</b></div>
+      ${HI && HI.operadoras[o.n] ? `<div class="row" title="API do produto, sábados 07, 14 e 21/11"><span>Linhas com problema nos 3 sábados</span><b>${HI.operadoras[o.n].linhas_3dias}</b></div>` : ""}
       <button class="btn sm" data-op="${o.n}">Gerar dossiê</button>
     </div>`).join("");
   $("#ops").onclick = ev => { const b = ev.target.closest("[data-op]"); if (b) dossie(b.dataset.op); };
   const w = D.piores.slice(0, 10), mx = Math.max(...w.map(l => l.ewt_min));
   $("#worst").innerHTML = w.map(l => {
     const s = (l.sentidos || []).slice().sort((a, b) => (b.ewt_min || 0) - (a.ewt_min || 0))[0] || {};
-    return `<tr data-l="${esc(l.servico)}"><td><span class="lb">${esc(l.servico)}</span></td><td>${esc(l.operadora)}</td><td>${esc(s.sentido || "—")}${s.pontos < 10 ? '<span class="cov"> · ' + s.pontos + " pts</span>" : ""}</td><td class="n">${fmt(s.espera_real_min)} / ${fmt(s.espera_planejada_min)}</td><td class="n"><span class="hb"><i style="width:${l.ewt_min / mx * 70}px"></i>+${fmt(l.ewt_min)}</span></td></tr>`;
+    return `<tr data-l="${esc(l.servico)}"><td><span class="lb">${esc(l.servico)}</span></td><td>${esc(l.operadora)}</td><td>${esc(s.sentido || "—")}${s.pontos < 10 ? '<span class="cov"> · ' + s.pontos + " pts</span>" : ""}</td><td class="n">${fmt(s.espera_real_min)} / ${fmt(s.espera_planejada_min)}</td><td class="n"><span class="hb"><i style="width:${l.ewt_min / mx * 70}px"></i>+${fmt(l.ewt_min)}</span></td><td>${histChip(l.servico)}</td></tr>`;
   }).join("");
   $("#worst").onclick = ev => { const tr = ev.target.closest("tr[data-l]"); if (tr) { S.lsel = tr.dataset.l; location.hash = "linhas"; } };
 }
@@ -1423,6 +1628,7 @@ function dossie(n) {
   el.innerHTML = `<span class="eyebrow">Dossiê · prévia de 03/01, 10h às 11h10</span><h3 style="font-size:20px">${n}</h3>
     <ul><li>IR mediano das linhas <b>${fmt(o.ir_cv_mediano, 3)}</b>, contra <b>0,085</b> da rede (aproximação do IR do IQT).</li>
     <li>EWT mediano <b>${o.ewt_mediano_min > 0 ? "+" : ""}${fmt(o.ewt_mediano_min)} min</b>; ${o.eventos} eventos na janela.</li>
+    ${(() => { const v = vjOp(n), c = CT && CT.operadoras[n]; return v && c ? `<li>Km cumprido <b>${Math.round(c.km_cumprimento * 100)}%</b>; <b>R$ ${Math.round(v.adj).toLocaleString("pt-BR")} a R$ ${Math.round(v.max).toLocaleString("pt-BR")}</b> de subsídio por km não comprovado na janela. GPS com ${Math.round(c.cobertura_min * 100)}% de cobertura: dado para conversa, não para desconto.</li>` : ""; })()}
     <li>Linhas a verificar: ${linhas.map(l => `<b>${l.servico}</b> (EWT +${fmt(l.ewt_min)} min)`).join(", ") || "nenhuma entre as piores"}.</li>
     <li>Limites: passagens reconstruídas do GPS, sem dado de demanda; não reconciliado com a apuração SMTR.</li></ul>
     <div class="chips"><span class="chip" style="color:#8A5A00">Para conversa com a concessionária. Não é apuração nem laudo.</span><button class="btn sm" id="dx">Fechar</button></div>`;
@@ -1599,8 +1805,8 @@ async function ask(q) {
 }
 
 /* boot */
-Promise.all([fetch("dados.json").then(r => r.json()), fetch("mapa.json").then(r => r.json()).catch(() => null), fetch("base.json").then(r => r.ok ? r.json() : null).catch(() => null), fetch("brasil.json").then(r => r.ok ? r.json() : null).catch(() => null), fetch("favelas.json").then(r => r.ok ? r.json() : null).catch(() => null), fetch("contrato.json").then(r => r.ok ? r.json() : null).catch(() => null)]).then(([d, m, b, br, fv, ct]) => {
-  CT = ct;
+Promise.all([fetch("dados.json").then(r => r.json()), fetch("mapa.json").then(r => r.json()).catch(() => null), fetch("base.json").then(r => r.ok ? r.json() : null).catch(() => null), fetch("brasil.json").then(r => r.ok ? r.json() : null).catch(() => null), fetch("favelas.json").then(r => r.ok ? r.json() : null).catch(() => null), fetch("contrato.json").then(r => r.ok ? r.json() : null).catch(() => null), fetch("historico.json").then(r => r.ok ? r.json() : null).catch(() => null), fetch("its.json").then(r => r.ok ? r.json() : null).catch(() => null)]).then(([d, m, b, br, fv, ct, hi, it]) => {
+  CT = ct; HI = hi; ITS = it;
   D = d; BASE = b && b.terra && b.terra.length ? b : null; BR = br; FAV = fv && fv.favelas ? fv.favelas : null;
   if (m) {
     const lines = m.rede.map(a => { const o = []; let x = 0, y = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; o.push(x / m.q, y / m.q); } return o; });

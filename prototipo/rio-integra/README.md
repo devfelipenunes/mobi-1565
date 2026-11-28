@@ -27,6 +27,8 @@ Também roda em qualquer hospedagem estática, como uma pasta pública do Next.j
 | `base.json` | Fundo do mapa a partir do OpenStreetMap: terra, áreas verdes, água e vias |
 | `brasil.json` | Malhas do IBGE: estados do Brasil e municípios do estado do Rio |
 | `contrato.json` | Indicadores do contrato por operadora no sábado A (10h às 11h10): km cumprido (IA), linhas abaixo de 60% (IFPA), frota em rua contra a mínima planejada (T2), registros fora do traçado (T4) e qualidade do dado (gate). Gerado por `scripts/metricas_contrato.py`, que usa o pipeline `pulso/pipeline` (geo.py, eventos.py) |
+| `historico.json` | Recorrência real por linha e operadora, agregada dos 4.274 intervalos longos da API do produto (`/api/operations/investigations` e `/evidence` do deploy da `main`), sábados 07, 14 e 21/11 |
+| `its.json` | Telemetria e frota ativa: cobertura do dado por fornecedor, desvio de itinerário por operadora (60 m como hipótese) e frota ativa por operadora. Gerado por `scripts/its_poll.py` (coleta da API ITS ao vivo) e `scripts/its_metricas.py`. Na coleta de 28/11 a API do ITS não entregou posições; o arquivo atual usa 5 minutos do GPS do sábado A, sem fornecedor |
 | `favelas.json` | 1.072 favelas (SABREN/IPP, limites 2022, população do Censo 2022) com paradas a até 300 m, ônibus/h no pico de dia útil (GTFS, 7h às 8h) e uma ligação proposta até um ponto forte. Gerado por `scripts/favelas_acesso.py` |
 
 ## O que está simulado
@@ -44,6 +46,10 @@ Também roda em qualquer hospedagem estática, como uma pasta pública do Next.j
 ## Indicadores do contrato (aba Operadoras)
 
 O card mostra só o que dá para medir com GPS e GTFS abertos. IPP e ICV são os próximos, com o método descrito na tabela. IOV, IVC, IST, IIT, IRR, IPQ, IVE e IQF ficam como "sem dado". A frota planejada é a mínima (duração da viagem dividida pelo intervalo, sem tempo de terminal), por isso a frota em rua costuma passar de 100% e só as linhas abaixo de 80% importam. Abaixo de 90% de cobertura, a medida serve para conversa e não para impugnação.
+
+## Dados reais da API do produto
+
+O selo "3/3 sáb." nas linhas vem da API do deploy da `main`: a linha teve intervalos longos nos três sábados de novembro. A API não expõe posição de ônibus (`/api/vehicles` = not_configured), então o replay do mapa segue no sábado A do desafio.
 
 ## Análise da IA e mapa
 
