@@ -1,5 +1,5 @@
 import unittest
-from mobility.cco_intelligence import line_profile,operator_summary,review_guidance
+from mobility.cco_intelligence import line_profile,operator_summary,review_guidance,episode_guidance,planning_profile
 from mobility.investigation import page
 class Tests(unittest.TestCase):
     def test_profile(self):
@@ -13,3 +13,16 @@ class Tests(unittest.TestCase):
         self.assertGreaterEqual(p["items"][0]["ratio"],p["items"][-1]["ratio"])
         d=review_guidance(p["items"][0]["id"]);self.assertEqual(d["conclusion"],"human_review_required")
         self.assertEqual(d["snapshot_sha256"],p["snapshot_sha256"])
+
+    def test_episode_guidance(self):
+        ep=page("episodes",kind="nominal_long")["items"][0]
+        d=episode_guidance(ep["id"])
+        self.assertEqual(d["id"],ep["id"]);self.assertEqual(sum(p["observation_count"] for p in d["points"]),ep["observations"])
+        self.assertEqual(d["analysis_mode"],"deterministic");self.assertNotIn(ep["line"],d["nearby_lines"])
+        self.assertEqual(d["hypotheses"][0]["level"],"investigate" if len(d["nearby_lines"])>=2 else "insufficient")
+        self.assertEqual(d["hypotheses"][2]["level"],"unavailable")
+
+    def test_planning_profile(self):
+        r=page("rankings")["items"][0];p=planning_profile(r["line"],r["date"],r["direction_id"])
+        self.assertEqual(p["nominal_long"],r["nominal_long"]);self.assertFalse(p["intervention_verified"])
+        self.assertEqual(p["candidate_count"],page("items",line=r["line"],day=r["date"],direction=r["direction_id"])["total"])

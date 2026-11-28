@@ -1,0 +1,2 @@
+import {accessPage} from "../../../lib/cco-prototype-reference";
+export function GET(req:Request){const q=new URL(req.url).searchParams,offset=q.get("offset")??"0";if([...q.keys()].some(k=>!["q","offset"].includes(k)||q.getAll(k).length!==1)||!/^\d{1,4}$/.test(offset))return Response.json({state:"invalid_filter"},{status:400});try{return Response.json(accessPage(q.get("q")??"",Number(offset)));}catch{return Response.json({state:"invalid_filter"},{status:400});}}

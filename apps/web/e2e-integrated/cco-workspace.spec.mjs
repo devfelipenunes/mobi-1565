@@ -1,7 +1,7 @@
 import {test,expect} from "@playwright/test";
 test("new workspace reads actual historical BFF and original dashboard remains accessible",async({page,request})=>{
  const r=await request.get("/api/operations/investigations?day=2026-11-21&line=483&dual_only=true&offset=0");expect(r.ok()).toBe(true);const d=await r.json();expect(d.historical_only).toBe(true);expect(d.items.length).toBeGreaterThan(0);expect(d.items.every(x=>x.line==="483"&&x.date==="2026-11-21"&&x.dual_reference)).toBe(true);
- await page.goto("/gestao");await expect(page.getByRole("heading",{name:"Central de investigação"})).toBeVisible();await page.getByLabel("Data",{exact:true}).selectOption("2026-11-21");await page.getByLabel("Linha",{exact:true}).fill("483");await page.getByRole("button",{name:/Linha 483/}).first().click();await expect(page.getByText(/Triagem determinística/)).toBeVisible();await page.getByRole("button",{name:"Visão geral",exact:true}).click();await expect(page.getByRole("heading",{name:/Visão geral histórica/})).toBeVisible();
+ await page.goto("/gestao");await page.getByRole("button",{name:"Observações individuais",exact:true}).click();await expect(page.getByRole("heading",{name:"Central de investigação"})).toBeVisible();await page.getByLabel("Data",{exact:true}).selectOption("2026-11-21");await page.getByLabel("Linha",{exact:true}).fill("483");await page.getByRole("button",{name:/Linha 483/}).first().click();await expect(page.getByText(/Triagem determinística/)).toBeVisible();await page.getByRole("button",{name:"Visão geral",exact:true}).click();await expect(page.getByRole("heading",{name:/Visão geral histórica/})).toBeVisible();
 });
 
 test("ranking carries line, date and direction to candidate queue and map",async({page,request})=>{
