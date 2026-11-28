@@ -1,0 +1,25 @@
+name: Incremental municipal replay
+on:
+  pull_request:
+    paths: ['research/incremental_replay.py','research/incremental_cycles.py','tests/test_incremental_replay.py','.github/workflows/incremental-replay.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        day: ['07','14','21']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m unittest discover -s tests -p test_incremental_replay.py -v
+      - run: python -m research.incremental_cycles "${{ matrix.day }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: incremental-${{ matrix.day }}
+          path: incremental.json
