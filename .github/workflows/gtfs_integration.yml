@@ -1,0 +1,27 @@
+name: gtfs_integration
+on:
+  pull_request:
+    paths:
+      - 'research/gtfs_integration.py'
+      - 'tests/test_gtfs_integration.py'
+      - '.github/workflows/gtfs_integration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-research.txt
+      - run: mkdir -p reports
+      - run: python research/gtfs_integration.py > reports/gtfs_integration.json
+      - run: cat reports/gtfs_integration.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gtfs_integration-evidence
+          path: reports/gtfs_integration.json
