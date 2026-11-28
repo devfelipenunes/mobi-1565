@@ -6,6 +6,8 @@ on:
       - 'apps/api/mobility/operational_projection.py'
       - 'apps/api/mobility/operational_metrics.py'
       - 'apps/api/tests/test_operational_metrics.py'
+      - 'apps/api/tests/test_operational_acceptance.py'
+      - 'apps/api/scripts/audit_operational_pilot.py'
       - 'apps/api/scripts/materialize_operational.py'
       - 'apps/api/mobility/operational_recovery.py'
       - 'apps/api/mobility/snapshot_files.py'
@@ -39,3 +41,5 @@ jobs:
       - run: python -m unittest discover -s tests -p test_snapshot_files.py -v
 
       - run: python -m unittest discover -s tests -p test_operational_metrics.py -v
+
+      - run: python -m unittest discover -s tests -p test_operational_acceptance.py -v
