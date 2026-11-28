@@ -16,7 +16,7 @@ SCHEMA="""CREATE TABLE IF NOT EXISTS operational_materialized (
 
 def geometry(body):
     """Use only shapes with one unambiguous route/direction and stop sequence."""
-    schedule=Schedule(body,"gtfs:rio")
+    schedule=Schedule(body,"gtfs:rio",max_uncompressed=768*1024*1024)
     digest=hashlib.sha256(body).hexdigest()
     trip_context={}
     contexts=defaultdict(set)
@@ -27,7 +27,7 @@ def geometry(body):
         route=t.get("route_id")
         if not route or direction not in ("0","1"):continue
         trip_context[t["trip_id"]]=(sid,route,int(direction))
-        contexts[sid].add((route,int(direction)))
+        contexts[sid].add((route,int(direction),t.get("trip_short_name") or ""))
     sequences=defaultdict(list)
     for r in schedule.rows("stop_times.txt"):
         if r["trip_id"] in trip_context:
@@ -58,8 +58,8 @@ def geometry(body):
             sh.stops.append((p[1],stop));prev=p[1]
         if len(sh.stops)!=len(seq) or len(sh.stops)<2:continue
         result[sid]=sh
-        route,direction=next(iter(contexts[sid]))
-        metadata[sid]=(route,direction,{stop:i for i,stop in seq})
+        route,direction,line=next(iter(contexts[sid]))
+        metadata[sid]=(route,direction,{stop:i for i,stop in seq},line)
     return result,metadata,digest
 
 def replay(db,mode,start,end,shapes,metadata,gtfs_hash):
@@ -75,7 +75,7 @@ def replay(db,mode,start,end,shapes,metadata,gtfs_hash):
         r=json.loads(raw)
         sid=r.get("shape_id")
         meta=metadata.get(sid)
-        if not meta or r.get("route_id")!=meta[0] or r.get("direction_id")!=meta[1] or not r.get("line"):
+        if not meta or r.get("route_id")!=meta[0] or r.get("direction_id")!=meta[1] or not r.get("line") or (len(meta)>3 and meta[3] and r["line"]!=meta[3]):
             quality["unmatched_context"]+=1;continue
         observed=parse_time(r["observed_at"])
         received=parse_time(receipt)

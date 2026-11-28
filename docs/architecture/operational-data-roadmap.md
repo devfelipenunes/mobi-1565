@@ -35,7 +35,7 @@ Use an externally supervised process without --once for periodic collection, aft
 | R13 incremental analytics | Bounded rolling receipt replay using promoted research projection engine; verified live GTFS and incremental checkpoint parity pending |
 | R14 indicators | Pilot estimated passages, observed intervals and prior-only candidate threshold; no confirmed incidents |
 | R15 materialization | Atomic SQLite publication of pilot metrics; dynamic historical snapshot registry pending |
-| R16 parity | Synthetic receipt prefix tests and existing historical asset parity; actual historical arrival-reference comparison pending |
+| R16 parity | Synthetic receipt prefix tests and existing historical asset parity; historical line 867 kernel parity workflow added; production-normalized parity and independent validation pending |
 | R17 API | Freshness, collection summary and materialized pilot metrics; current fleet not asserted |
 | R18 frontend | Freshness and bus pilot metrics in Quality panel; no production data configured |
 | R19 observability | Pilot attempt/age reporting; monitoring and alerts pending |
@@ -54,3 +54,5 @@ The promoted research kernel uses a fixed 30-second event watermark, 90-second c
 
 ## Deployment boundary and acceptance
 The SQLite pilot requires one persistent worker/API host with restricted volume access. Vercel cannot share this SQLite volume with a remote collector; the final architecture should use an external PostgreSQL or authenticated read-only service (evaluate cost/limits before provisioning). No provider account/credential has been configured. Preserve existing Vercel historical demo. Pilot metrics use 30-minute rolling recomputation, not yet a persistent incremental checkpoint. Run PYTHONPATH=. python scripts/audit_operational_pilot.py --db /persistent/mobility.sqlite --hours 24 after an actual run; an empty day is explicitly not acceptance. UI only displays aggregate pilot metrics and provenance; it does not replace historical operational indicators.
+
+Historical parity workflow compares each receipt bucket against the existing research Engine and restarts at minute 30; it evaluates against the GPS-derived arrivals for line 867. This verifies kernel reuse, not end-to-end operational accuracy. The trusted offline GTFS loader allows the research archive's 768 MiB decompressed ceiling; evaluate memory on the actual host before activation.

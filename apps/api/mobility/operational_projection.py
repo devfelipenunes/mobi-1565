@@ -7,7 +7,7 @@ from .adapters.feeds import parse_time
 
 def ts(x):
     try:return parse_time(x).timestamp()
-    except (TypeError,ValueError,OverflowError):return None
+    except (TypeError,ValueError,OverflowError,AttributeError):return None
 
 def xy(lat,lon):return ((float(lon)+43.2)*102500,(float(lat)+22.9)*110540)
 def gridkey(x,y):return (math.floor(x/100),math.floor(y/100))
