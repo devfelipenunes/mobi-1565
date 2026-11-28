@@ -1,0 +1,1165 @@
+<title>Rio Integra CCO</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: console claro. Operação = mapa da cidade (cores de mapa) + fila; abaixo o caso. Linhas, Operadoras e Avisos em abas próprias. */
+:root{
+  --bg:#F7F8FA; --surface:#FFFFFF; --sunk:#F3F4F6; --line:#E6E8EB; --line-2:#F0F1F3;
+  --fg:#0E1116; --fg-2:#2C313A; --muted:#687080; --faint:#A0A7B4;
+  --rio:#0A2E5C; --rio-2:#061F40; --rio-soft:#E9EFF7; --ciano:#00AECF; --ciano-soft:#E0F6FB;
+  --crit:#E5484D; --alta:#F2803A; --media:#D4A017; --baixa:#9AA0AA; --ok:#2E9E6B;
+  --crit-bg:#FDEDEE; --alta-bg:#FEF2E9; --media-bg:#FBF6E4; --baixa-bg:#F2F3F5; --ok-bg:#EAF6F0;
+  --water:#9CCDF2; --land:#F6F3EC; --land-2:#ECE7DC; --land-rj:#F3EEE4; --border:#D9D1C1; --park:#BFE3B4; --park-edge:#A6D49A; --road:#FFD978; --road-edge:#F0B93E; --net:rgba(70,90,120,.20); --bus:#0067B1;
+  --h:"Outfit","Inter",ui-sans-serif,system-ui,sans-serif; --f:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; --m:"Geist Mono",ui-monospace,Consolas,monospace;
+  --r:14px; --shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px -8px rgba(16,24,40,.10); color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px/1.5 var(--f);-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--rio)}
+h1,h2,h3{margin:0;font-family:var(--h);font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+.stat .v,.op .big,.mini .v,.pair .v,.app-h b{font-family:var(--h)}
+.mono{font-family:var(--m);font-variant-numeric:tabular-nums;letter-spacing:0}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--rio);outline-offset:2px;border-radius:6px}
+.wrap{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));max-width:1560px;margin-inline:auto}
+.eyebrow{font-family:var(--m);font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--rio);opacity:.8}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--rio);color:#fff;border-bottom:3px solid var(--ciano)}
+.top-in{display:flex;align-items:center;gap:28px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand b{font-family:var(--h);font-size:18px;font-weight:600;letter-spacing:-.01em;display:block;line-height:1.1}
+.brand small{display:block;font-size:11px;color:rgba(255,255,255,.75);line-height:1.2}
+.tabs{display:flex;gap:4px;align-self:stretch}
+.tab{display:flex;align-items:center;padding:0 14px;font-weight:500;font-size:14px;color:rgba(255,255,255,.75);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-3px;white-space:nowrap}
+.tab:hover{color:#fff}
+.tab[aria-current="page"]{color:#fff;border-bottom-color:#fff;font-weight:600}
+.tab .n{font-family:var(--m);font-size:11px;margin-left:6px;background:#fff;color:var(--crit);border-radius:99px;padding:0 6px;font-weight:600}
+.who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:rgba(255,255,255,.8)}
+.who .av{width:30px;height:30px;border-radius:50%;background:var(--ciano);display:grid;place-items:center;font-weight:600;font-size:11px;color:#fff}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding-block:26px 18px}
+.head h1{font-size:clamp(24px,2.6vw,32px);line-height:1.12}
+.head p{margin:6px 0 0;color:var(--muted);max-width:66ch}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12px;color:var(--muted);background:var(--surface)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0;box-shadow:var(--shadow)}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ch h2{font-size:14px}
+.ch .c{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden;margin-bottom:16px}
+.stat{padding:16px 18px;border-right:1px solid var(--line);min-width:0}
+.stat:last-child{border-right:0}
+.stat .v{font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.1;margin-top:6px;font-variant-numeric:tabular-nums}
+.stat .s{font-size:12px;color:var(--muted);margin-top:2px}
+.stat.crit .v{color:var(--crit)}
+.stats{border-top:3px solid var(--rio)}
+.lb{font-family:var(--m);font-weight:600;font-size:12px;min-width:38px;height:24px;padding:0 6px;border-radius:6px;display:inline-grid;place-items:center;background:var(--rio);color:#fff}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;border-radius:6px;padding:2px 8px;background:var(--sunk);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.g-crítica{--sev:var(--crit);--sev-bg:var(--crit-bg)}.g-alta{--sev:var(--alta);--sev-bg:var(--alta-bg)}.g-média{--sev:var(--media);--sev-bg:var(--media-bg)}.g-baixa{--sev:var(--baixa);--sev-bg:var(--baixa-bg)}
+.chip.sevc{background:var(--sev-bg);color:var(--sev);border-color:transparent}
+.sv{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;color:var(--sev)}
+.sv::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--sev)}
+.btn{height:36px;padding:0 14px;border-radius:9px;font-weight:500;font-size:13px;border:1px solid var(--line);background:var(--surface);text-decoration:none;color:var(--fg);display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{background:var(--sunk)}
+.btn.pri{background:var(--rio);border-color:var(--rio);color:#fff}
+.btn.pri:hover{background:var(--rio-2)}
+.btn.sm{height:30px;font-size:12px;padding:0 10px;justify-self:start}
+.empty{padding:36px 20px;color:var(--muted);font-size:13px;text-align:center}
+.page[hidden]{display:none}
+.warnline{font-size:12.5px;color:#8A5A00;background:#FFF7E6;border:1px solid #F6E2B3;border-radius:8px;padding:8px 10px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px}
+.mapcard{position:relative;overflow:hidden;height:620px;background:var(--water)}
+#map{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#map:active{cursor:grabbing}
+.mo{position:absolute;z-index:2;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.mo.tl{top:12px;left:12px;padding:4px;display:flex;gap:2px}
+.mo.tl button{font-size:12px;padding:5px 10px;border-radius:7px;color:var(--muted);font-weight:500}
+.mo.tl button.on{background:var(--rio);color:#fff}
+.mo.tr{top:12px;right:12px;display:flex;flex-direction:column;padding:3px}
+.mo.tr button{width:32px;height:32px;font-size:17px;color:var(--fg-2);border-radius:7px}
+.mo.tr button:hover{background:var(--sunk)}
+.mo.bl{bottom:12px;left:12px;padding:8px 12px;display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.mo.bl i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.mo.br{bottom:12px;right:12px;padding:6px 10px;font-size:11.5px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.mo.br .live{width:7px;height:7px;border-radius:50%;background:var(--ciano);box-shadow:0 0 0 3px rgba(0,174,207,.25)}
+.mo.br b{font-family:var(--m);color:var(--fg);font-weight:600}
+.tip{position:absolute;z-index:3;pointer-events:none;background:var(--fg);color:#fff;font-size:12px;border-radius:8px;padding:6px 9px;transform:translate(-50%,calc(-100% - 12px));white-space:nowrap;opacity:0;transition:opacity .12s}
+.hintmap{position:absolute;z-index:2;bottom:52px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--fg-2);background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:99px;padding:4px 12px;box-shadow:0 2px 8px rgba(0,0,0,.06);white-space:nowrap}
+.drawer{position:absolute;z-index:4;top:12px;right:56px;bottom:12px;width:min(380px,calc(100% - 80px));background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px -12px rgba(16,24,40,.3);display:flex;flex-direction:column;transform:translateX(16px);opacity:0;pointer-events:none;transition:.2s}
+.pop{position:absolute;z-index:6;width:min(320px,calc(100% - 24px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -14px rgba(7,29,65,.45);padding:14px 14px 12px;display:none;font-size:13px}
+.pop.on{display:block;animation:popin .16s ease-out}
+@keyframes popin{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.pop::after{content:"";position:absolute;left:var(--ax,50%);width:12px;height:12px;background:var(--surface);border:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.pop.up::after{bottom:-7px;border-top:0;border-left:0}
+.pop.down::after{top:-7px;border-bottom:0;border-right:0}
+.pop .ph{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-right:26px}
+.pop .px{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:18px;line-height:1}
+.pop .px:hover{background:var(--sunk)}
+.pop h4{margin:8px 0 4px;font-family:var(--h);font-size:15.5px;line-height:1.25}
+.pop p{margin:0 0 8px;color:var(--fg-2);line-height:1.45}
+.pop .pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 10px}
+.pop .pk div{background:var(--bg);border-radius:8px;padding:6px 8px}
+.pop .pk small{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.pop .pk b{font-family:var(--h);font-size:15px}
+.pop .pk b.bad{color:var(--crit)}
+.pop .pa{display:flex;gap:6px;flex-wrap:wrap}
+.pop .diag{background:var(--rio-soft);border-radius:8px;padding:8px 10px;font-size:12.5px;color:var(--fg-2);margin-bottom:10px}
+.drawer.on{transform:none;opacity:1;pointer-events:auto}
+.drawer .dh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.drawer .db{overflow:auto;padding:14px 16px;display:grid;gap:14px;align-content:start}
+.x{width:28px;height:28px;border-radius:7px;color:var(--muted);font-size:18px;flex:none}
+.x:hover{background:var(--sunk)}
+.ld-title{display:flex;align-items:center;gap:10px}
+.ld-title h3{font-size:18px}
+.ld-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.mini > div{padding:10px 12px;min-width:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.mini > div:nth-child(2n){border-right:0}
+.mini > div:nth-last-child(-n+2){border-bottom:0}
+.mini .v{font-size:20px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.mini .v.bad{color:var(--crit)}
+.dirs{display:grid;gap:10px}
+.dir{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px}
+.dir .t{display:flex;justify-content:space-between;gap:8px;font-weight:500;font-size:13px}
+.bars{display:grid;gap:5px}
+.bar{display:grid;grid-template-columns:78px 1fr 56px;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--sunk);position:relative;overflow:hidden}
+.bar i b{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--rio)}
+.bar.real i b{background:var(--crit)}
+.bar span:last-child{font-family:var(--m);text-align:right;color:var(--fg)}
+.dir .meta{font-size:11.5px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.evlist{display:grid;gap:6px}
+.evlist button{display:flex;justify-content:space-between;gap:8px;text-align:left;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px}
+.evlist button:hover{border-color:var(--rio)}
+.queuecard{display:flex;flex-direction:column;height:620px}
+.seg{display:flex;gap:4px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.f{font-size:12px;padding:4px 10px;border-radius:99px;color:var(--muted);border:1px solid transparent}
+.f:hover{color:var(--fg)}
+.f.on{background:var(--rio-soft);color:var(--rio);border-color:transparent;font-weight:600}
+.f .n{font-family:var(--m);font-size:11px;color:var(--faint);margin-left:4px}
+.qtools{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+input[type=search],select{height:32px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);font:13px var(--f);padding:0 10px;min-width:0}
+input[type=search]{flex:1}
+input:focus,select:focus{outline:none;border-color:var(--rio);box-shadow:0 0 0 3px rgba(10,91,181,.14)}
+.queue{overflow:auto;flex:1}
+.ev{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;width:100%;text-align:left;padding:12px 16px;border-bottom:1px solid var(--line-2);position:relative}
+.ev:hover{background:var(--sunk)}
+.ev[aria-selected="true"]{background:var(--rio-soft)}
+.ev[aria-selected="true"]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:2px;background:var(--rio)}
+.ev.done{opacity:.5}
+.ev.novo{animation:flash 1.2s ease-out}
+@keyframes flash{from{background:rgba(10,91,181,.08)}to{background:transparent}}
+.ev .t1{display:block;font-weight:500;font-size:13px;overflow-wrap:anywhere}
+.ev .t2{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.ev .age{font-family:var(--m);font-size:11px;color:var(--faint);white-space:nowrap}
+.lower{margin-top:16px;padding-bottom:40px;scroll-margin-top:76px}
+.case{padding:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px}
+.case .col{display:grid;gap:16px;align-content:start;min-width:0}
+.case h3{font-size:22px;line-height:1.2}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.facts > div{padding:10px 12px;border-right:1px solid var(--line);min-width:0}
+.facts > div:last-child{border-right:0}
+.facts .v{font-family:var(--m);font-weight:600;font-size:15px;margin-top:2px;overflow-wrap:anywhere}
+.quote{font-size:14px;color:var(--fg-2);padding-left:14px;border-left:2px solid var(--line)}
+.quote small{display:block;font-family:var(--m);font-size:11px;color:var(--faint);margin-top:6px;overflow-wrap:anywhere}
+.life{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.life div{flex:1;padding:8px 10px;font-size:11.5px;color:var(--faint);border-right:1px solid var(--line);min-width:0}
+.life div:last-child{border-right:0}
+.life div b{display:block;font-weight:500}
+.life div.ok{color:var(--fg);background:var(--sunk)}
+.life div.ok b::before{content:"● ";color:var(--ok)}
+.life div.now{color:var(--rio)}
+.life div.now b::before{content:"● ";color:var(--rio)}
+.agent{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ah{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--sunk)}
+.ah b{font-size:13px;font-weight:600}
+.ah .chip{margin-left:auto}
+.spark{width:20px;height:20px;border-radius:6px;background:var(--ciano);display:grid;place-items:center}
+.steps{list-style:none;margin:0;padding:6px 14px 8px}
+.steps li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-bottom:1px dashed var(--line);opacity:.25;transition:opacity .3s}
+.steps li:last-child{border-bottom:0}
+.steps li.in{opacity:1}
+.steps .ck{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);margin-top:2px;display:grid;place-items:center}
+.steps li.done .ck{background:var(--ok);border-color:var(--ok)}
+.steps li.done .ck::after{content:"";width:6px;height:3px;border:solid #fff;border-width:0 0 1.5px 1.5px;transform:rotate(-45deg) translate(0,-1px)}
+.steps li.run .ck{border-color:var(--rio);border-top-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.steps code{font-family:var(--m);font-size:12px;font-weight:500}
+.steps .k{display:block;font-family:var(--m);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.steps .r{font-size:14px;color:var(--fg);display:block;margin-top:1px;font-weight:500}
+.verdict{padding:16px 14px;display:grid;gap:12px;border-top:1px solid var(--line)}
+.verdict[hidden]{display:none}
+.diag{font-size:15px;line-height:1.5}
+.recos{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.reco{font-weight:600;font-size:12px;border-radius:7px;padding:5px 10px}
+.reco.av{background:var(--crit-bg);color:var(--crit)} .reco.nao{background:var(--baixa-bg);color:var(--muted)}
+.act{font-size:12px;border:1px solid var(--line);border-radius:7px;padding:4px 10px;color:var(--fg-2)}
+.contract{font-size:13px;color:var(--fg-2);background:var(--rio-soft);border-radius:8px;padding:10px 12px}
+.contract b{color:var(--rio)}
+textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);padding:10px 12px;font:14px/1.45 var(--f);resize:vertical}
+textarea:focus{outline:none;border-color:var(--rio);box-shadow:0 0 0 3px rgba(10,91,181,.14)}
+.lbl{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+.decide{display:flex;gap:8px;flex-wrap:wrap}
+.decided{font-size:13px;border-radius:8px;padding:10px 12px;background:var(--ok-bg);color:#1E7A50;font-weight:500;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.decided.rej{background:var(--baixa-bg);color:var(--muted)}
+.ladder{width:100%;height:auto;display:block}
+.ladder text{font-family:var(--f);font-size:12px;fill:var(--muted)}
+.ladder .dir{font-size:13px;font-weight:600;fill:var(--fg)}
+.ladder .cnt{font-family:var(--m);font-size:12px;fill:var(--fg)}
+.ladder .rail{stroke:var(--line);stroke-width:4;stroke-linecap:round}
+.ladder .gap{stroke:var(--crit);stroke-width:4;stroke-linecap:round}
+.ladder .stop{fill:#fff;stroke:var(--faint);stroke-width:1}
+.ladder .bus{fill:var(--rio);stroke:#fff;stroke-width:2.5}
+.ladder .gaplbl{font-family:var(--m);font-size:11px;fill:var(--crit)}
+.lines-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding-bottom:40px;align-items:start}
+.tbl{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:0;background:var(--surface);font-family:var(--m);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:500;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+td.n,th.n{text-align:right}
+td.n{font-family:var(--m)}
+tbody.click tr{cursor:pointer}
+tbody.click tr:hover{background:var(--sunk)}
+tbody tr.sel{background:var(--rio-soft)}
+.hb{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.hb i{display:block;height:6px;border-radius:3px;background:var(--crit)}
+.cov{font-size:11px;font-family:var(--m);color:var(--alta)}
+.ldpanel{padding:18px;display:grid;gap:14px;align-content:start;position:sticky;top:80px}
+.ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.op{padding:18px;display:grid;gap:12px}
+.op h3{font-size:18px}
+.op .big{font-size:38px;font-weight:600;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.op .row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);border-top:1px solid var(--line-2);padding-top:8px}
+.op .row b{color:var(--fg);font-family:var(--m);font-weight:500}
+.op.worst{border-color:var(--crit)}
+.op.worst .big{color:var(--crit)}
+.track{height:6px;border-radius:3px;background:var(--sunk);position:relative}
+.track b{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--fg)}
+.track i{position:absolute;top:-4px;bottom:-4px;width:1.5px;background:var(--rio)}
+.op.worst .track b{background:var(--crit)}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-top:16px;padding-bottom:40px}
+.st{font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.st.ok{color:var(--ok)} .st.pre{color:var(--alta)} .st.no{color:var(--faint)}
+td small{color:var(--muted);display:block}
+.dossie{padding:20px;display:grid;gap:10px;margin-top:16px;border-color:var(--fg)}
+.dossie[hidden]{display:none}
+.dossie ul{margin:0;padding-left:18px;display:grid;gap:4px;color:var(--fg-2)}
+.regime{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.av-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start;padding-bottom:40px}
+.alist{display:grid;gap:10px}
+.aitem{padding:14px 16px;display:grid;gap:6px}
+.aitem .hd{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.aitem p{margin:0;color:var(--fg-2)}
+.aitem .ft{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
+.phones{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.phone{border-radius:40px;padding:9px;background:#0E1116;box-shadow:0 30px 60px -30px rgba(0,0,0,.35);width:320px;max-width:100%}
+.scr{border-radius:32px;overflow:hidden;height:600px;display:flex;flex-direction:column;background:var(--bg)}
+.notch{height:28px;display:flex;justify-content:center;align-items:center}
+.notch i{width:84px;height:22px;border-radius:12px;background:#0E1116;display:block}
+.cap{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+.app-h{padding:6px 18px 12px}
+.app-h b{font-size:21px;font-weight:600;letter-spacing:-.03em;display:block}
+.app-b{padding:0 14px 14px;display:grid;gap:10px;align-content:start;overflow:auto}
+.plines{display:flex;gap:6px;flex-wrap:wrap}
+.rot{background:var(--rio-soft);border-radius:14px;padding:12px;display:grid;gap:3px;font-size:12.5px;color:var(--fg-2)}
+.rot b{font-size:14px;color:var(--fg)}
+.qr{padding:18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.qrbox{width:148px;height:148px;border:1px solid var(--line);border-radius:12px;padding:7px;background:#fff;display:grid;place-items:center}
+.qrbox img,.qrbox canvas{display:block;width:132px;height:132px}
+@media (max-width:560px){.qr{grid-template-columns:minmax(0,1fr)}}
+.plines button{font-family:var(--m);font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 10px}
+.plines button.on{background:var(--rio);color:#fff;border-color:var(--rio)}
+.notice{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px;display:grid;gap:5px}
+.notice .hd{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-family:var(--m)}
+.notice b{font-size:15px}
+.notice p{margin:0;font-size:13.5px;color:var(--fg-2)}
+.wa{background:#0B141A;color:#E9EDEF}
+.wa .notch i{background:#000}
+.wa-h{background:#1F2C33;padding:10px 14px;display:flex;gap:10px;align-items:center}
+.wa-h .avt{width:34px;height:34px;border-radius:50%;background:var(--rio);display:grid;place-items:center}
+.wa-h small{display:block;color:#8696A0;font-size:11px}
+.wa-b{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1;overflow:auto}
+.msg{max-width:88%;background:#202C33;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.4;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:#005C4B}
+.msg small{display:block;text-align:right;color:#8696A0;font-size:10px;margin-top:2px}
+.wa-k{display:flex;gap:6px;padding:10px;background:#1F2C33;flex-wrap:wrap}
+.wa-k button{background:#2A3942;color:#E9EDEF;border-radius:99px;padding:6px 12px;font-size:12px}
+.simt{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#8696A0;text-align:center}
+.foot{border-top:1px solid var(--line);padding-block:14px;font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);background:var(--fg);color:#fff;padding:10px 16px;border-radius:10px;font-weight:500;font-size:13px;opacity:0;transition:.2s;z-index:40;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* chat de IA */
+.fab{position:fixed;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:35;width:58px;height:58px;border-radius:50%;background:var(--rio);color:#fff;display:grid;place-items:center;box-shadow:0 10px 30px -8px rgba(10,46,92,.6),0 0 0 4px rgba(0,174,207,.25);transition:transform .15s}
+.fab:hover{transform:scale(1.05)}
+.fab .dot2{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:var(--ciano);border:2px solid #fff}
+.chat{position:fixed;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:36;width:min(400px,calc(100vw - 32px));height:min(600px,calc(100dvh - 130px));background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 60px -20px rgba(16,24,40,.4);display:flex;flex-direction:column;overflow:hidden;transform:translateY(12px) scale(.98);opacity:0;pointer-events:none;transition:.18s}
+.chat.on{transform:none;opacity:1;pointer-events:auto}
+.chat-h{background:var(--rio);color:#fff;padding:14px 16px;display:flex;gap:10px;align-items:center;border-bottom:3px solid var(--ciano)}
+.chat-h b{font-family:var(--h);font-size:16px;display:block;line-height:1.1}
+.chat-h small{font-size:11.5px;color:rgba(255,255,255,.8)}
+.chat-h .x{color:#fff;margin-left:auto}
+.chat-h .x:hover{background:rgba(255,255,255,.12)}
+.chat-b{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.cm{max-width:88%;padding:9px 12px;border-radius:12px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.cm.bot{background:var(--surface);border:1px solid var(--line);align-self:flex-start;border-top-left-radius:4px}
+.cm.me{background:var(--rio);color:#fff;align-self:flex-end;border-top-right-radius:4px}
+.cm.tool{align-self:flex-start;font-size:11.5px;color:var(--muted);font-family:var(--m);background:none;padding:0 4px}
+.cm.wait{color:var(--muted)}
+.chat-q{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px 0;background:var(--surface);border-top:1px solid var(--line)}
+.chat-q button{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:5px 10px;color:var(--rio);background:var(--rio-soft);border-color:transparent}
+.chat-f{display:flex;gap:8px;padding:10px 12px 12px;background:var(--surface)}
+.chat-f input{flex:1;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:14px var(--f);min-width:0;color:var(--fg)}
+.chat-f input:focus{outline:none;border-color:var(--rio);box-shadow:0 0 0 3px rgba(0,73,127,.14)}
+.chat-f button{height:40px;padding:0 14px;border-radius:10px;background:var(--rio);color:#fff;font-weight:600;font-size:13px}
+.chat-f button:disabled{opacity:.5}
+.chat-h .x{margin-left:0;font-size:16px}.chat-h .x:first-of-type{margin-left:auto}
+.chat.big{width:min(640px,calc(100vw - 32px));height:calc(100dvh - 120px)}
+.cm.bot{white-space:normal}
+.cm.bot p{margin:0 0 6px}.cm.bot p:last-child{margin:0}
+.cm.bot ul{margin:4px 0 6px;padding-left:18px}.cm.bot li{margin:3px 0}
+.lk{font-family:var(--m);font-weight:600;font-size:11.5px;background:var(--rio);color:#fff;border-radius:5px;padding:1px 5px;margin:0 1px;cursor:pointer;vertical-align:1px}
+.lk:hover{background:var(--pri)}
+.typing{display:flex;gap:4px;padding:12px 14px}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:tb 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes tb{0%,80%,100%{opacity:.25;transform:none}40%{opacity:1;transform:translateY(-3px)}}
+.cm.tool::before{content:"↳ ";color:var(--ciano)}
+.chat-n{font-size:10.5px;color:var(--faint);text-align:center;padding:0 12px 8px;background:var(--surface)}
+
+/* gov.br Design System (camada) */
+:root{--rio:#071D41;--rio-2:#0C326F;--pri:#1351B4;--pri-h:#0C326F;--rio-soft:#DBE8FB;--bus:#1351B4;
+ --h:"Raleway",ui-sans-serif,system-ui,sans-serif;--f:"Raleway",ui-sans-serif,system-ui,sans-serif}
+body{font-feature-settings:"lnum","tnum"}
+.btn{border-radius:100em;font-weight:600}
+.btn.pri{background:var(--pri);border-color:var(--pri)}
+.btn.pri:hover{background:var(--pri-h);border-color:var(--pri-h)}
+.btn:not(.pri){color:var(--pri);border-color:var(--pri)}
+.f{border-radius:100em}
+.f.on{background:var(--pri);color:#fff}
+.lb{background:var(--rio)}
+.chat-f button,.chat-q button{border-radius:100em}
+.chat-f button{background:var(--pri)}
+a{color:var(--pri)}
+:focus-visible{outline:4px dashed #C2850C;outline-offset:3px}
+.top{border-bottom-color:var(--pri)}
+@media (max-width:1180px){.main{grid-template-columns:minmax(0,1fr)}.queuecard{height:480px}.case{grid-template-columns:minmax(0,1fr)}.ops{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.lines-grid,.av-grid{grid-template-columns:minmax(0,1fr)}.ldpanel{position:static}}
+@media (max-width:760px){.top-in{height:auto;flex-wrap:wrap;padding-block:10px;gap:8px 16px}.tabs{order:3;width:100%;overflow-x:auto;height:40px}.who span:first-child{display:none}.mapcard{height:460px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(2){border-right:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts > div:nth-child(2){border-right:0}.facts > div:nth-child(n+3){border-top:1px solid var(--line)}.ops{grid-template-columns:minmax(0,1fr)}.drawer{right:12px;width:calc(100% - 24px)}.mo.bl,.hintmap{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#00AECF"/><path d="M6 21.5c3.5 0 4.5-11 9-11s5.5 11 11 11" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M6 10.5h20" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="10.5" r="3.4" fill="#00497F" stroke="#fff" stroke-width="1.6"/></svg>
+      <div><b>Rio Integra</b><small>Centro de Operações</small></div>
+    </div>
+    <nav class="tabs" aria-label="Seções">
+      <a class="tab" href="#operacao" data-v="operacao">Operação<span class="n" id="tab-n">0</span></a>
+      <a class="tab" href="#linhas" data-v="linhas">Linhas</a>
+      <a class="tab" href="#operadoras" data-v="operadoras">Operadoras</a>
+      <a class="tab" href="#avisos" data-v="avisos">Avisos</a>
+    </nav>
+    <div class="who"><span class="av" title="Gestor do contrato (demo)">GC</span></div>
+  </div>
+</header>
+
+<main>
+<section class="page wrap" id="v-operacao">
+  <div class="head">
+    <div><span class="eyebrow">Monitoramento em tempo real · ônibus</span><h1>O que precisa de decisão agora</h1>
+    <p>As regras detectam no GPS, o agente investiga com evidência e o gestor decide. Clique numa linha do mapa para ver o desempenho dela.</p></div>
+    <span class="badge">Protótipo · replay com dados reais do sábado A</span>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="eyebrow">Ônibus com GPS</div><div class="v" id="k-bus">0</div><div class="s">neste minuto do replay</div></div>
+    <div class="stat crit"><div class="eyebrow">Críticos abertos</div><div class="v" id="k-crit">0</div><div class="s">pedem decisão</div></div>
+    <div class="stat"><div class="eyebrow">Eventos</div><div class="v" id="k-ev">0</div><div class="s">alertas agrupados por linha e sentido</div></div>
+    <div class="stat"><div class="eyebrow">Decisões</div><div class="v" id="k-dec">0</div><div class="s" id="k-dec-s">nenhuma ainda</div></div>
+  </div>
+  <div class="main">
+    <div class="card mapcard">
+      <canvas id="map" aria-label="Mapa do Rio com a rede de ônibus, veículos e eventos"></canvas>
+      <div class="mo tl" id="layers"><button class="on" data-l="rede">Linhas</button><button class="on" data-l="bus">Ônibus</button><button class="on" data-l="ev">Eventos</button></div>
+      <div class="hintmap" id="hintmap">Clique numa linha para ver o detalhe</div>
+      <div class="mo tr"><button id="zin" aria-label="Aproximar">+</button><button id="zout" aria-label="Afastar">−</button><button id="zre" aria-label="Enquadrar a cidade" style="font-size:13px">⤢</button></div>
+      <div class="mo bl"><span style="color:var(--muted);font-weight:600">Gravidade</span><span><i style="background:var(--crit)"></i>crítica</span><span><i style="background:var(--alta)"></i>alta</span><span><i style="background:var(--media)"></i>média</span><span><i style="background:var(--baixa)"></i>baixa</span></div>
+      <div class="mo br"><span class="live"></span>replay <b id="clk">10:00</b> · sáb A</div>
+      <div class="tip" id="tip"></div>
+      <div class="pop" id="pop" role="dialog" aria-label="Detalhe no mapa"></div>
+      <aside class="drawer" id="drawer" aria-label="Detalhe da linha">
+        <div class="dh"><div id="dr-h"></div><button class="x" id="dr-x" aria-label="Fechar">×</button></div>
+        <div class="db" id="dr-b"></div>
+      </aside>
+    </div>
+    <div class="card queuecard">
+      <div class="ch"><h2>Fila de eventos</h2><span class="c" id="q-c"></span></div>
+      <div class="seg" id="filters">
+        <button class="f on" data-g="todas">Operação<span class="n" id="n-todas"></span></button>
+        <button class="f" data-g="crítica">Crítica<span class="n" id="n-crítica"></span></button>
+        <button class="f" data-g="alta">Alta<span class="n" id="n-alta"></span></button>
+        <button class="f" data-g="dado">Qualidade do dado<span class="n" id="n-dado"></span></button>
+      </div>
+      <div class="qtools"><input id="qs" type="search" placeholder="Buscar linha" aria-label="Buscar linha"><select id="qop" aria-label="Operadora"><option value="">Todas as operadoras</option><option>Internorte</option><option>Transcarioca</option><option>Santa Cruz</option><option>Intersul</option></select></div>
+      <div class="queue" id="queue" role="listbox" aria-label="Eventos"></div>
+    </div>
+  </div>
+  <div class="lower"><div class="card"><div class="case" id="case"><div class="empty" style="grid-column:1/-1">Selecione um evento na fila ou no mapa.</div></div></div></div>
+</section>
+
+<section class="page wrap" id="v-linhas" hidden>
+  <div class="head">
+    <div><span class="eyebrow">Desempenho por linha · 10h às 11h10</span><h1>Onde o passageiro mais espera</h1>
+    <p>Espera a mais que o planejado (EWT) e regularidade por linha e sentido, calculadas nas passagens reconstruídas do GPS. Linhas com poucos pontos medidos aparecem marcadas: a leitura é incerta.</p></div>
+  </div>
+  <div class="lines-grid">
+    <div class="card" style="display:flex;flex-direction:column;max-height:780px">
+      <div class="qtools"><input id="ls" type="search" placeholder="Buscar linha ou bairro" aria-label="Buscar linha"><select id="lop" aria-label="Operadora"><option value="">Todas as operadoras</option><option>Internorte</option><option>Transcarioca</option><option>Santa Cruz</option><option>Intersul</option></select></div>
+      <div class="tbl" style="flex:1"><table><thead><tr><th>Linha</th><th>Itinerário</th><th>Operadora</th><th class="n">EWT</th><th class="n">IR</th><th class="n">Eventos</th></tr></thead><tbody id="ltab" class="click"></tbody></table></div>
+    </div>
+    <div class="card ldpanel" id="ldp"><div class="empty">Escolha uma linha na tabela.</div></div>
+  </div>
+</section>
+
+<section class="page wrap" id="v-operadoras" hidden>
+  <div class="head">
+    <div><span class="eyebrow">Fiscalização do contrato</span><h1>Como cada operadora está entregando</h1>
+    <p>Prévia calculada sobre o GPS para orientar a conversa com a concessionária. Não substitui a apuração oficial nem gera nota contratual.</p></div>
+    <span class="badge" style="color:#8A5A00;background:#FFF7E6;border-color:#F6E2B3">Prévia · não é apuração oficial</span>
+  </div>
+  <div class="regime"><span class="chip">Regime atual: <b style="color:var(--fg);margin-left:4px">IQT · SPPO (Nota Técnica 001/2025)</b></span><span class="chip">Contrato novo, por lote: <b style="color:var(--fg);margin-left:4px">IDT · Sistema RIO (Anexo I.7)</b></span></div>
+  <div class="ops" id="ops"></div>
+  <div class="card dossie" id="dossie" hidden></div>
+  <div class="two">
+    <div class="card">
+      <div class="ch"><h2>Linhas com maior espera a mais</h2><span class="c">clique para ver a linha</span></div>
+      <div class="tbl"><table><thead><tr><th>Linha</th><th>Operadora</th><th>Pior sentido</th><th class="n">Espera real / plan.</th><th class="n">EWT</th></tr></thead><tbody id="worst" class="click"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="ch"><h2>O que o contrato mede</h2><span class="c">e o que dá para medir hoje</span></div>
+      <div class="tbl"><table><thead><tr><th>Indicador</th><th>Nossa medida</th><th>Status</th></tr></thead><tbody>
+        <tr><td><b>Regularidade (IR)</b><small>IQT · SPPO</small></td><td>Aproximação nas passagens pelos pontos; falta reconciliar com a fórmula oficial</td><td><span class="st pre">Aproximação</span></td></tr>
+        <tr><td><b>Km entre falhas (IQF)</b><small>IDT · coef. 0,6</small></td><td>Suspeitas (parado, sem sinal) para cruzar com falhas confirmadas pela operadora</td><td><span class="st pre">Insumo</span></td></tr>
+        <tr><td><b>Pontualidade de partida (IPP)</b><small>IDT · coef. 0,5</small></td><td>Exige partidas elegíveis e tolerância oficial</td><td><span class="st pre">A construir</span></td></tr>
+        <tr><td><b>Cumprimento de viagens (ICV)</b><small>IDT · coef. 0,2</small></td><td>Exige viagens válidas da apuração SMTR</td><td><span class="st pre">A construir</span></td></tr>
+        <tr><td><b>Infrações (IIT)</b><small>IDT · coef. 0,3</small></td><td>Velocidade anômala só como pista</td><td><span class="st no">Não mede</span></td></tr>
+        <tr><td><b>Climatização, ocupação, sinistros</b></td><td>Sensor, Jaé e registros oficiais</td><td><span class="st no">Sem dado</span></td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="page wrap" id="v-avisos" hidden>
+  <div class="head">
+    <div><span class="eyebrow">Comunicação com o usuário</span><h1>Avisos aprovados e quem recebe</h1>
+    <p>Ninguém precisa configurar nada. O Rio Integra descobre quem é afetado pela rotina de cada pessoa (linhas, sentido e horário que ela costuma usar) e por quem está perto do ponto agora, e avisa só essas pessoas. Rejeitado não vira aviso.</p></div>
+  </div>
+  <div class="av-grid">
+    <div style="display:grid;gap:12px;align-content:start">
+      <div class="card qr"><div id="qrbox" class="qrbox" aria-label="QR code para baixar o app"></div><div><span class="eyebrow">App do passageiro</span><h3 style="font-size:18px;margin-top:4px">Aponte a câmera e baixe o Rio Integra</h3><p style="margin:6px 0 0;color:var(--muted);font-size:13px">O app aprende a sua rotina e avisa sozinho quando a sua linha tiver problema, no sentido e no horário em que você usa. Na demo, o QR abre este protótipo.</p><div class="chips" style="margin-top:10px"><span class="chip">Sem cadastro de linha</span><span class="chip">Localização só com consentimento</span><span class="chip">Também pelo WhatsApp</span></div></div></div>
+      <div class="alist" id="alist"></div>
+    </div>
+    <div class="phones">
+      <div><div class="phone"><div class="scr">
+        <div class="notch"><i></i></div>
+        <div class="app-h"><span class="eyebrow">Rio Integra</span><b>Para você</b></div>
+        <div class="app-b"><div id="prot" class="rot"></div><div class="plines" id="psel"></div><div id="pav" style="display:grid;gap:10px"></div></div>
+      </div></div><div class="cap">App do passageiro</div></div>
+      <div><div class="phone"><div class="scr wa">
+        <div class="notch"><i></i></div>
+        <div class="wa-h"><div class="avt"><svg width="18" height="18" viewBox="0 0 32 32"><path d="M6 21.5c3.5 0 4.5-11 9-11s5.5 11 11 11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="10.5" r="3.4" fill="#00C2E8"/></svg></div><div><b>Rio Integra · CCO</b><small>alertas do gestor</small></div></div>
+        <div class="wa-b" id="wa"></div>
+        <div class="wa-k"><button data-k="1">1 · Aprovar</button><button data-k="2">2 · Evidência</button><button data-k="3">3 · Ignorar</button></div>
+      </div></div><div class="cap">WhatsApp do gestor · simulação</div></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="wrap foot"><span>Rio Integra · Builders Day Rio 2026 · Trilha Prefeitura (SMTR)</span><span>Protótipo, não é sistema oficial. Padrões visuais inspirados no gov.br Design System; Raleway no lugar da Rawline. Mapa © OpenStreetMap e IBGE. Dados: GPS ITS e GTFS do sábado A.</span></footer>
+<button class="fab" id="fab" aria-label="Abrir o assistente de IA"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3 0-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="#fff"/><path d="M12 6.2l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z" fill="#00AECF"/></svg><span class="dot2"></span></button>
+<section class="chat" id="chat" aria-label="Assistente Rio Integra" role="dialog">
+  <div class="chat-h"><span class="spark" style="width:30px;height:30px;border-radius:9px"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z" fill="#fff"/></svg></span><div><b>Assistente Rio Integra</b><small>pergunte sobre linhas, eventos e operadoras</small></div><button class="x" id="chat-new" title="Nova conversa" aria-label="Nova conversa">↺</button><button class="x" id="chat-big" title="Expandir" aria-label="Expandir">⤢</button><button class="x" id="chat-x" aria-label="Fechar">×</button></div>
+  <div class="chat-b" id="chat-b" aria-live="polite"></div>
+  <div class="chat-q" id="chat-q"><button>O que está mais crítico agora?</button><button>A 721 piorou?</button><button>Qual operadora está pior?</button><button>Explique este caso</button></div>
+  <form class="chat-f" id="chat-f"><input id="chat-i" placeholder="Pergunte, ex.: como está a linha 483?" autocomplete="off" aria-label="Pergunta"><button id="chat-s">Enviar</button></form>
+  <div class="chat-n">Respostas geradas por IA a partir dos dados do replay. Prévia, não é apuração oficial.</div>
+</section>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(() => {
+const T0 = Date.parse("2026-01-03T13:00:00Z") / 1000, T1 = Date.parse("2026-01-03T14:10:00Z") / 1000, SPEED = 12;
+const S = { t: T0 + 22 * 60, sel: null, filtro: "todas", decisoes: {}, estado: {}, avisos: [], seen: new Set(), linhaP: "721", wa: [], linha: null, lsel: null };
+let D = null, M = null, BASE = null, BR = null;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const ts = s => Date.parse(s) / 1000;
+const hm = t => new Date((t - 3 * 3600) * 1000).toISOString().slice(11, 16);
+const fmt = (x, d = 1) => x == null ? "—" : Number(x).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const toast = m => { const el = $("#toast"); el.textContent = m; el.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("on"), 2400); };
+const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+const VIEWS = ["operacao", "linhas", "operadoras", "avisos"];
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "operacao";
+  $$(".page").forEach(p => p.hidden = p.id !== "v-" + v);
+  $$(".tab").forEach(a => a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  if (!D) return;
+  if (v === "avisos") renderAvisos();
+  if (v === "linhas") renderLinhas();
+  if (v === "operacao") requestAnimationFrame(resize);
+}
+addEventListener("hashchange", route);
+
+let last = performance.now(), lastTick = -1;
+function loop(now) {
+  const dt = Math.min(.25, (now - last) / 1000); last = now;
+  S.t += dt * SPEED; if (S.t > T1) { S.t = T0 + 22 * 60; S.seen.clear(); }
+  $("#clk").textContent = hm(S.t);
+  const k = Math.floor(S.t / 3);
+  if (k !== lastTick) { lastTick = k; renderQueue(); renderLadder(); }
+  if (M && !$("#v-operacao").hidden) drawMap(now);
+  requestAnimationFrame(loop);
+}
+
+/* mapa */
+const cv = $("#map"), cx = cv.getContext("2d");
+let W = 0, H = 0, DPR = 1, view = null, baseC = null, baseKey = "";
+const V = { s: 1, x: 0, y: 0 }, LY = { rede: true, bus: true, ev: true }, KY = 1.086;
+$("#layers").onclick = ev => { const b = ev.target.closest("[data-l]"); if (!b) return; LY[b.dataset.l] = !LY[b.dataset.l]; b.classList.toggle("on", LY[b.dataset.l]); baseKey = ""; };
+function proj(lon, lat) { return [lon - view.lon0, (view.lat0 - lat) * KY]; }
+function scr(lon, lat) { return [(lon - view.lon0) * V.s + V.x, (view.lat0 - lat) * KY * V.s + V.y]; }
+function resize() { const r = cv.getBoundingClientRect(); if (!r.width) return; DPR = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; baseKey = ""; if (M && !view) fit(); }
+addEventListener("resize", resize);
+function fit() {
+  const xs = [], ys = [];
+  for (const l of M.lines) for (let i = 0; i < l.length; i += 8) { xs.push(l[i]); ys.push(l[i + 1]); }
+  xs.sort((a, b) => a - b); ys.sort((a, b) => a - b);
+  const q = (a, f) => a[Math.floor(f * (a.length - 1))];
+  const minx = q(xs, .005), maxx = q(xs, .995), miny = q(ys, .005), maxy = q(ys, .995);
+  view = { lon0: minx, lat0: maxy };
+  const w = maxx - minx, h = (maxy - miny) * KY, sc = Math.min(W / w, H / h) * .94;
+  V.s = sc; V.x = (W - w * sc) / 2; V.y = (H - h * sc) / 2; baseKey = "";
+}
+function boxView(a, b, c, d, pad) { const w = (b - a), h = (d - c) * KY, s = Math.min(W / w, H / h) * pad, p = proj((a + b) / 2, (c + d) / 2); return { s, x: W / 2 - p[0] * s, y: H / 2 - p[1] * s }; }
+function intro() {
+  if (!BR || reduce) return;
+  const to = { s: V.s, x: V.x, y: V.y }, from = boxView(-74, -34.8, -33.8, 5.3, .95);
+  Object.assign(V, from); baseKey = ""; S.intro = true;
+  const t0 = performance.now() + 900, dur = 2600;
+  const wFrom = [(W / 2 - from.x) / from.s, (H / 2 - from.y) / from.s], wTo = [(W / 2 - to.x) / to.s, (H / 2 - to.y) / to.s];
+  const step = now => {
+    let k = Math.min(1, Math.max(0, (now - t0) / dur)); k = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    const s = Math.exp(Math.log(from.s) + (Math.log(to.s) - Math.log(from.s)) * k);
+    const wx = wFrom[0] + (wTo[0] - wFrom[0]) * k, wy = wFrom[1] + (wTo[1] - wFrom[1]) * k;
+    V.s = s; V.x = W / 2 - wx * s; V.y = H / 2 - wy * s;
+    if (k < 1) requestAnimationFrame(step); else { Object.assign(V, to); S.intro = false; }
+  };
+  requestAnimationFrame(step);
+}
+function drawInset() {
+  if (!BR) return;
+  const w = 112, h = 118, x0 = 12, y0 = H - h - 52;
+  if (y0 < 60 || W < 500) return;
+  cx.save(); cx.fillStyle = "rgba(255,255,255,.95)"; cx.strokeStyle = css("--line"); cx.lineWidth = 1; roundRect(x0, y0, w, h, 10); cx.fill(); cx.stroke(); cx.clip();
+  const sc = Math.min((w - 16) / 39.2, (h - 26) / (39.1 * KY)), ox = x0 + 8, oy = y0 + 20, P = (lon, lat) => [ox + (lon + 74) * sc, oy + (5.3 - lat) * KY * sc];
+  for (const u of BR.uf) { cx.fillStyle = u.c === "33" ? css("--rio") : "#E3DED3"; for (const r of u.r) { cx.beginPath(); for (let i = 0; i < r.length; i += 4) { const p = P(r[i], r[i + 1]); i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]); } cx.closePath(); cx.fill(); } }
+  const p = P(-43.4, -22.9); cx.beginPath(); cx.arc(p[0], p[1], 6, 0, 7); cx.strokeStyle = css("--crit"); cx.lineWidth = 2; cx.stroke();
+  cx.fillStyle = css("--muted"); cx.font = "500 10px Geist, system-ui, sans-serif"; cx.fillText("BRASIL · RIO", x0 + 8, y0 + 14);
+  cx.restore();
+}
+function roundRect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+function path(c, arr, close) { c.beginPath(); for (let i = 0; i < arr.length; i += 2) { const p = scr(arr[i], arr[i + 1]); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } if (close) c.closePath(); }
+function drawBase() {
+  const key = [W, H, V.s.toFixed(2), V.x.toFixed(1), V.y.toFixed(1), LY.rede, S.linha].join();
+  if (key === baseKey && baseC) return; baseKey = key;
+  baseC = baseC || document.createElement("canvas"); baseC.width = cv.width; baseC.height = cv.height;
+  const c = baseC.getContext("2d"); c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  c.fillStyle = css("--water"); c.fillRect(0, 0, W, H);
+  c.lineJoin = "round";
+  if (BR) {
+    for (const u of BR.uf) { c.fillStyle = u.c === "33" ? css("--land-rj") : css("--land-2"); for (const r of u.r) { path(c, r, true); c.fill(); } }
+    c.strokeStyle = "#fff"; c.lineWidth = 1.2; for (const u of BR.uf) for (const r of u.r) { path(c, r, true); c.stroke(); }
+    for (const m of BR.mun) { c.fillStyle = m.c === "3304557" ? css("--land") : css("--land-rj"); for (const r of m.r) { path(c, r, true); c.fill(); } }
+    if (V.s > 150) { c.strokeStyle = css("--border"); c.lineWidth = .8; c.setLineDash([3, 3]); for (const m of BR.mun) for (const r of m.r) { path(c, r, true); c.stroke(); } c.setLineDash([]); }
+  }
+  if (BASE) {
+    if (!BR) { c.fillStyle = css("--land"); for (const r of BASE.terra || []) { path(c, r, true); c.fill(); } }
+    c.fillStyle = css("--park"); c.strokeStyle = css("--park-edge"); c.lineWidth = .6; for (const r of BASE.verde || []) { path(c, r, true); c.fill(); c.stroke(); }
+    c.fillStyle = css("--water"); for (const r of BASE.agua || []) { path(c, r, true); c.fill(); }
+    if (BASE.vias) {
+      const zw = Math.max(1, Math.min(4, V.s / 600)); c.lineCap = c.lineJoin = "round";
+      c.strokeStyle = css("--road-edge"); c.lineWidth = zw + 1.2; for (const r of BASE.vias) { path(c, r); c.stroke(); }
+      c.strokeStyle = css("--road"); c.lineWidth = zw; for (const r of BASE.vias) { path(c, r); c.stroke(); }
+    }
+  }
+  if (LY.rede) {
+    c.strokeStyle = css("--net"); c.lineWidth = 1; c.lineJoin = "round"; c.beginPath();
+    for (const l of M.lines) for (let i = 0; i < l.length; i += 2) { const p = scr(l[i], l[i + 1]); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }
+    c.stroke();
+  }
+  if (S.linha) {
+    const idx = M.byServ[S.linha] || []; c.lineCap = c.lineJoin = "round";
+    c.strokeStyle = "#fff"; c.lineWidth = 7; for (const i of idx) { path(c, M.lines[i]); c.stroke(); }
+    c.strokeStyle = css("--rio"); c.lineWidth = 4; for (const i of idx) { path(c, M.lines[i]); c.stroke(); }
+  }
+}
+function busPos() {
+  const f = (S.t - M.t0) / M.passo, k = Math.max(0, Math.min(M.fr.length - 1, Math.floor(f))), a = Math.min(1, Math.max(0, f - k));
+  const A = M.fr[k], B = M.fr[Math.min(M.fr.length - 1, k + 1)], out = [];
+  for (const [id, p] of A) { const q = B.get(id); out.push([id, q ? p[0] + (q[0] - p[0]) * a : p[0], q ? p[1] + (q[1] - p[1]) * a : p[1]]); }
+  return out;
+}
+let evPts = [];
+function drawMap(now) {
+  if (!W) resize(); if (!W || !view) return;
+  drawBase();
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(baseC, 0, 0); cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const pos = busPos(), sel = [];
+  const rb = Math.max(1.6, Math.min(3.2, V.s / 700));
+  cx.fillStyle = css("--bus"); cx.globalAlpha = .75;
+  for (const [id, lon, lat] of pos) {
+    const p = scr(lon, lat); if (p[0] < -5 || p[1] < -5 || p[0] > W + 5 || p[1] > H + 5) continue;
+    if (S.linha && M.serv[id] === S.linha) { sel.push(p); continue; }
+    if (LY.bus) { cx.beginPath(); cx.arc(p[0], p[1], rb, 0, 7); cx.fill(); }
+  }
+  cx.globalAlpha = 1;
+  for (const p of sel) { cx.beginPath(); cx.arc(p[0], p[1], 5.5, 0, 7); cx.fillStyle = css("--rio"); cx.fill(); cx.lineWidth = 2; cx.strokeStyle = "#fff"; cx.stroke(); }
+  const cor = { "crítica": css("--crit"), "alta": css("--alta"), "média": css("--media"), "baixa": css("--baixa") };
+  evPts = [];
+  const vis = LY.ev ? visiveis().filter(e => e.lat != null && !S.decisoes[e.id_evento] && e.tipo !== "duplicado") : [];
+  for (const e of vis) {
+    const p = scr(e.lon, e.lat); evPts.push([p, e]);
+    const c = cor[e.gravidade], r0 = e.gravidade === "crítica" ? 6 : e.gravidade === "alta" ? 5 : 4;
+    if (e.gravidade === "crítica" && !reduce) { const ph = ((now / 1000 + (e.n_alertas % 7) * .3) % 1.8) / 1.8; cx.beginPath(); cx.arc(p[0], p[1], r0 + ph * 16, 0, 7); cx.strokeStyle = c; cx.globalAlpha = (1 - ph) * .7; cx.lineWidth = 1.5; cx.stroke(); cx.globalAlpha = 1; }
+    cx.beginPath(); cx.arc(p[0], p[1], r0, 0, 7); cx.fillStyle = c; cx.fill(); cx.lineWidth = 2; cx.strokeStyle = "#fff"; cx.stroke();
+  }
+  const se = D.eventos.find(e => e.id_evento === S.sel);
+  if (se && se.lat != null) { const p = scr(se.lon, se.lat); cx.beginPath(); cx.arc(p[0], p[1], 13, 0, 7); cx.strokeStyle = css("--fg"); cx.lineWidth = 2; cx.stroke(); }
+  if (!S.intro) drawInset();
+  posPop();
+  $("#k-bus").textContent = pos.length.toLocaleString("pt-BR");
+}
+function zoomAt(f, mx, my) { V.x = mx - (mx - V.x) * f; V.y = my - (my - V.y) * f; V.s *= f; }
+cv.addEventListener("wheel", e => { e.preventDefault(); const r = cv.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.18 : 1 / 1.18, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+let drag = null, moved = false;
+cv.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY, V.x, V.y]; moved = false; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", e => {
+  const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, tip = $("#tip");
+  if (drag) { const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true; V.x = drag[2] + dx; V.y = drag[3] + dy; tip.style.opacity = 0; return; }
+  if (!M) return;
+  const h = hitEv(mx, my), l = h ? null : hitLine(mx, my);
+  if (h) tip.textContent = `${h.servico} · ${h.rotulo}${h.sentido ? " · " + h.sentido : ""}`;
+  else if (l) { const L = D.linhas[l]; tip.textContent = `Linha ${l}${L && L.nome ? " · " + L.nome : ""}`; }
+  if (h || l) { tip.style.left = mx + "px"; tip.style.top = my + "px"; tip.style.opacity = 1; cv.style.cursor = "pointer"; } else { tip.style.opacity = 0; cv.style.cursor = ""; }
+});
+cv.addEventListener("pointerleave", () => $("#tip").style.opacity = 0);
+cv.addEventListener("pointerup", e => {
+  const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; drag = null;
+  if (moved || !M) return;
+  const h = hitEv(mx, my); if (h) { openCase(h.id_evento, false, true); popEvento(h); return; }
+  const l = hitLine(mx, my); if (l) { const [lo, la] = unproj(mx, my); S.linha = l; baseKey = ""; $("#hintmap").style.display = "none"; popLinha(l, lo, la); } else { closePop(); closeDrawer(); }
+});
+function hitEv(mx, my) { let best = null, bd = 220; for (const [p, e] of evPts) { const d = (p[0] - mx) ** 2 + (p[1] - my) ** 2; if (d < bd) { bd = d; best = e; } } return best; }
+function hitLine(mx, my) {
+  if (!LY.rede && !S.linha) return null;
+  let best = null, bd = 120;
+  for (let k = 0; k < M.lines.length; k++) {
+    const l = M.lines[k]; let px = 0, py = 0;
+    for (let i = 0; i < l.length; i += 2) {
+      const x = (l[i] - view.lon0) * V.s + V.x, y = (view.lat0 - l[i + 1]) * KY * V.s + V.y;
+      if (i) { const dx = x - px, dy = y - py, L2 = dx * dx + dy * dy; let t = L2 ? ((mx - px) * dx + (my - py) * dy) / L2 : 0; t = Math.max(0, Math.min(1, t)); const d = (px + t * dx - mx) ** 2 + (py + t * dy - my) ** 2; if (d < bd) { bd = d; best = M.rserv[k]; } }
+      px = x; py = y;
+    }
+  }
+  return best;
+}
+$("#zin").onclick = () => zoomAt(1.4, W / 2, H / 2);
+$("#zout").onclick = () => zoomAt(1 / 1.4, W / 2, H / 2);
+$("#zre").onclick = () => fit();
+function focusOn(lon, lat) { if (!view) return; V.s = Math.max(V.s, 5200); const p = proj(lon, lat); V.x = W * .45 - p[0] * V.s; V.y = H * .72 - p[1] * V.s; }
+function focusLine(serv) {
+  const idx = M.byServ[serv] || []; if (!idx.length || !view) return;
+  let a = 1e9, b = -1e9, c = 1e9, d = -1e9;
+  for (const i of idx) { const l = M.lines[i]; for (let j = 0; j < l.length; j += 2) { a = Math.min(a, l[j]); b = Math.max(b, l[j]); c = Math.min(c, l[j + 1]); d = Math.max(d, l[j + 1]); } }
+  const avail = Math.max(200, W - 420), sc = Math.min(avail / Math.max(1e-4, b - a), H / Math.max(1e-4, (d - c) * KY)) * .8;
+  V.s = sc; const p = proj((a + b) / 2, (c + d) / 2); V.x = avail / 2 - p[0] * V.s; V.y = H / 2 - p[1] * V.s;
+}
+
+/* pop-up no mapa */
+const POP = { lon: null, lat: null };
+function unproj(mx, my) { return [(mx - V.x) / V.s + view.lon0, view.lat0 - (my - V.y) / (KY * V.s)]; }
+function posPop() {
+  const el = $("#pop"); if (!el.classList.contains("on") || POP.lon == null || !view) return;
+  const x = (POP.lon - view.lon0) * V.s + V.x, y = (view.lat0 - POP.lat) * KY * V.s + V.y;
+  if (x < -20 || x > W + 20 || y < -20 || y > H + 20) { el.style.visibility = "hidden"; return; }
+  el.style.visibility = "";
+  const w = el.offsetWidth, h = el.offsetHeight, up = y - h - 16 > 8 || y > H / 2;
+  const left = Math.max(12, Math.min(W - w - 12, x - w / 2));
+  el.style.left = left + "px"; el.style.top = Math.max(8, Math.min(H - h - 8, up ? y - h - 16 : y + 16)) + "px";
+  el.classList.toggle("up", up); el.classList.toggle("down", !up);
+  el.style.setProperty("--ax", Math.max(18, Math.min(w - 18, x - left)) + "px");
+}
+function showPop(html, lon, lat) {
+  const el = $("#pop"); el.innerHTML = `<button class="px" data-pop="x" aria-label="Fechar">×</button>` + html;
+  POP.lon = lon; POP.lat = lat; el.classList.add("on"); $("#tip").style.opacity = 0; posPop();
+}
+function closePop() { $("#pop").classList.remove("on"); POP.lon = null; }
+function popEvento(e) {
+  const p = plano(e), dec = S.decisoes[e.id_evento], L = D.linhas[e.servico] || {};
+  showPop(`<div class="ph"><span class="lb">${esc(e.servico)}</span><span class="chip sevc g-${e.gravidade}">${e.gravidade}</span><span class="chip">${esc(e.operadora)}</span></div>
+    <h4>${esc(e.rotulo)}${e.sentido ? " · sentido " + esc(e.sentido) : ""}</h4>
+    <p>${esc(e.descricao)}</p>
+    <div class="pk"><div><small>Detectado</small><b>${hm(ts(e.detectado_em))}</b></div><div><small>Alertas</small><b>${e.n_alertas ?? "—"}</b></div><div><small>Espera a mais</small><b class="${(L.ewt || 0) > 5 ? "bad" : ""}">${L.ewt == null ? "—" : fmt(L.ewt) + " min"}</b></div></div>
+    <div class="diag">${p.diag}</div>
+    <div class="pa"><button class="btn sm pri" data-pop="caso">${dec ? "Ver caso" : "Decidir"}</button><button class="btn sm" data-pop="linha" data-s="${esc(e.servico)}">Ver linha</button></div>`, e.lon, e.lat);
+}
+function popLinha(serv, lon, lat) {
+  const L = D.linhas[serv] || {}, nbus = M ? busPos().filter(([id]) => M.serv[id] === serv).length : 0;
+  const pior = (L.sentidos || []).slice().sort((a, b) => (b.ewt_min || 0) - (a.ewt_min || 0))[0];
+  const nev = D.eventos.filter(e => e.servico === serv && ts(e.detectado_em) <= S.t).length;
+  showPop(`<div class="ph"><span class="lb">${esc(serv)}</span><span class="chip">${esc(L.operadora || "")}</span></div>
+    <h4>${esc(L.nome || "Linha " + serv)}</h4>
+    <div class="pk"><div><small>Espera a mais</small><b class="${(L.ewt || 0) > 5 ? "bad" : ""}">${L.ewt == null ? "—" : fmt(L.ewt) + " min"}</b></div><div><small>Ônibus agora</small><b>${nbus}</b></div><div><small>Eventos</small><b>${nev}</b></div></div>
+    ${pior ? `<p>Pior sentido: <b>${esc(pior.sentido)}</b>, espera de ${fmt(pior.espera_real_min)} min contra ${fmt(pior.espera_planejada_min)} planejados${pior.pontos < 10 ? " (poucos pontos medidos, leitura incerta)" : ""}.</p>` : `<p>Sem passagens suficientes para medir a espera nesta janela.</p>`}
+    <div class="pa"><button class="btn sm pri" data-pop="det" data-s="${esc(serv)}">Ver detalhe completo</button></div>`, lon, lat);
+}
+$("#pop").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-pop]"); if (!b) return; const k = b.dataset.pop;
+  if (k === "x") { closePop(); return; }
+  if (k === "caso") { closePop(); $(".lower").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }
+  if (k === "linha" || k === "det") { closePop(); openLinha(b.dataset.s); }
+});
+$("#pop").addEventListener("pointerdown", ev => ev.stopPropagation());
+
+/* detalhe de linha */
+const TIPO = { buraco: "intervalo anormal", comboio: "comboio", atraso: "atraso", parado: "parado", velocidade: "velocidade", duplicado: "duplicado", frota_abaixo: "baixa oferta" };
+function linhaHTML(serv, where) {
+  const L = D.linhas[serv];
+  if (!L) return `<div class="empty">Sem métricas para a linha ${esc(serv)} nesta janela.</div>`;
+  const evs = D.eventos.filter(e => e.servico === serv);
+  const nbus = M ? busPos().filter(([id]) => M.serv[id] === serv).length : 0;
+  const ntipo = Object.entries(L.eventos || {}).map(([k, v]) => `${v} ${TIPO[k] || k}`).join(" · ");
+  const dirs = (L.sentidos || []).map(s => {
+    const mx = Math.max(s.espera_real_min || 0, s.espera_planejada_min || 0, 1), low = (s.pontos || 0) < 10;
+    return `<div class="dir"><div class="t"><span>Sentido ${esc(s.sentido)}</span><span class="mono" style="color:${(s.ewt_min || 0) > 5 ? "var(--crit)" : "var(--fg)"}">${(s.ewt_min || 0) > 0 ? "+" : ""}${fmt(s.ewt_min)} min</span></div>
+      <div class="bars"><div class="bar real"><span>espera real</span><i><b style="width:${(s.espera_real_min || 0) / mx * 100}%"></b></i><span>${fmt(s.espera_real_min)} min</span></div>
+      <div class="bar"><span>planejada</span><i><b style="width:${(s.espera_planejada_min || 0) / mx * 100}%"></b></i><span>${fmt(s.espera_planejada_min)} min</span></div></div>
+      <div class="meta"><span>intervalo plan. ${fmt(s.intervalo_planejado_min, 0)} min</span><span>P95 real ${fmt(s.p95_intervalo_min, 0)} min</span><span style="color:${low ? "var(--alta)" : "inherit"}">${s.pontos} pontos medidos${low ? " · cobertura baixa" : ""}</span></div></div>`;
+  }).join("");
+  return `
+    <div class="mini">
+      <div><div class="eyebrow">Espera a mais (EWT)</div><div class="v ${(L.ewt || 0) > 5 ? "bad" : ""}">${L.ewt == null ? "—" : ((L.ewt > 0 ? "+" : "") + fmt(L.ewt) + " min")}</div></div>
+      <div><div class="eyebrow">Regularidade (IR)</div><div class="v">${fmt(L.ir, 2)}</div></div>
+      <div><div class="eyebrow">Ônibus agora</div><div class="v">${nbus}</div></div>
+      <div><div class="eyebrow">Veículos na janela</div><div class="v">${L.veic ?? "—"}</div></div>
+    </div>
+    ${L.ewt == null ? `<div class="warnline">Sem passagens suficientes para calcular a espera. Pode ser falta de GPS, não falta de ônibus.</div>` : ""}
+    ${(L.sentidos || []).some(s => s.pontos < 10) ? `<div class="warnline">Um sentido tem poucos pontos medidos. Trate o número como sinal para investigar, não como resultado.</div>` : ""}
+    ${serv === "721" && D.escada721 ? `<div><div class="eyebrow" style="margin-bottom:6px">Posição dos ônibus agora</div><svg class="ladder" data-w="${where}" viewBox="0 0 640 250"></svg></div>` : ""}
+    ${dirs ? `<div class="dirs">${dirs}</div>` : ""}
+    <div><div class="eyebrow" style="margin-bottom:6px">Eventos na janela${ntipo ? " · " + esc(ntipo) : ""}</div>
+    <div class="evlist">${evs.length ? evs.slice(0, 6).map(e => `<button data-ev="${e.id_evento}" class="g-${e.gravidade}"><span>${esc(e.rotulo)}${e.sentido ? " · " + esc(e.sentido) : ""}</span><span class="sv">${hm(ts(e.detectado_em))}</span></button>`).join("") : `<div style="font-size:12.5px;color:var(--muted)">Nenhum evento prioritário desta linha.</div>`}</div></div>`;
+}
+function linhaHead(serv) { const L = D.linhas[serv] || {}; return `<div class="ld-title"><span class="lb">${esc(serv)}</span><h3>${esc(L.nome || "Linha " + serv)}</h3></div><div class="ld-sub">${esc(L.operadora || "")}${L.viagens_plan ? " · " + fmt(L.viagens_plan, 0) + " viagens planejadas na janela" : ""}</div>`; }
+function openLinha(serv) {
+  S.linha = serv; baseKey = ""; $("#hintmap").style.display = "none";
+  $("#dr-h").innerHTML = linhaHead(serv);
+  $("#dr-b").innerHTML = linhaHTML(serv, "d") + `<a class="btn sm" href="#linhas" data-goto="${esc(serv)}">Abrir na aba Linhas</a>`;
+  closePop(); $("#drawer").classList.add("on"); focusLine(serv); renderLadder();
+}
+function closeDrawer() { $("#drawer").classList.remove("on"); S.linha = null; baseKey = ""; }
+$("#dr-x").onclick = closeDrawer;
+$("#drawer").addEventListener("click", ev => { const b = ev.target.closest("[data-ev]"); if (b) openCase(b.dataset.ev); const g = ev.target.closest("[data-goto]"); if (g) S.lsel = g.dataset.goto; });
+
+/* fila */
+const ORD = { "crítica": 0, "alta": 1, "média": 2, "baixa": 3 };
+function visiveis() { return D.eventos.filter(e => ts(e.detectado_em) <= S.t); }
+function renderQueue() {
+  const vis = visiveis(), op = vis.filter(e => e.tipo !== "duplicado"), abertos = op.filter(e => !S.decisoes[e.id_evento]);
+  const crit = abertos.filter(e => e.gravidade === "crítica").length;
+  $("#k-ev").textContent = op.length; $("#k-crit").textContent = crit; $("#tab-n").textContent = crit;
+  $("#n-todas").textContent = op.length; ["crítica", "alta"].forEach(g => $("#n-" + g).textContent = op.filter(e => e.gravidade === g).length);
+  $("#n-dado").textContent = vis.filter(e => e.tipo === "duplicado").length;
+  $("#q-c").textContent = `${abertos.length} abertos`;
+  const qt = ($("#qs").value || "").trim(), qo = $("#qop").value;
+  const lista = vis.filter(e => (!qt || e.servico.startsWith(qt)) && (!qo || e.operadora === qo))
+    .filter(e => S.filtro === "dado" ? e.tipo === "duplicado" : e.tipo !== "duplicado" && (S.filtro === "todas" || e.gravidade === S.filtro))
+    .sort((a, b) => (!!S.decisoes[a.id_evento] - !!S.decisoes[b.id_evento]) || ORD[a.gravidade] - ORD[b.gravidade] || ts(b.detectado_em) - ts(a.detectado_em));
+  const q = $("#queue"), key = lista.map(e => e.id_evento + (S.decisoes[e.id_evento] || "")).join() + S.sel + Math.floor(S.t / 60);
+  if (q.dataset.k === key) return; q.dataset.k = key;
+  if (!lista.length) { q.innerHTML = `<div class="empty">${vis.length ? "Nada nesta categoria." : "Nenhum evento ainda."}</div>`; return; }
+  q.innerHTML = lista.slice(0, 120).map(e => {
+    const novo = !S.seen.has(e.id_evento); S.seen.add(e.id_evento);
+    const idade = Math.max(0, Math.round((S.t - ts(e.detectado_em)) / 60)), dec = S.decisoes[e.id_evento];
+    return `<button class="ev g-${e.gravidade}${novo ? " novo" : ""}${dec ? " done" : ""}" role="option" aria-selected="${S.sel === e.id_evento}" data-id="${e.id_evento}">
+      <span class="lb">${esc(e.servico)}</span>
+      <span><span class="t1">${esc(e.rotulo)}${e.sentido ? " · " + esc(e.sentido) : ""}</span><span class="t2">${esc(e.operadora || "")} · ${e.n_alertas} alerta${e.n_alertas > 1 ? "s" : ""}${dec ? " · " + dec : ""}</span></span>
+      <span style="text-align:right"><span class="sv">${e.gravidade}</span><br><span class="age">há ${idade} min</span></span></button>`;
+  }).join("");
+}
+$("#queue").addEventListener("click", ev => { const b = ev.target.closest(".ev"); if (!b) return; openCase(b.dataset.id, true, true); const e = D.eventos.find(x => x.id_evento === b.dataset.id); if (e && e.lat != null) popEvento(e); });
+$("#filters").addEventListener("click", ev => { const b = ev.target.closest(".f"); if (!b) return; S.filtro = b.dataset.g; $$(".f").forEach(x => x.classList.toggle("on", x === b)); $("#queue").dataset.k = ""; renderQueue(); });
+["#qs", "#qop"].forEach(s => $(s).addEventListener("input", () => { $("#queue").dataset.k = ""; renderQueue(); }));
+
+/* agente (simulado) */
+const ROT = { frequencia_planejada: "Planejado", qualidade_gps: "Qualidade do GPS", historico_linha: "Histórico", headways: "Intervalos medidos", clausula_contrato: "Contrato", trajetoria: "Trajetória", candidatos_verificacao: "Veículos disponíveis" };
+function plano(e) {
+  const nums = (e.descricao.match(/Intervalo de (\d+) min/) || [])[1], plan = (e.descricao.match(/Planejado: (\d+) min/) || [])[1];
+  const L = D.linhas[e.servico] || {}, s = (L.sentidos || []).find(x => x.sentido === e.sentido);
+  const cob = s ? `${s.pontos} pontos medidos neste sentido${s.pontos < 10 ? " (cobertura baixa, leitura incerta)" : ""}` : "cobertura não calculada";
+  const recorr = e.servico === "721" ? "padrão parecido em 3 de 4 sábados no mesmo horário" : "sem recorrência marcante nos 3 sábados";
+  const base = [["frequencia_planejada", `um ônibus a cada ${plan ? plan + " min" : "intervalo da faixa horária"}`], ["qualidade_gps", `${e.veiculos.length} ônibus transmitindo no traçado · ${cob}`], ["historico_linha", recorr]];
+  if (e.tipo === "buraco") return { passos: [...base, ["headways", `${nums ? "até " + nums + " min sem ônibus" : "intervalo acima do limite"} em ${e.n_alertas} ponto${e.n_alertas > 1 ? "s" : ""}${nums && plan ? `, ${Math.round(nums / plan * 10) / 10}× o planejado` : ""}`], ["clausula_contrato", "afeta a Regularidade (IR) do IQT, como prévia"]],
+    diag: `Intervalo de ${nums || "?"} min contra ${plan || "?"} planejados no sentido ${e.sentido || "informado"}. Os veículos seguem transmitindo, então a hipótese mais provável é falha operacional. Falta a operadora confirmar.`,
+    reco: "avisar", acao: "Solicitar verificação à operadora", contrato: "Relacionado à <b>Regularidade (IR)</b> do IQT. Prévia para investigar, não apuração.",
+    texto: `Linha ${e.servico} sentido ${e.sentido || ""}: intervalos maiores que o normal agora (até ${nums || "?"} min). Considere outra opção.`.slice(0, 140) };
+  if (e.tipo === "duplicado") return { passos: [["qualidade_gps", "dois IDs juntos em 25 pontos, 18 s de diferença"], ["trajetoria", "trajetórias idênticas: provável um ônibus com dois rastreadores"]],
+    diag: "Não parece comboio. É qualidade do dado. Avisar o passageiro seria alarme falso.", reco: "nao", acao: "Registrar para o fornecedor de ITS", contrato: "Sem impacto operacional. Corrigir o cadastro do rastreador.", texto: "" };
+  if (e.tipo === "parado") return { passos: [["trajetoria", "deslocamento de 25 m em 8 min, fora de terminal"], ["qualidade_gps", "sinal ativo: não é perda de sinal"], ["candidatos_verificacao", "1 veículo parado no terminal (não confirma disponibilidade)"]],
+    diag: "Ônibus parado no meio do trajeto com GPS ativo. Pode ser quebra, retenção ou trânsito. Só a operadora confirma.", reco: "nao", acao: "Solicitar verificação à operadora", contrato: "Se for falha confirmada e não reportada, vira insumo para o <b>IQF</b>.", texto: "" };
+  if (e.tipo === "comboio") return { passos: [...base, ["headways", "dois veículos a menos de 60 s em 3 pontos seguidos"]],
+    diag: "Dois ônibus juntos deixam um buraco atrás. Antes de segurar um veículo, é preciso checar o intervalo à frente e atrás e quem está embarcado.", reco: "nao", acao: "Avaliar retenção com a operadora", contrato: "Comboio piora a <b>Regularidade (IR)</b> mesmo com a frota completa.", texto: "" };
+  return { passos: [...base, ["trajetoria", e.descricao.slice(0, 90)]],
+    diag: e.tipo === "velocidade" ? "Velocidade alta registrada pelo GPS. É anomalia para revisão, não infração: a unidade do campo e o limite da via não estão confirmados." : "Atraso acima do típico para o trecho.",
+    reco: "nao", acao: e.tipo === "velocidade" ? "Revisão manual" : "Nenhuma", contrato: e.tipo === "velocidade" ? "Não mede o <b>IIT</b>. Serve só como pista." : "Acompanhar se repetir.", texto: "" };
+}
+function openCase(id, pan, stay) {
+  S.sel = id; $("#queue").dataset.k = ""; renderQueue();
+  const e = D.eventos.find(x => x.id_evento === id); if (!e) return;
+  const p = plano(e), dec = S.decisoes[id];
+  if (pan && e.lat != null) focusOn(e.lon, e.lat);
+  if (S.booted && !stay) setTimeout(() => $(".lower").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }), 30);
+  const idade = Math.max(0, Math.round((S.t - ts(e.atualizado_em)) / 60));
+  $("#case").innerHTML = `
+    <div class="col">
+      <div class="chips"><span class="lb">${esc(e.servico)}</span><span class="chip sevc g-${e.gravidade}">${e.gravidade}</span><span class="chip">${esc(e.operadora)}</span><button class="chip" data-linha="${esc(e.servico)}" style="cursor:pointer">ver linha no mapa</button></div>
+      <h3>${esc(e.rotulo)}${e.sentido ? " · sentido " + esc(e.sentido) : ""}</h3>
+      <div class="facts">
+        <div><div class="eyebrow">Detectado</div><div class="v">${hm(ts(e.detectado_em))}</div></div>
+        <div><div class="eyebrow">Última evidência</div><div class="v">${S.t >= ts(e.atualizado_em) ? "há " + idade + " min" : hm(ts(e.atualizado_em))}</div></div>
+        <div><div class="eyebrow">Alertas</div><div class="v">${e.n_alertas}</div></div>
+        <div><div class="eyebrow">Veículos</div><div class="v">${e.veiculos.length}</div></div>
+      </div>
+      <div class="quote">${esc(e.descricao)}<small>${esc(e.evidencia)}</small></div>
+      <div class="life" id="life"></div>
+    </div>
+    <div class="col">
+      <div class="agent">
+        <div class="ah"><span class="spark"><svg width="10" height="10" viewBox="0 0 24 24"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z" fill="#fff"/></svg></span><b>O que o agente encontrou</b><span class="chip">simulada no protótipo</span></div>
+        <ol class="steps" id="steps">${p.passos.map(([f, r]) => `<li><span class="ck"></span><span><span class="k">${ROT[f] || f}</span><span class="r">${esc(r.charAt(0).toUpperCase() + r.slice(1))}</span></span></li>`).join("")}</ol>
+        <div class="verdict" id="verdict" hidden>
+          <div class="diag">${esc(p.diag)}</div>
+          <div class="recos"><span class="reco ${p.reco === "avisar" ? "av" : "nao"}">${p.reco === "avisar" ? "Avisar passageiros" : "Não avisar"}</span><span class="act">${p.acao}</span></div>
+          <div class="contract">${p.contrato}</div>
+          ${p.reco === "avisar" ? `<div class="lbl"><label for="txt">Texto do aviso · linha ${esc(e.servico)}, sentido ${esc(e.sentido)}</label><span class="mono" id="cnt"></span></div><textarea id="txt" maxlength="140">${esc(p.texto)}</textarea>` : ""}
+          <div id="dz"></div>
+        </div>
+      </div>
+    </div>`;
+  renderDz(e, p); renderLife(e);
+  const lis = $$("#steps li"), fast = !!dec || reduce;
+  lis.forEach((li, i) => setTimeout(() => { if (S.sel !== id) return; li.classList.add("in", "run"); setTimeout(() => { li.classList.remove("run"); li.classList.add("done"); }, fast ? 0 : 320); }, fast ? 0 : 400 * i));
+  setTimeout(() => { const v = $("#verdict"); if (v && S.sel === id) v.hidden = false; }, fast ? 0 : 400 * lis.length + 200);
+  const ta = $("#txt"); if (ta) { const u = () => $("#cnt").textContent = ta.value.length + "/140"; ta.oninput = u; u(); }
+  $("#case").onclick = ev => {
+    const b = ev.target.closest("[data-d]"); if (b) decide(e, p, b.dataset.d);
+    const c = ev.target.closest("[data-step]"); if (c) step(e, p, c.dataset.step);
+    const l = ev.target.closest("[data-linha]"); if (l) { openLinha(l.dataset.linha); $(".mapcard").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); }
+  };
+}
+function renderLife(e) {
+  const el = $("#life"); if (!el) return;
+  const st = S.decisoes[e.id_evento], x = S.estado[e.id_evento] || {};
+  const steps = [["Detectado", hm(ts(e.detectado_em)), true], ["Triado", "agente", true], ["Decidido", st || "aguardando", !!st], ["Operadora", x.conf ? "confirmou " + hm(x.conf) : (st && st !== "rejeitou" ? "acionada" : "—"), !!x.conf], ["Encerrado", x.fim ? hm(x.fim) : "—", !!x.fim]];
+  const cur = steps.findIndex(s => !s[2]);
+  el.innerHTML = steps.map(([n, v, ok], i) => `<div class="${ok ? "ok" : i === cur ? "now" : ""}"><b>${n}</b>${esc(v)}</div>`).join("");
+}
+function renderDz(e, p) {
+  const dz = $("#dz"); if (!dz) return;
+  const st = S.decisoes[e.id_evento], x = S.estado[e.id_evento] || {};
+  if (!st) { dz.innerHTML = `<div class="decide"><button class="btn pri" data-d="aceitou">${p.reco === "avisar" ? "Aprovar e avisar" : "Aprovar recomendação"}</button><button class="btn" data-d="ajustou">Ajustar e aprovar</button><button class="btn" data-d="rejeitou">Rejeitar</button></div>`; return; }
+  if (st === "rejeitou") { dz.innerHTML = `<div class="decided rej">Rejeitado. Nenhum aviso enviado e nenhuma ação registrada.</div>`; return; }
+  if (!x.conf) { dz.innerHTML = `<div class="decided"><span>Aprovado. ${p.reco === "avisar" ? "Aviso publicado. " : ""}Aguardando a operadora confirmar a ação.</span><button class="btn sm" data-step="conf">Registrar confirmação</button></div>`; return; }
+  if (!x.fim) { dz.innerHTML = `<div class="decided"><span>Operadora confirmou às ${hm(x.conf)}. Acompanhe a recuperação do intervalo.</span><button class="btn sm" data-step="fim">${p.reco === "avisar" ? "Encerrar aviso" : "Encerrar caso"}</button></div>`; return; }
+  dz.innerHTML = `<div class="decided rej">Encerrado às ${hm(x.fim)}. Melhora observada não prova que a ação causou a melhora.</div>`;
+}
+function decide(e, p, d) {
+  S.decisoes[e.id_evento] = d;
+  if (d !== "rejeitou" && p.reco === "avisar") {
+    const txt = ($("#txt") || {}).value || p.texto;
+    S.avisos.unshift({ id: e.id_evento, servico: e.servico, sentido: e.sentido, texto: txt, t: S.t });
+    S.linhaP = e.servico;
+    S.wa.push({ me: false, t: S.t, txt: `Aviso publicado.\nLinha ${e.servico} · sentido ${e.sentido}\n"${txt}"` });
+    toast(`Aviso enviado sozinho a quem usa a linha ${e.servico}, sentido ${e.sentido}, neste horário`);
+  } else toast(d === "rejeitou" ? "Rejeitado. Nada foi enviado." : "Decisão registrada");
+  updDec(); renderDz(e, p); renderLife(e); $("#queue").dataset.k = ""; renderQueue();
+}
+function step(e, p, s) {
+  const x = (S.estado[e.id_evento] = S.estado[e.id_evento] || {});
+  if (s === "conf") { x.conf = S.t; toast("Confirmação da operadora registrada"); }
+  if (s === "fim") { x.fim = S.t; const a = S.avisos.find(a => a.id === e.id_evento); if (a) { a.fim = S.t; S.wa.push({ me: false, t: S.t, txt: `Aviso da linha ${e.servico} encerrado.` }); } toast("Caso encerrado"); }
+  renderDz(e, p); renderLife(e);
+}
+function updDec() { const n = Object.values(S.decisoes); $("#k-dec").textContent = n.length; $("#k-dec-s").textContent = n.length ? `${n.filter(x => x !== "rejeitou").length} aprovadas · ${n.filter(x => x === "rejeitou").length} rejeitadas` : "nenhuma ainda"; }
+
+/* escada 721 */
+function renderLadder() {
+  const E = D && D.escada721, svgs = $$("svg.ladder"); if (!E || !svgs.length) return;
+  const ids = Object.keys(E.shapes), x0 = 16, x1 = 624, Y = [80, 196];
+  const fi = Math.max(0, Math.min(E.shapes[ids[0]].frames.length - 1, Math.floor((S.t - E.t0) / E.passo_s)));
+  let svg = "";
+  ids.sort(a => E.shapes[a].destino.includes("Vila") ? -1 : 1).forEach((s, k) => {
+    const sh = E.shapes[s], y = Y[k], fr = sh.frames[fi] || [], X = d => x0 + d * (x1 - x0);
+    const pos = fr.map(v => v[1]).sort((a, b) => a - b), pts = [0, ...pos, 1];
+    svg += `<text class="dir" x="${x0}" y="${y - 32}">Sentido ${esc(sh.destino)}</text><text class="cnt" x="${x1}" y="${y - 32}" text-anchor="end">${fr.length} ônibus</text><line class="rail" x1="${x0}" y1="${y}" x2="${x1}" y2="${y}"/>`;
+    for (let i = 1; i < pts.length; i++) if (pts[i] - pts[i - 1] > .25) { const a = X(pts[i - 1]), b = X(pts[i]); svg += `<line class="gap" x1="${a + 8}" y1="${y}" x2="${b - 8}" y2="${y}"/><text class="gaplbl" x="${(a + b) / 2}" y="${y - 10}" text-anchor="middle">${Math.round((pts[i] - pts[i - 1]) * 100)}% do trajeto sem ônibus</text>`; }
+    sh.pontos.forEach((p, i) => { if (i % 3 === 0) svg += `<circle class="stop" cx="${X(p.d)}" cy="${y}" r="2.2"/>`; });
+    const a = sh.pontos[0], b = sh.pontos[sh.pontos.length - 1];
+    if (a) svg += `<text x="${x0}" y="${y + 22}">${esc(a.nome.split("::")[0].trim().slice(0, 32))}</text>`;
+    if (b) svg += `<text x="${x1}" y="${y + 22}" text-anchor="end">${esc(b.nome.split("::")[0].trim().slice(0, 32))}</text>`;
+    fr.forEach(([vid, d]) => svg += `<circle class="bus" cx="${X(d)}" cy="${y}" r="7"><title>${esc(vid)}</title></circle>`);
+  });
+  svgs.forEach(el => el.innerHTML = svg);
+}
+
+/* linhas */
+function renderLinhas() {
+  const q = ($("#ls").value || "").trim().toLowerCase(), o = $("#lop").value;
+  const rows = Object.entries(D.linhas).filter(([s, L]) => L.operadora !== "MOBI-Rio" && (!o || L.operadora === o) && (!q || s.toLowerCase().startsWith(q) || (L.nome || "").toLowerCase().includes(q)))
+    .sort((a, b) => (b[1].ewt ?? -99) - (a[1].ewt ?? -99));
+  const mx = Math.max(...rows.map(r => r[1].ewt || 0), 1);
+  $("#ltab").innerHTML = rows.slice(0, 200).map(([s, L]) => {
+    const nev = Object.values(L.eventos || {}).reduce((a, b) => a + b, 0), low = (L.sentidos || []).some(x => x.pontos < 10);
+    return `<tr data-l="${esc(s)}" class="${S.lsel === s ? "sel" : ""}"><td><span class="lb">${esc(s)}</span></td><td style="max-width:240px">${esc(L.nome)}${low ? '<span class="cov"> · cobertura baixa</span>' : ""}</td><td>${esc(L.operadora)}</td>
+      <td class="n">${L.ewt == null ? "—" : `<span class="hb">${L.ewt > 0 ? `<i style="width:${L.ewt / mx * 60}px"></i>` : ""}${L.ewt > 0 ? "+" : ""}${fmt(L.ewt)}</span>`}</td><td class="n">${fmt(L.ir, 2)}</td><td class="n">${nev}</td></tr>`;
+  }).join("");
+  if (S.lsel) showLinhaPanel(S.lsel);
+}
+function showLinhaPanel(s) { S.lsel = s; $("#ldp").innerHTML = `<div>${linhaHead(s)}</div>` + linhaHTML(s, "p") + `<button class="btn sm" data-map="${esc(s)}">Ver no mapa</button>`; $$("#ltab tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.l === s)); renderLadder(); }
+$("#ltab").addEventListener("click", ev => { const tr = ev.target.closest("tr[data-l]"); if (tr) showLinhaPanel(tr.dataset.l); });
+["#ls", "#lop"].forEach(s => $(s).addEventListener("input", renderLinhas));
+$("#ldp").addEventListener("click", ev => {
+  const m = ev.target.closest("[data-map]"); if (m) { location.hash = "operacao"; setTimeout(() => { resize(); openLinha(m.dataset.map); }, 80); }
+  const b = ev.target.closest("[data-ev]"); if (b) { location.hash = "operacao"; setTimeout(() => { resize(); openCase(b.dataset.ev, true); }, 80); }
+});
+
+/* operadoras */
+function renderOps() {
+  const ops = ["Internorte", "Transcarioca", "Santa Cruz", "Intersul"].map(n => ({ n, ...D.operadoras[n] })), max = .2, rede = .085;
+  $("#ops").innerHTML = ops.map((o, i) => `
+    <div class="card op ${i === 0 ? "worst" : ""}">
+      <div class="chips" style="justify-content:space-between"><h3>${o.n}</h3>${i === 0 ? '<span class="chip sevc g-crítica">maior irregularidade</span>' : ""}</div>
+      <div><div class="eyebrow">IR mediano das linhas</div><div class="big">${fmt(o.ir_cv_mediano, 3)}</div></div>
+      <div class="track" title="traço azul: mediana da rede, 0,085"><b style="width:${o.ir_cv_mediano / max * 100}%"></b><i style="left:${rede / max * 100}%"></i></div>
+      <div class="row"><span>EWT mediano</span><b>${o.ewt_mediano_min > 0 ? "+" : ""}${fmt(o.ewt_mediano_min)} min</b></div>
+      <div class="row"><span>Eventos · linhas</span><b>${o.eventos} · ${o.linhas}</b></div>
+      <button class="btn sm" data-op="${o.n}">Gerar dossiê</button>
+    </div>`).join("");
+  $("#ops").onclick = ev => { const b = ev.target.closest("[data-op]"); if (b) dossie(b.dataset.op); };
+  const w = D.piores.slice(0, 10), mx = Math.max(...w.map(l => l.ewt_min));
+  $("#worst").innerHTML = w.map(l => {
+    const s = (l.sentidos || []).slice().sort((a, b) => (b.ewt_min || 0) - (a.ewt_min || 0))[0] || {};
+    return `<tr data-l="${esc(l.servico)}"><td><span class="lb">${esc(l.servico)}</span></td><td>${esc(l.operadora)}</td><td>${esc(s.sentido || "—")}${s.pontos < 10 ? '<span class="cov"> · ' + s.pontos + " pts</span>" : ""}</td><td class="n">${fmt(s.espera_real_min)} / ${fmt(s.espera_planejada_min)}</td><td class="n"><span class="hb"><i style="width:${l.ewt_min / mx * 70}px"></i>+${fmt(l.ewt_min)}</span></td></tr>`;
+  }).join("");
+  $("#worst").onclick = ev => { const tr = ev.target.closest("tr[data-l]"); if (tr) { S.lsel = tr.dataset.l; location.hash = "linhas"; } };
+}
+function dossie(n) {
+  const o = D.operadoras[n], linhas = D.piores.filter(l => l.operadora === n).slice(0, 4), el = $("#dossie");
+  el.hidden = false;
+  el.innerHTML = `<span class="eyebrow">Dossiê · prévia de 03/01, 10h às 11h10</span><h3 style="font-size:20px">${n}</h3>
+    <ul><li>IR mediano das linhas <b>${fmt(o.ir_cv_mediano, 3)}</b>, contra <b>0,085</b> da rede (aproximação do IR do IQT).</li>
+    <li>EWT mediano <b>${o.ewt_mediano_min > 0 ? "+" : ""}${fmt(o.ewt_mediano_min)} min</b>; ${o.eventos} eventos na janela.</li>
+    <li>Linhas a verificar: ${linhas.map(l => `<b>${l.servico}</b> (EWT +${fmt(l.ewt_min)} min)`).join(", ") || "nenhuma entre as piores"}.</li>
+    <li>Limites: passagens reconstruídas do GPS, sem dado de demanda; não reconciliado com a apuração SMTR.</li></ul>
+    <div class="chips"><span class="chip" style="color:#8A5A00">Para conversa com a concessionária. Não é apuração nem laudo.</span><button class="btn sm" id="dx">Fechar</button></div>`;
+  $("#dx").onclick = () => el.hidden = true;
+  el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+}
+
+/* avisos */
+function publico(a) { let h = 0; for (const c of a.servico + a.sentido) h = (h * 31 + c.charCodeAt(0)) % 997; return 180 + h * 3; }
+function renderQR() {
+  const el = $("#qrbox"); if (!el || el.dataset.ok) return;
+  try { new QRCode(el, { text: "https://claude.ai/artifact/RQj3mQaCiEzvFwdKXPSkVc#avisos", width: 132, height: 132, colorDark: "#0E1116", colorLight: "#FFFFFF" }); el.dataset.ok = 1; }
+  catch (_) { el.innerHTML = '<span style="font-size:12px;color:var(--muted)">QR indisponível</span>'; }
+}
+function renderAvisos() {
+  renderQR();
+  const L = D.linhas[S.linhaP] || {}, s721 = S.linhaP === "721";
+  $("#prot").innerHTML = `<span class="eyebrow">Sua rotina · aprendida das suas viagens</span><b>${esc(S.linhaP)} · ${esc(L.nome || "")}</b><span>${s721 ? "Você costuma embarcar no ponto Palmital, sentido Vila Cruzeiro, por volta das 10h." : "Você usa esta linha em dias de semana e aos sábados de manhã."}</span>`;
+  $("#alist").innerHTML = S.avisos.length ? S.avisos.map(a => `<div class="card aitem"><div class="hd"><div class="chips"><span class="lb">${esc(a.servico)}</span><b>Sentido ${esc(a.sentido)}</b></div><span class="chip ${a.fim ? "" : "sevc g-crítica"}">${a.fim ? "encerrado " + hm(a.fim) : "ativo"}</span></div><p>${esc(a.texto)}</p><div class="ft"><span>enviado ${hm(a.t)}</span><span>vale até normalizar ou ser encerrado</span><span>enviado sozinho a ~${publico(a)} pessoas que usam a linha neste sentido e horário (estimativa simulada)</span></div></div>`).join("")
+    : `<div class="card aitem"><b>Nenhum aviso publicado ainda</b><p style="color:var(--muted)">Aprove um aviso na aba Operação (por exemplo, o intervalo anormal da 721, sentido Vila Cruzeiro) e ele aparece aqui e no celular do passageiro.</p><a class="btn sm" href="#operacao">Ir para Operação</a></div>`;
+  const linhas = [...new Set(["721", ...S.avisos.map(a => a.servico), "917"])].slice(0, 5);
+  $("#psel").innerHTML = linhas.map(l => `<button class="${l === S.linhaP ? "on" : ""}" data-l="${l}">${l}</button>`).join("");
+  $("#psel").onclick = ev => { const b = ev.target.closest("[data-l]"); if (b) { S.linhaP = b.dataset.l; renderAvisos(); } };
+  const av = S.avisos.filter(a => a.servico === S.linhaP && !a.fim);
+  $("#pav").innerHTML = av.length ? av.map(a => `<div class="notice" style="border-left:3px solid var(--crit)"><div class="hd"><span>LINHA ${esc(a.servico)} · ${esc(a.sentido).toUpperCase()}</span><span>${hm(a.t)}</span></div><b>Intervalo maior que o normal</b><p>${esc(a.texto)}</p></div>`).join("")
+    : `<div class="notice"><div class="hd"><span>LINHA ${S.linhaP}</span><span>agora</span></div><b>Tudo normal na sua rotina</b><p>Se algo acontecer nesta linha no seu horário, você recebe aqui sem precisar procurar.</p></div>`;
+  const crit = visiveis().filter(e => e.gravidade === "crítica" && !S.decisoes[e.id_evento])[0];
+  const msgs = [{ me: false, txt: "Bom dia. Aviso aqui só os casos críticos, com histórico e evidência.", t: T0 }];
+  if (crit) msgs.push({ me: false, t: ts(crit.detectado_em), txt: `🔴 Linha ${crit.servico} sentido ${crit.sentido}\n${crit.descricao.split(".")[0]}.\nSugestão: solicitar verificação à ${crit.operadora}.\n\n1 aprovar aviso · 2 evidência · 3 ignorar` });
+  $("#wa").innerHTML = [...msgs, ...S.wa].map(m => `<div class="msg ${m.me ? "me" : ""}">${esc(m.txt)}<small>${hm(m.t)}</small></div>`).join("") + `<div class="simt">simulação · nenhuma mensagem real é enviada</div>`;
+  $(".wa-k").onclick = ev => {
+    const b = ev.target.closest("[data-k]"); if (!b) return;
+    const c = visiveis().filter(e => e.gravidade === "crítica" && !S.decisoes[e.id_evento])[0];
+    if (!c) { toast("Nenhum caso crítico aberto agora"); return; }
+    S.wa.push({ me: true, t: S.t, txt: b.dataset.k });
+    if (b.dataset.k === "2") S.wa.push({ me: false, t: S.t, txt: c.evidencia });
+    else {
+      const p = plano(c); S.decisoes[c.id_evento] = b.dataset.k === "1" ? "aceitou" : "rejeitou";
+      if (b.dataset.k === "1" && p.reco === "avisar") { S.avisos.unshift({ id: c.id_evento, servico: c.servico, sentido: c.sentido, texto: p.texto, t: S.t }); S.linhaP = c.servico; S.wa.push({ me: false, t: S.t, txt: `Aprovado. Aviso publicado para a linha ${c.servico}, sentido ${c.sentido}.` }); }
+      else S.wa.push({ me: false, t: S.t, txt: "Ok, ignorado. Nada foi enviado." });
+      updDec(); $("#queue").dataset.k = "";
+    }
+    renderAvisos();
+  };
+}
+
+/* ---------- chat de IA ---------- */
+const CH = { hist: [], busy: false, ctrl: null, ai: undefined, noted: false, last: null };
+const chatB = $("#chat-b");
+function md(t) {
+  const lines = esc(String(t || "").replace(/—/g, ",")).split("\n");
+  let out = "", ul = false;
+  for (let ln of lines) {
+    ln = ln.replace(/^#+\s*/, "").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+      .replace(/\b([Ll]inhas?|[Ll]inha)\s+(\d{3,4}[A-Z]?)\b/g, (m, w, n) => D.linhas[n] ? `${w} <button class="lk" data-l="${n}">${n}</button>` : m);
+    const li = ln.match(/^\s*[-•*]\s+(.*)/);
+    if (li) { if (!ul) { out += "<ul>"; ul = true; } out += `<li>${li[1]}</li>`; continue; }
+    if (ul) { out += "</ul>"; ul = false; }
+    if (ln.trim()) out += `<p>${ln}</p>`;
+  }
+  return out + (ul ? "</ul>" : "");
+}
+function cmsg(cls, text, before) {
+  const d = document.createElement("div"); d.className = "cm " + cls;
+  if (cls.startsWith("bot")) d.innerHTML = md(text); else d.textContent = text;
+  before ? chatB.insertBefore(d, before) : chatB.appendChild(d); chatB.scrollTop = chatB.scrollHeight; return d;
+}
+function chips(list) {
+  const q = $("#chat-q"); q.innerHTML = "";
+  for (const t of list.slice(0, 4)) { const b = document.createElement("button"); b.type = "button"; b.textContent = t; q.appendChild(b); }
+}
+function sugestoes() {
+  const e = D.eventos.find(x => x.id_evento === S.sel), L = CH.last;
+  const out = [];
+  if (L) out.push(`Mostrar a ${L} no mapa`, `Por que a ${L} está assim?`);
+  if (e) out.push("Explique este caso", "O que você recomenda fazer?");
+  out.push("O que está mais crítico agora?", "Qual operadora está pior?", "Quais avisos devo aprovar?");
+  return [...new Set(out)];
+}
+function boasVindas() {
+  const e = D.eventos.find(x => x.id_evento === S.sel);
+  const c = visiveis().filter(x => x.gravidade === "crítica" && !S.decisoes[x.id_evento]).length;
+  cmsg("bot", `Oi! Sou o assistente do Rio Integra. Agora (${hm(S.t)}) há **${c} eventos críticos** esperando decisão.${e ? ` Você está com o caso da linha ${e.servico} aberto; posso explicar ou recomendar o próximo passo.` : ""} Pergunte o que quiser sobre linhas, operadoras ou avisos.`);
+  chips(sugestoes());
+}
+$("#fab").onclick = () => { const c = $("#chat"); c.classList.toggle("on"); if (c.classList.contains("on")) { if (!chatB.children.length) boasVindas(); else chips(sugestoes()); setTimeout(() => $("#chat-i").focus(), 50); } };
+$("#chat-x").onclick = () => $("#chat").classList.remove("on");
+$("#chat-big").onclick = () => $("#chat").classList.toggle("big");
+$("#chat-new").onclick = () => { if (CH.ctrl) CH.ctrl.abort(); CH.hist = []; CH.last = null; chatB.innerHTML = ""; boasVindas(); };
+$("#chat-q").onclick = ev => { const b = ev.target.closest("button"); if (b) ask(b.textContent); };
+$("#chat-f").onsubmit = ev => { ev.preventDefault(); if (CH.busy) { if (CH.ctrl) CH.ctrl.abort(); return; } const v = $("#chat-i").value.trim(); if (v) { $("#chat-i").value = ""; ask(v); } };
+chatB.addEventListener("click", ev => { const b = ev.target.closest(".lk"); if (b) irLinha(b.dataset.l); });
+function irMapa(fn) { if (location.hash !== "#operacao") location.hash = "operacao"; setTimeout(() => { resize(); fn(); $(".mapcard").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); }, 80); }
+function irLinha(n) { irMapa(() => openLinha(n)); }
+function contexto() {
+  const ab = visiveis().filter(e => e.tipo !== "duplicado" && !S.decisoes[e.id_evento]).sort((a, b) => ORD[a.gravidade] - ORD[b.gravidade]).slice(0, 15)
+    .map(e => `- [${e.id_evento}] linha ${e.servico} (${e.operadora}) ${e.rotulo}, sentido ${e.sentido || "?"}, ${e.gravidade}, detectado ${hm(ts(e.detectado_em))}, ${e.n_alertas ?? "?"} alertas: ${e.descricao}`).join("\n");
+  const pi = D.piores.slice(0, 10).map(l => { const s = (l.sentidos || []).slice().sort((a, b) => (b.ewt_min || 0) - (a.ewt_min || 0))[0] || {}; return `- linha ${l.servico} (${l.operadora}): EWT +${fmt(l.ewt_min)} min; pior sentido ${s.sentido || "?"}, espera ${fmt(s.espera_real_min)} contra ${fmt(s.espera_planejada_min)} planejados, ${s.pontos ?? "?"} pontos medidos`; }).join("\n");
+  const op = Object.entries(D.operadoras).filter(([n]) => n !== "MOBI-Rio").map(([n, o]) => `- ${n}: IR mediano ${fmt(o.ir_cv_mediano, 3)}, EWT mediano ${fmt(o.ewt_mediano_min)} min, ${o.eventos} eventos, ${o.linhas} linhas`).join("\n");
+  const se = D.eventos.find(e => e.id_evento === S.sel);
+  const caso = se ? `Caso aberto na tela: [${se.id_evento}] linha ${se.servico} (${se.operadora}), ${se.rotulo}, sentido ${se.sentido}. ${se.descricao} Evidência: ${se.evidencia}. Diagnóstico do agente: ${plano(se).diag} Decisão: ${S.decisoes[se.id_evento] || "pendente"}.` : "Nenhum caso aberto.";
+  const av = S.avisos.length ? S.avisos.map(a => `- linha ${a.servico} sentido ${a.sentido}: ${a.fim ? "encerrado" : "ativo"}`).join("\n") : "nenhum";
+  const dec = Object.keys(S.decisoes).length;
+  return `Horário do replay: ${hm(S.t)} do sábado A (GPS real da frota de ônibus do Rio, janela 10h às 11h10). Decisões tomadas pelo gestor: ${dec}.
+Rede: IR mediano 0,085; 18 linhas com EWT acima de 5 min.
+Eventos abertos sem decisão (mais graves primeiro, id entre colchetes):
+${ab || "nenhum"}
+Linhas com maior espera a mais (EWT):
+${pi}
+Operadoras:
+${op}
+${caso}
+Avisos ao passageiro: ${av}`;
+}
+const REGRAS = `Você é o assistente do Rio Integra, ferramenta de apoio ao gestor do contrato de ônibus no CCO do Rio.
+Como responder:
+- Português do Brasil, linguagem simples, sem travessão.
+- Comece pela resposta direta em uma frase. Depois, no máximo 4 itens curtos com "-" se precisar listar.
+- Ao citar uma linha, escreva "linha 721" (vira um atalho clicável).
+- Use só números do contexto ou das ferramentas, sempre com unidade. Se o dado não existir, diga que não está disponível.
+- Quando fizer sentido, termine com o próximo passo sugerido ao gestor (aprovar aviso, pedir verificação à operadora, acompanhar).
+- Você não aprova, não envia e não decide nada: quem decide é o gestor.
+Conceitos: EWT = minutos a mais de espera do passageiro em relação ao planejado. IR = irregularidade dos intervalos (menor é melhor). Indicadores são prévia aproximada, não apuração oficial do IQT. Parado é suspeita de quebra, não quebra confirmada. Velocidade alta é anomalia, não infração. Menos de 10 pontos medidos = leitura incerta.
+Ferramentas: dados_linha para detalhes de uma linha; listar_eventos para filtrar eventos; dados_operadora para uma operadora; abrir_no_mapa quando a pessoa pedir para ver ou mostrar algo.`;
+function nota(t) { if (CH.out) cmsg("tool", t, CH.out); }
+const TOOLS = [
+  { name: "dados_linha", description: "Métricas de uma linha: nome, operadora, EWT, IR, veículos, espera por sentido com pontos medidos e eventos até agora.", inputSchema: { type: "object", properties: { servico: { type: "string", description: "número da linha, ex.: 721" } }, required: ["servico"] },
+    execute: ({ servico }) => { const n = String(servico); const L = D.linhas[n]; nota(`consultou a linha ${n}`); if (!L) throw new Error("linha não encontrada"); CH.last = n; const evs = D.eventos.filter(e => e.servico === n && ts(e.detectado_em) <= S.t).slice(0, 8).map(e => ({ id: e.id_evento, tipo: e.rotulo, sentido: e.sentido, gravidade: e.gravidade, hora: hm(ts(e.detectado_em)), decisao: S.decisoes[e.id_evento] || "pendente" })); return { ...L, eventos_ate_agora: evs }; } },
+  { name: "listar_eventos", description: "Lista eventos já detectados no replay, com filtros opcionais.", inputSchema: { type: "object", properties: { operadora: { type: "string" }, gravidade: { type: "string", enum: ["crítica", "alta", "média", "baixa"] }, tipo: { type: "string", description: "buraco, comboio, atraso, parado, velocidade, frota_abaixo" }, so_pendentes: { type: "boolean" }, limite: { type: "number" } } },
+    execute: ({ operadora, gravidade, tipo, so_pendentes = true, limite = 10 }) => { nota("filtrou os eventos"); const r = visiveis().filter(e => e.tipo !== "duplicado" && (!operadora || e.operadora.toLowerCase().includes(String(operadora).toLowerCase())) && (!gravidade || e.gravidade === gravidade) && (!tipo || e.tipo === tipo) && (!so_pendentes || !S.decisoes[e.id_evento])).sort((a, b) => ORD[a.gravidade] - ORD[b.gravidade]); return { total: r.length, eventos: r.slice(0, Math.min(20, limite)).map(e => ({ id: e.id_evento, linha: e.servico, operadora: e.operadora, tipo: e.rotulo, sentido: e.sentido, gravidade: e.gravidade, hora: hm(ts(e.detectado_em)), alertas: e.n_alertas, descricao: e.descricao })) }; } },
+  { name: "dados_operadora", description: "Indicadores de uma operadora e suas 5 linhas com maior espera a mais.", inputSchema: { type: "object", properties: { nome: { type: "string", description: "Internorte, Intersul, Transcarioca ou Santa Cruz" } }, required: ["nome"] },
+    execute: ({ nome }) => { const k = Object.keys(D.operadoras).find(x => x.toLowerCase().includes(String(nome).toLowerCase())); nota(`consultou a operadora ${k || nome}`); if (!k) throw new Error("operadora não encontrada"); const piores = Object.entries(D.linhas).filter(([, L]) => L.operadora === k && L.ewt != null).sort((a, b) => b[1].ewt - a[1].ewt).slice(0, 5).map(([n, L]) => ({ linha: n, nome: L.nome, ewt_min: L.ewt, ir: L.ir })); return { operadora: k, ...D.operadoras[k], piores_linhas: piores }; } },
+  { name: "abrir_no_mapa", description: "Mostra na tela do gestor uma linha (painel de detalhe) ou um evento (pop-up no mapa).", inputSchema: { type: "object", properties: { servico: { type: "string" }, id_evento: { type: "string" } } },
+    execute: ({ servico, id_evento }) => {
+      if (id_evento) { const e = D.eventos.find(x => x.id_evento === String(id_evento)); if (!e) throw new Error("evento não encontrado"); nota(`abriu o evento da linha ${e.servico} no mapa`); irMapa(() => { openCase(e.id_evento, true, true); if (e.lat != null) popEvento(e); }); return { ok: true }; }
+      const n = String(servico || ""); if (!D.linhas[n]) throw new Error("linha não encontrada"); nota(`abriu a linha ${n} no mapa`); CH.last = n; irLinha(n); return { ok: true }; } }
+];
+function local(q) {
+  const t = q.toLowerCase(), n = (t.match(/\b\d{3,4}\b/) || [])[0], o = D.operadoras;
+  if (n && D.linhas[n]) { CH.last = n; if (/mostr|mapa|ver /.test(t)) irLinha(n); const L = D.linhas[n], s = (L.sentidos || []).slice().sort((a, b) => (b.ewt_min || 0) - (a.ewt_min || 0))[0]; return `Linha ${n} (${L.nome}, ${L.operadora}): espera a mais de ${L.ewt == null ? "sem dado" : fmt(L.ewt) + " min"}, IR ${fmt(L.ir, 2)}.${s ? `\n- Pior sentido: ${s.sentido}, ${fmt(s.espera_real_min)} min de espera contra ${fmt(s.espera_planejada_min)} planejados (${s.pontos} pontos medidos).` : ""}`; }
+  if (/operadora|empresa/.test(t)) return `A **Internorte** está pior: IR mediano ${fmt(o.Internorte.ir_cv_mediano, 3)}, cerca de 2,7 vezes a Intersul e a Santa Cruz (${fmt(o.Intersul.ir_cv_mediano, 3)}). É prévia, não apuração.`;
+  if (/caso|explique|recomend|fazer/.test(t)) { const e = D.eventos.find(x => x.id_evento === S.sel); return e ? `${e.rotulo} na linha ${e.servico}, sentido ${e.sentido}. ${e.descricao}\n- ${plano(e).diag}\n- Próximo passo: ${plano(e).acao}.` : "Abra um evento no mapa ou na fila e eu explico."; }
+  if (/aviso/.test(t)) { const c = visiveis().filter(e => e.gravidade === "crítica" && e.tipo === "buraco" && !S.decisoes[e.id_evento]).slice(0, 4); return c.length ? "Estes intervalos anormais críticos ainda não têm aviso:\n" + c.map(e => `- linha ${e.servico}, sentido ${e.sentido} (${e.n_alertas} alertas)`).join("\n") : "Nenhum aviso pendente agora."; }
+  const c = visiveis().filter(e => e.gravidade === "crítica" && !S.decisoes[e.id_evento]);
+  return `Agora (${hm(S.t)}) há **${c.length} eventos críticos** abertos:\n${c.slice(0, 4).map(e => `- linha ${e.servico}: ${e.rotulo}, sentido ${e.sentido}`).join("\n") || "- nenhum"}`;
+}
+function setBusy(b) { CH.busy = b; const s = $("#chat-s"); s.textContent = b ? "Parar" : "Enviar"; s.disabled = false; }
+async function ask(q) {
+  if (CH.busy) return; setBusy(true);
+  cmsg("me", q); $("#chat-q").innerHTML = "";
+  const out = document.createElement("div"); out.className = "cm bot typing"; out.innerHTML = "<span></span><span></span><span></span>"; chatB.appendChild(out); chatB.scrollTop = chatB.scrollHeight; CH.out = out;
+  const n = (q.match(/\b\d{3,4}\b/) || [])[0]; if (n && D.linhas[n]) CH.last = n;
+  if (CH.ai === undefined) { try { CH.ai = await claude.use("sample"); } catch (_) { CH.ai = null; } }
+  try {
+    if (!CH.ai) throw { code: "local" };
+    const msgs = [...CH.hist, { role: "user", content: `${REGRAS}\n\nDados de agora:\n${contexto()}\n\nPergunta do gestor: ${q}` }];
+    CH.ctrl = new AbortController();
+    const r = await CH.ai(msgs, { cache: false, signal: CH.ctrl.signal, modelTier: "default", tools: TOOLS,
+      onText: ({ text }) => { if (!text) return; out.classList.remove("typing"); out.innerHTML = md(text); chatB.scrollTop = chatB.scrollHeight; } });
+    out.classList.remove("typing"); out.innerHTML = md(r.text || "Não consegui responder agora.");
+    CH.hist.push({ role: "user", content: q }, { role: "assistant", content: r.text || "" });
+    if (CH.hist.length > 12) CH.hist.splice(0, 2);
+  } catch (err) {
+    out.classList.remove("typing");
+    if (err && (err.name === "AbortError" || err.code === "aborted")) { out.innerHTML = md(out.textContent ? out.textContent + "\n(interrompido)" : "Interrompido."); }
+    else {
+      out.innerHTML = md(local(q));
+      if (err && err.code === "not_granted") CH.ai = null;
+      if (!CH.noted) { CH.noted = true; cmsg("tool", err && err.code === "rate_limited" ? "IA ocupada, respondi com os dados da página." : "IA indisponível nesta visualização, respondi com os dados da página."); }
+    }
+  }
+  CH.ctrl = null; CH.out = null; setBusy(false); chips(sugestoes());
+}
+
+/* boot */
+Promise.all([fetch("dados.json").then(r => r.json()), fetch("mapa.json").then(r => r.json()).catch(() => null), fetch("base.json").then(r => r.ok ? r.json() : null).catch(() => null), fetch("brasil.json").then(r => r.ok ? r.json() : null).catch(() => null)]).then(([d, m, b, br]) => {
+  D = d; BASE = b && b.terra && b.terra.length ? b : null; BR = br;
+  if (m) {
+    const lines = m.rede.map(a => { const o = []; let x = 0, y = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; o.push(x / m.q, y / m.q); } return o; });
+    const byServ = {}; (m.rserv || []).forEach((s, i) => (byServ[s] = byServ[s] || []).push(i));
+    const fr = m.frames.map(f => { const mp = new Map(); for (let i = 0; i < f.length; i += 3) mp.set(f[i], [(f[i + 1] + m.ox) / m.q, (f[i + 2] + m.oy) / m.q]); return mp; });
+    M = { lines, serv: m.veic.map(v => v ? v[1] : ""), fr, t0: m.t0, passo: m.passo, rserv: m.rserv || [], byServ };
+  }
+  renderOps(); route(); resize(); if (M && W) { fit(); intro(); }
+  renderQueue();
+  const first = D.eventos.find(e => e.servico === "721" && e.tipo === "buraco"); if (first) openCase(first.id_evento);
+  S.booted = true;
+  requestAnimationFrame(loop);
+}).catch(() => { $("#case").innerHTML = '<div class="empty">Não foi possível carregar os dados. Recarregue a página.</div>'; });
+})();
+</script>
