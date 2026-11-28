@@ -4,7 +4,7 @@ Every tool is one (or a few) GET calls to a documented /v1 endpoint, dispatched 
 ASGI app (same routing, validation and status codes as an external client, no network, no extra deps).
 Read-only, no auth. See docs/chat/CONTRATO.md.
 """
-import asyncio,json,logging,os,re,time,urllib.request
+import asyncio,json,logging,os,re,time,urllib.error,urllib.request
 from threading import BoundedSemaphore
 from pathlib import Path
 from typing import Literal,Optional
@@ -296,10 +296,22 @@ def _cfg():
     key=os.environ.get("LLM_API_KEY") or os.environ.get("DEEPSEEK_API_KEY")
     base=(os.environ.get("LLM_BASE_URL") or "https://api.deepseek.com").rstrip("/")
     return key,base,os.environ.get("LLM_MODEL") or "deepseek-chat"
-def _complete(key,base,model,messages):
+LLM_TIMEOUT=20
+def _complete(key,base,model,messages,timeout=LLM_TIMEOUT):
     body=json.dumps({"model":model,"messages":messages,"tools":_spec(),"temperature":0.2,"max_tokens":900}).encode()
     req=urllib.request.Request(base+"/chat/completions",data=body,headers={"Content-Type":"application/json","Authorization":"Bearer "+key})
-    with urllib.request.urlopen(req,timeout=8) as r:return json.loads(r.read(2_000_000))["choices"][0]["message"]
+    with urllib.request.urlopen(req,timeout=timeout) as r:return json.loads(r.read(2_000_000))["choices"][0]["message"]
+def _llm(key,base,model,messages,deadline):
+    """One model round within the chat deadline; a transient network/5xx/429 failure is retried once."""
+    for attempt in (0,1):
+        left=deadline-time.monotonic()
+        if left<1:raise TimeoutError("chat deadline")
+        try:return _complete(key,base,model,messages,timeout=min(LLM_TIMEOUT,left))
+        except urllib.error.HTTPError as e:
+            if attempt or (e.code<500 and e.code!=429):raise
+        except (urllib.error.URLError,TimeoutError,ConnectionError):
+            if attempt:raise
+        logger.warning("chat llm retry")
 # pt-BR thousands ("11.136", "3.563,5") first, then plain integers/decimals ("29,3", "0.2").
 NUM_RE=re.compile(r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?")
 # Facts stated in the system prompt itself (days 7/14/21 of 11/2026, 10h to 11h30, 20+ intervals, August 24-31, 3 Saturdays).
@@ -368,7 +380,7 @@ def ask_llm(msgs,ctx,api):
     evidence=[]
     for _ in range(MAX_TOOL_ROUNDS+2):
         if time.monotonic()>=api.deadline:raise TimeoutError("chat deadline")
-        m=_complete(key,base,model,messages)
+        m=_llm(key,base,model,messages,api.deadline)
         calls=m.get("tool_calls") or []
         if not calls:
             text=(m.get("content") or "").strip()
@@ -412,7 +424,7 @@ def _fmt(x):return "sem dado" if x is None else f"{x*100:.0f}%"
 def _known(api,code):
     r=api.get("/v1/network/lines",q=code,limit=50)
     return isinstance(r,dict) and any(i.get("short_name")==code for i in r.get("items",[]))
-def local_answer(text,ctx,api):
+def local_answer(text,ctx,api,followup=False):
     t=text.lower();actions=[];used=[]
     def use(name,args):
         r,eps=run_tool(api,name,args,actions);used.append({"name":name,"args":args,"endpoints":eps});return r
@@ -439,7 +451,10 @@ def local_answer(text,ctx,api):
         return {"answer":"Recorrência histórica (mínimo de 20 intervalos elegíveis por grupo; indícios):\n"+(rows or "Nenhuma correspondência neste critério."),"tools_used":used,"actions":[]}
     if not line and GREETING.search(text) and not re.search(r"linha|operadora|ranking|epis[óo]dio",t):
         return {"answer":INTRO,"tools_used":[],"actions":[]}
-    if not line and not DOMAIN.search(text):return {**refusal("Pergunta fora do escopo do assistente."),"api_calls":[]}
+    if not line and not DOMAIN.search(text):
+        # Without the model, a short follow-up ("e no sentido 0?") cannot be resolved from the conversation.
+        if followup:return {"answer":"Sem a IA, não consigo entender perguntas que dependem da conversa anterior. Repita a pergunta completa, por exemplo: \"Como está a linha 483 no sentido 0?\"","tools_used":[],"actions":[]}
+        return {**refusal("Pergunta fora do escopo do assistente."),"api_calls":[]}
     if not line and re.search(r"essa linha|esta linha|linha atual|linha selecionada|nesta linha|nessa linha",t):line=ctx.line
     if not line and re.search(r"linha\s+[A-Za-z]{0,4}\d",t):return {"answer":"Não encontrei essa linha no catálogo histórico.","tools_used":used,"actions":[]}
     if line:
@@ -473,7 +488,7 @@ def chat(body:ChatIn,request:Request):
         no_key=str(e)=="no key"
         if not no_key:logger.warning("chat llm failure: %s",type(e).__name__)
         api=Api(request.app,deadline=time.monotonic()+8)
-        try:out=local_answer(body.messages[-1].content,body.context,api)
+        try:out=local_answer(body.messages[-1].content,body.context,api,followup=len(body.messages)>1)
         except Exception:
             logger.exception("chat local failure");raise HTTPException(502,"chat unavailable")
         out={**out,"mode":"local","model":None,"notice":"IA não configurada; resposta montada direto da API." if no_key else "IA indisponível agora; resposta montada direto da API."}
