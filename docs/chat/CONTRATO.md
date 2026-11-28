@@ -92,3 +92,6 @@ Autenticação, histórico persistente, dados ao vivo, streaming, envio de aviso
 
 ## Limites de demonstração
 Sem autenticação nova. Até duas consultas generativas simultâneas por processo, orçamento de ferramentas e prazos curtos; indisponibilidade ativa regras locais. Evidências exibem endpoint, status e proveniência quando disponível. A checagem numérica conservadora recusa valores não encontrados nos resultados, mas não comprova interpretação semântica. Não habilitar uma chave paga em exposição pública irrestrita. Não é monitoramento ao vivo nem apuração oficial.
+
+## Aceitação do hackathon (AI03–AI08)
+O chat mantém as 23 ferramentas e a interface existente. O perfil valida os seis recortes e seus denominadores; episódios usam somente a partição nominal. O episódio selecionado no CCO é enviado como contexto; a consulta combina hipóteses, perfil, métricas e cobertura por endpoints existentes. O fallback trata ranking, linha, operadoras, recorrência, qualidade, limites e episódio. A suíte `test_cco_chat.py` contém 30 perguntas em modo local e testes de chamadas simuladas ao LLM; não usa credenciais pagas. Execute a suíte antes do merge. O teste real do DeepSeek e o smoke no navegador continuam necessários.

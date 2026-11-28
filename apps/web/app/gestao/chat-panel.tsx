@@ -3,7 +3,7 @@ import {useEffect,useRef,useState,type ReactNode} from "react";
 import styles from "./chat-panel.module.css";
 
 type Msg={role:"user"|"assistant";content:string;tools?:{label:string;title:string}[];notice?:string|null;mode?:"llm"|"local";calls?:{endpoint:string;status:number;source_run?:string;snapshot_sha256?:string}[]};
-type Ctx={line?:string;day?:string;direction?:string};
+type Ctx={line?:string;day?:string;direction?:string;episode_id?:string};
 const SUGGESTIONS=["Quais linhas têm mais intervalos longos?","Resuma as operadoras","Explique o ranking de planejamento","Mostre a linha 483"];
 const NAMES:Record<string,string>={overview:"consultou a visão geral",data_quality:"consultou a qualidade dos dados",line_search:"buscou a linha no catálogo",line_profile:"consultou o perfil da linha",list_rankings:"consultou o ranking",list_candidates:"listou os candidatos",candidate_detail:"consultou o candidato",review_guidance:"consultou o checklist de revisão",list_episodes:"listou os episódios",episode_detail:"consultou o episódio",episode_observations:"consultou as observações do episódio",episode_guidance:"consultou as hipóteses do episódio",planning_profile:"consultou o planejamento",operator_summary:"consultou as operadoras",official_departures:"consultou as partidas oficiais",territorial_summary:"consultou o resumo territorial",historical_positions:"consultou as posições históricas",capabilities:"consultou o que o sistema sustenta",network_stats:"consultou as estatísticas da rede",data_sources:"consultou as fontes de dados",investigate_line:"investigou a linha",recurring_lines:"buscou linhas recorrentes",open_line:"abriu a linha na tela"};
 
@@ -34,7 +34,7 @@ export function ChatPanel({context,onOpenLine}:{context:Ctx;onOpenLine:(line:str
   const q=text.trim();if(!q||busy)return;
   const history=[...msgs,{role:"user" as const,content:q}];setMsgs(history);setInput("");setBusy(true);
   const c=new AbortController();ctrl.current=c;
-  const payload={messages:history.slice(-12).map(m=>({role:m.role,content:m.content})),context:{line:context.line||undefined,day:context.day||undefined,direction:context.direction||undefined}};
+  const payload={messages:history.slice(-12).map(m=>({role:m.role,content:m.content})),context:{line:context.line||undefined,day:context.day||undefined,direction:context.direction||undefined,episode_id:context.episode_id||undefined}};
   try{
    const r=await fetch("/api/cco/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:AbortSignal.any([c.signal,AbortSignal.timeout(58000)])});
    if(!r.ok)throw Error("chat");
