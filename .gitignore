@@ -8,3 +8,10 @@ reports/
 apps/web/public/maplibre/
 apps/web/audit-results/
 apps/api/line-catalog.json
+
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
