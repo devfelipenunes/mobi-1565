@@ -16,7 +16,7 @@ test("reject produces no simulated notice and API failure is explicit",async({pa
  await page.route("**/api/operations/investigations?*",route=>route.fulfill({json:response}));
  await page.goto("/gestao");await page.getByRole("button",{name:"Observações individuais",exact:true}).click();await page.getByRole("button",{name:/Linha 483/}).click();await page.getByLabel("Justificativa da revisão").fill("Insuficiente");await page.getByLabel("Texto opcional do aviso simulado").fill("Não publicar");await page.getByRole("button",{name:"Rejeitar",exact:true}).click();
  await page.getByRole("button",{name:"Investigações",exact:true}).click();await page.getByRole("button",{name:"Avisos",exact:true}).click();await expect(page.getByText("Não publicar",{exact:true})).toHaveCount(0);
- await page.unroute("**/api/operations/investigations?*");await page.route("**/api/operations/investigations?*",r=>r.fulfill({status:503,json:{state:"unavailable"}}));await page.reload();await expect(page.getByText("Catálogo indisponível. Nenhum resultado presumido.")).toBeVisible();
+ await page.unroute("**/api/operations/investigations?*");await page.route("**/api/operations/investigations?*",r=>r.fulfill({status:503,json:{state:"unavailable"}}));await page.reload();await expect(page.getByText("Capacidade indisponível ou não configurada. Nenhum resultado presumido.")).toBeVisible();
 });
 test("small viewport and keyboard navigation",async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.route("**/api/operations/investigations?*",route=>route.fulfill({json:response}));await page.goto("/gestao");await page.getByRole("button",{name:"Observações individuais",exact:true}).click();await page.getByRole("button",{name:/Linha 483/}).focus();await page.keyboard.press("Enter");await expect(page.getByRole("heading",{name:"Linha 483 · sentido 1"})).toBeVisible();
@@ -27,4 +27,14 @@ test("one management shell for legacy routes",async({page})=>{
  for(const [path,tab] of [["/","Operação"],["/gestao","Operação"],["/historico","Visão geral"],["/passageiro","Avisos"],["/whatsapp","Avisos"]]){
   await page.goto(path);await expect(page.getByTestId("cco-shell")).toHaveCount(1);await expect(page.getByRole("navigation",{name:"Seções do CCO"})).toBeVisible();await expect(page.getByRole("button",{name:tab,exact:true})).toHaveAttribute("aria-current","page");await expect(page.getByRole("navigation",{name:"Seções do CCO"}).getByRole("button",{name:tab==="Visão geral"?"Operação":tab==="Avisos"?"Investigações":tab,exact:true})).toHaveAttribute("aria-current","page");await expect(page.locator(".app-shell")).toHaveCount(0);
  }
+});
+
+test("quality readiness displays degraded historical capabilities without live claims",async({page})=>{
+ const checks=Object.fromEntries(["investigation","geometry","replay","network_display","positions","operational_detail","drilldown"].map(k=>[k,k==="replay"?"unavailable":"ready"]));
+ await page.route("**/api/backend-ready",route=>route.fulfill({status:503,json:{status:"degraded",scope:"historical_demo",checks,upstream_checked:false,pilot_verified:false,pilot_configured:false,live_sample_enabled:false}}));
+ await page.goto("/");
+ await page.getByRole("navigation",{name:"Seções do CCO"}).getByRole("button",{name:"Qualidade",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Disponibilidade do backend · histórico"})).toBeVisible();
+ await expect(page.getByText("Capacidades históricas parcialmente indisponíveis.")).toBeVisible();
+ await expect(page.getByText("Piloto: não configurado.",{exact:false})).toBeVisible();
 });
