@@ -4,6 +4,8 @@ Release candidate V1 do laboratório mobi-1565. Produto para analistas de mobili
 
 **Demo:** https://mobi-1565-six.vercel.app/
 
+Interface única de gestão (CCO) em `/`; `/gestao` redireciona para a entrada principal. As rotas anteriores de histórico, passageiro e WhatsApp redirecionam para seções internas. Não existem canais públicos de avisos reais.
+
 ## Como testar
 1. Abra Visão geral e confira o período e os denominadores de regularidade contextualizada.
 2. Clique em Investigar ranking contextualizado. Escolha uma linha/sentido/data ou abra Episódios históricos.

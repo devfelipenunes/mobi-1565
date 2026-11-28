@@ -22,3 +22,9 @@ test("small viewport and keyboard navigation",async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.route("**/api/operations/investigations?*",route=>route.fulfill({json:response}));await page.goto("/gestao");await page.getByRole("button",{name:/Linha 483/}).focus();await page.keyboard.press("Enter");await expect(page.getByRole("heading",{name:"Linha 483 · sentido 1"})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
 });
+
+test("one management shell for legacy routes",async({page})=>{
+ for(const [path,tab] of [["/","Operação"],["/gestao","Operação"],["/historico","Visão geral"],["/passageiro","Avisos"],["/whatsapp","Avisos"]]){
+  await page.goto(path);await expect(page.getByTestId("cco-shell")).toHaveCount(1);await expect(page.getByRole("navigation",{name:"Seções do CCO"})).toBeVisible();await expect(page.getByRole("button",{name:tab,exact:true})).toHaveAttribute("aria-current","page");await expect(page.locator(".app-shell")).toHaveCount(0);
+ }
+});

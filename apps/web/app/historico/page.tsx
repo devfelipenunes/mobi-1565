@@ -1,2 +1,2 @@
-import {OperationsDashboard} from "../components/operations-dashboard";
-export default function HistoricalDashboard(){return <OperationsDashboard/>;}
+import {redirect} from "next/navigation";
+export default function Page(){redirect("/?tab=overview");}

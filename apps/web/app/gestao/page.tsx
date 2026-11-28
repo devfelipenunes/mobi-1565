@@ -1,3 +1,2 @@
-import {CcoWorkspace} from "./workspace";
-export const metadata={title:"Rio Integra | Gestão experimental"};
-export default function Page(){return <CcoWorkspace/>;}
+import {redirect} from "next/navigation";
+export default function Page(){redirect("/");}
