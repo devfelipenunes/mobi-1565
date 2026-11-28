@@ -51,7 +51,7 @@ def overview():
     d,_,_=_catalog()
     return {**_meta(d),"days":deepcopy(d["days"]),"observations":len(d["items"]),"rankings":len(d["rankings"]),"components":dict(Counter(x["kind"] for x in d["episodes"]))}
 
-def page(collection,offset=0,limit=25,day=None,line=None,direction=None,kind=None,dual_only=False,episode_id=None):
+def page(collection,offset=0,limit=25,day=None,line=None,direction=None,kind=None,dual_only=False,episode_id=None,order=None):
     if collection not in ("items","episodes","rankings") or not 0<=offset<=100000 or not 1<=limit<=100:raise ValueError("invalid page")
     d,_,episodes=_catalog()
     if episode_id is not None:
@@ -62,6 +62,9 @@ def page(collection,offset=0,limit=25,day=None,line=None,direction=None,kind=Non
     if collection=="episodes" and kind=="nominal_long":
         order={"dual_multistop_review":0,"dual_limited_review":1,"nominal_review":2,"indeterminate":3}
         rows.sort(key=lambda x:order[x["support"]])
+    if order=="review" and collection=="items" and episode_id is None:
+        priority={"dual_supported":0,"nominal_only_history_disagrees":1,"nominal_only_no_history":2,"nominal_only_insufficient_history":3,"indeterminate":4}
+        rows.sort(key=lambda x:(priority.get(x["support"],4),-x["ratio"],x["id"]))
     # Summary pages do not include potentially large member arrays; dedicated endpoint pages members.
     data=deepcopy(rows[offset:offset+limit])
     if collection=="episodes":
