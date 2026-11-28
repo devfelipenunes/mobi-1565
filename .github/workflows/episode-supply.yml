@@ -1,0 +1,22 @@
+name: Episode and supply cycles
+on:
+  pull_request:
+    paths: ['research/episode_supply.py','research/open_interval_gate.py','tests/test_episode_supply.py','.github/workflows/episode-supply.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_episode_supply.py -v
+      - run: python -m research.episode_supply
+      - uses: actions/upload-artifact@v4
+        with:
+          name: episode-supply-evidence
+          path: episode-supply.json
