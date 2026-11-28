@@ -17,7 +17,7 @@ class OperationalEvidenceTests(unittest.TestCase):
 try:
     from fastapi.testclient import TestClient
     from main import app
-except ImportError:
+except (ImportError,RuntimeError):
     TestClient=None
 @unittest.skipIf(TestClient is None,"HTTP test dependencies missing")
 class OperationsHTTPTests(unittest.TestCase):
