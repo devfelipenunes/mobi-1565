@@ -282,3 +282,4 @@
 .kpiBar{display:block;height:6px;border-radius:99px;background:#EEF0F3;overflow:hidden;margin-top:6px}
 .kpiBar b{display:block;height:100%;border-radius:99px;background:var(--pri)}
 .kpis article[data-tone=ok] .kpiBar b{background:#2E9E6B}.kpis article[data-tone=warn] .kpiBar b{background:#D4A017}.kpis article[data-tone=bad] .kpiBar b{background:#E5484D}
+.banner{display:none!important}

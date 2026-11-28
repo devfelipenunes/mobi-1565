@@ -4,7 +4,7 @@ const response={schema_version:2,kind:"historical_investigation_catalog",histori
 test("historical workspace, review reload, simulated lifecycle and export",async({page})=>{
  await page.route("**/api/operations/investigations?*",route=>route.fulfill({json:response}));
  await page.goto("/gestao");await page.getByRole("radio",{name:"Observações individuais",exact:true}).click();await expect(page.getByRole("heading",{name:"Central de investigação"})).toBeVisible();
- await page.getByRole("button",{name:/Linha 483/}).click();await expect(page.getByText(/Triagem determinística/)).toBeVisible();
+ await page.getByRole("button",{name:/Linha 483/}).click();await expect(page.getByText("Voltar à fila")).toBeVisible();
  await page.getByLabel("Justificativa da revisão").fill("Revisar evidência");await page.getByLabel("Texto opcional do aviso simulado").fill("Aviso de teste");
  await page.getByRole("button",{name:"Aprovar revisão"}).click();await expect(page.getByText("Decidido · simulação local")).toBeVisible();
  await page.reload();await page.getByRole("radio",{name:"Observações individuais",exact:true}).click();await page.getByRole("button",{name:/Linha 483/}).click();await expect(page.getByText("Decidido · simulação local")).toBeVisible();
