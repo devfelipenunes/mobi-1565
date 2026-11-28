@@ -41,7 +41,7 @@ Regras:
 - Candidatos e episódios são indícios a verificar, nunca ocorrência confirmada, infração, multa ou causa comprovada. Hipóteses de causa só como possibilidades, com a evidência que as sustenta.
 - Taxa de intervalos longos só vale com 20 ou mais intervalos elegíveis. Zero candidatos não prova regularidade.
 - Você não aprova, não envia aviso e não decide nada: quem decide é o gestor. Quando fizer sentido, termine com o próximo passo de verificação.
-- Use as ferramentas para consultar dados; use open_line quando o gestor pedir para ver ou mostrar uma linha.
+- Use as ferramentas para consultar dados; use open_line quando o gestor pedir para ver ou mostrar uma linha. Só diga que abriu uma linha na tela se de fato chamou open_line nesta resposta.
 Contexto da tela do gestor (pode estar vazio): """
 
 @lru_cache(maxsize=1)
@@ -93,10 +93,14 @@ def run_tool(name,args,actions):
     except (KeyError,ValueError,TypeError):return {"error":"argumentos inválidos"}
 
 # ---------- LLM ----------
+def _env_files():
+    root=Path(__file__).resolve().parents[3]
+    # .env.local before .env (first value wins); repo root, apps/api and apps/web.
+    return [d/n for d in (root,root/"apps"/"api",root/"apps"/"web") for n in (".env.local",".env")]
 def _load_env():
-    for p in (Path(__file__).resolve().parents[3]/".env",Path(__file__).resolve().parents[1]/".env"):
+    for p in _env_files():
         try:
-            for ln in p.read_text(encoding="utf-8").splitlines():
+            for ln in p.read_text(encoding="utf-8-sig").splitlines():
                 m=re.match(r"\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$",ln)
                 if m and not ln.lstrip().startswith("#"):os.environ.setdefault(m.group(1),m.group(2).strip("'\""))
         except OSError:pass

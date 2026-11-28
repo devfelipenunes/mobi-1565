@@ -2,10 +2,10 @@
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import styles from "./chat-panel.module.css";
 
-type Msg={role:"user"|"assistant";content:string;meta?:string};
+type Msg={role:"user"|"assistant";content:string;tools?:string[];notice?:string|null};
 type Ctx={line?:string;day?:string;direction?:string};
 const SUGGESTIONS=["Quais linhas têm mais intervalos longos?","Resuma as operadoras","Explique o ranking de planejamento","Mostre a linha 483"];
-const NAMES:Record<string,string>={line_profile:"perfil da linha",list_rankings:"ranking",list_episodes:"episódios",episode_guidance:"hipóteses do episódio",review_guidance:"checklist",planning_profile:"planejamento",operator_summary:"operadoras",open_line:"abrir linha"};
+const NAMES:Record<string,string>={line_profile:"consultou o perfil da linha",list_rankings:"consultou o ranking",list_episodes:"listou os episódios",episode_guidance:"consultou as hipóteses do episódio",review_guidance:"consultou o checklist de revisão",planning_profile:"consultou o planejamento",operator_summary:"consultou as operadoras",open_line:"abriu a linha na tela"};
 
 function inline(text:string,onLine:(l:string)=>void):ReactNode[]{
  const out:ReactNode[]=[];const re=/\*\*(.+?)\*\*|\b([Ll]inhas?)\s+([A-Za-z]{0,4}\d{1,4}[A-Za-z]?)\b/g;let last=0,m:RegExpExecArray|null,i=0;
@@ -26,8 +26,9 @@ function Rich({text,onLine}:{text:string;onLine:(l:string)=>void}){
 
 export function ChatPanel({context,onOpenLine}:{context:Ctx;onOpenLine:(line:string)=>void}){
  const [open,setOpen]=useState(false),[big,setBig]=useState(false),[msgs,setMsgs]=useState<Msg[]>([]),[input,setInput]=useState(""),[busy,setBusy]=useState(false);
- const ctrl=useRef<AbortController|null>(null),bottom=useRef<HTMLDivElement>(null);
+ const ctrl=useRef<AbortController|null>(null),bottom=useRef<HTMLDivElement>(null),field=useRef<HTMLInputElement>(null);
  useEffect(()=>{bottom.current?.scrollIntoView({block:"end"});},[msgs,busy,open]);
+ useEffect(()=>{if(open)field.current?.focus();},[open]);
  useEffect(()=>()=>ctrl.current?.abort(),[]);
  async function ask(text:string){
   const q=text.trim();if(!q||busy)return;
@@ -38,32 +39,39 @@ export function ChatPanel({context,onOpenLine}:{context:Ctx;onOpenLine:(line:str
    const r=await fetch("/api/cco/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:AbortSignal.any([c.signal,AbortSignal.timeout(58000)])});
    if(!r.ok)throw Error("chat");
    const d=await r.json();
-   const meta=[d.mode==="llm"?"IA":"sem IA",...(d.tools_used??[]).slice(0,4).map((t:{name:string})=>NAMES[t.name]??t.name)].join(" · ")+(d.notice?" — "+d.notice:"");
-   setMsgs(h=>[...h,{role:"assistant",content:d.answer,meta}]);
+   const tools:string[]=[...new Set<string>((d.tools_used??[]).map((t:{name:string})=>NAMES[t.name]??t.name))].slice(0,6);
+   setMsgs(h=>[...h,{role:"assistant",content:d.answer,tools,notice:d.notice}]);
    const a=(d.actions??[]).find((x:{type:string})=>x.type==="open_line");if(a)onOpenLine(a.line);
   }catch(e){
    if(c.signal.aborted&&!(e instanceof DOMException&&e.name==="TimeoutError"))setMsgs(h=>[...h,{role:"assistant",content:"Interrompido."}]);
-   else setMsgs(h=>[...h,{role:"assistant",content:"Não consegui responder agora. Tente de novo em instantes.",meta:"indisponível"}]);
+   else setMsgs(h=>[...h,{role:"assistant",content:"Não consegui responder agora. Tente de novo em instantes.",notice:"Assistente indisponível."}]);
   }finally{ctrl.current=null;setBusy(false);}
  }
- return <>
-  <button type="button" className={styles.fab} aria-label="Abrir o assistente de IA" aria-expanded={open} onClick={()=>setOpen(o=>!o)} data-testid="chat-fab">{open?"×":"IA"}</button>
-  {open&&<section className={`${styles.panel} ${big?styles.big:""}`} role="dialog" aria-label="Assistente Rio Integra" data-testid="chat-panel">
-   <header className={styles.head}><div><strong>Assistente Rio Integra</strong><small>pergunte sobre linhas, episódios e operadoras</small></div>
-    <button type="button" aria-label="Nova conversa" title="Nova conversa" onClick={()=>{ctrl.current?.abort();setMsgs([]);}}>↺</button>
-    <button type="button" aria-label="Ampliar" title="Ampliar" onClick={()=>setBig(b=>!b)}>⤢</button>
-    <button type="button" aria-label="Fechar" title="Fechar" onClick={()=>setOpen(false)}>×</button></header>
+ return <div className={styles.root}>
+  <button type="button" className={styles.fab} aria-label="Abrir o assistente de IA" aria-expanded={open} onClick={()=>setOpen(o=>!o)} data-testid="chat-fab">
+   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3 0-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="#fff"/><path d="M12 6.2l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z" fill="#00AECF"/></svg>
+   <span className={styles.dot} aria-hidden="true"/></button>
+  <section className={`${styles.panel} ${open?styles.on:""} ${big?styles.big:""}`} role="dialog" aria-label="Assistente Rio Integra" aria-hidden={!open} inert={!open} data-testid="chat-panel">
+   <header className={styles.head}><span className={styles.spark}><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z" fill="#fff"/></svg></span>
+    <div><b>Assistente Rio Integra</b><small>pergunte sobre linhas, episódios e operadoras</small></div>
+    <button type="button" className={styles.x} aria-label="Nova conversa" title="Nova conversa" onClick={()=>{ctrl.current?.abort();setMsgs([]);}}>↺</button>
+    <button type="button" className={styles.x} aria-label="Ampliar" title="Ampliar" onClick={()=>setBig(b=>!b)}>⤢</button>
+    <button type="button" className={styles.x} aria-label="Fechar" title="Fechar" onClick={()=>setOpen(false)}>×</button></header>
    <div className={styles.body} aria-live="polite">
-    {msgs.length===0&&<div className={`${styles.msg} ${styles.bot}`}><p>Oi! Posso consultar o histórico de 7, 14 e 21/11 e os registros oficiais de agosto. Não há dados ao vivo, e o que eu mostro são indícios a verificar.</p></div>}
-    {msgs.map((m,i)=><div key={i} className={`${styles.msg} ${m.role==="user"?styles.me:styles.bot}`}>{m.role==="user"?<p>{m.content}</p>:<Rich text={m.content} onLine={onOpenLine}/>}{m.meta&&<small className={styles.meta}>{m.meta}</small>}</div>)}
-    {busy&&<div className={`${styles.msg} ${styles.bot}`} data-testid="chat-typing"><span className={styles.dots}><i/><i/><i/></span></div>}
+    {msgs.length===0&&<div className={`${styles.msg} ${styles.bot}`}><p>Oi! Sou o assistente do Rio Integra. Consulto o histórico de 7, 14 e 21/11 e os registros oficiais de agosto. <strong>Não há dados ao vivo</strong>, e o que eu mostro são indícios a verificar. Pergunte o que quiser sobre linhas, episódios ou operadoras.</p></div>}
+    {msgs.map((m,i)=><div key={i} style={{display:"contents"}}>
+     {m.tools?.map(t=><div key={t} className={styles.tool}>{t}</div>)}
+     <div className={`${styles.msg} ${m.role==="user"?styles.me:styles.bot}`}>{m.role==="user"?<p>{m.content}</p>:<Rich text={m.content} onLine={onOpenLine}/>}</div>
+     {m.notice&&<div className={styles.tool}>{m.notice}</div>}
+    </div>)}
+    {busy&&<div className={`${styles.msg} ${styles.bot} ${styles.typing}`} data-testid="chat-typing"><i/><i/><i/></div>}
     <div ref={bottom}/>
    </div>
-   {msgs.length===0&&<div className={styles.chips}>{SUGGESTIONS.map(s=><button key={s} type="button" onClick={()=>ask(s)}>{s}</button>)}</div>}
+   {!busy&&<div className={styles.chips}>{(msgs.length===0?SUGGESTIONS:SUGGESTIONS.slice(0,3)).map(s=><button key={s} type="button" onClick={()=>ask(s)}>{s}</button>)}</div>}
    <form className={styles.form} onSubmit={e=>{e.preventDefault();if(busy){ctrl.current?.abort();return;}ask(input);}}>
-    <input value={input} onChange={e=>setInput(e.target.value)} maxLength={2000} placeholder="Pergunte, ex.: como está a linha 483?" aria-label="Pergunta"/>
+    <input ref={field} value={input} onChange={e=>setInput(e.target.value)} maxLength={2000} autoComplete="off" placeholder="Pergunte, ex.: como está a linha 483?" aria-label="Pergunta"/>
     <button type="submit" disabled={!busy&&!input.trim()}>{busy?"Parar":"Enviar"}</button></form>
    <p className={styles.note}>Respostas geradas por IA a partir de dados históricos. Prévia, não é apuração oficial.</p>
-  </section>}
- </>;
+  </section>
+ </div>;
 }
