@@ -62,10 +62,7 @@
 .nav button:hover{color:white;border-bottom-color:#ffffff40}
 .nav button[aria-current=page]{border-bottom-color:var(--cyan);font-weight:700}
 .account{gap:10px}
-.modePill{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:99px;background:#ffffff14;border:1px solid #ffffff2b;color:#ffffffe0;font-size:12px;font-weight:600}
-.modePill i{width:7px;height:7px;border-radius:50%;background:#F6C343;box-shadow:0 0 0 3px #F6C34333}
 .account .avatar{display:grid;place-items:center;background:var(--cyan);color:var(--rio-deep);border-radius:50%;height:32px;width:32px;font-weight:700;font-size:11px}
-.account span.modePill{width:auto;height:28px;background:#ffffff14;color:#ffffffe0;border-radius:99px;font-size:12px;display:inline-flex}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 0 2px}
 .toolbar .help{margin:0;position:relative}
 .toolbar .help summary{list-style:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:white;font-size:12.5px;color:var(--rio)}
@@ -86,8 +83,7 @@
 .modeSeg button[aria-pressed=true]{background:white;color:var(--rio);box-shadow:0 1px 3px #0A2E5C24}
 .queueCard .filters .refresh{grid-column:1/-1;background:var(--rio);color:white;border-color:var(--rio)}
 .queueCard .filters .refresh:hover{background:#0C3A73}
-@media (max-width:900px){.modePill{display:none!important}.toolbar{flex-direction:column;align-items:stretch}}
-.scenarioViz{display:grid;gap:14px;margin:6px 0 16px}
+@media (max-width:900px){.scenarioViz{display:grid;gap:14px;margin:6px 0 16px}
 .scenarioTotals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .scenarioTotals article{background:#F7F8FA;border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:4px}
 .scenarioTotals span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
