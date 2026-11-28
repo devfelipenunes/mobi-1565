@@ -1,0 +1,27 @@
+name: urban_sources
+on:
+  pull_request:
+    paths:
+      - 'research/urban_sources.py'
+      - 'tests/test_urban_sources.py'
+      - '.github/workflows/urban_sources.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-research.txt
+      - run: mkdir -p reports
+      - run: python research/urban_sources.py > reports/urban_sources.json
+      - run: cat reports/urban_sources.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: urban_sources-evidence
+          path: reports/urban_sources.json
