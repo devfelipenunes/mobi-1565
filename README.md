@@ -1,29 +1,148 @@
-# Rio Integra — inteligência operacional histórica
+<div align="center">
 
-Release candidate V1 do laboratório mobi-1565. Produto para analistas de mobilidade e equipes de investigação operacional. A V1 utiliza exclusivamente três janelas históricas públicas de 7, 14 e 21/11/2026, das 10h às 11h30 (Brasília). Não é monitoramento contínuo.
+# Rio Integra
 
-**Demo:** https://mobi-1565-six.vercel.app/
+**Inteligência operacional para a mobilidade urbana do Rio de Janeiro**
 
-## Como testar
-1. Abra Visão geral e confira o período e os denominadores de regularidade contextualizada.
-2. Clique em Investigar ranking contextualizado. Escolha uma linha/sentido/data ou abra Episódios históricos.
-3. Abra Ver observações e confira as referências e a origem.
-4. Registre uma decisão com justificativa na revisão humana local. Exporte o JSON antes de sair. CSV e JSON de evidências são da página atual.
-5. Em Qualidade dos dados, veja cobertura e limitações; as partidas oficiais de agosto não são comparáveis ao replay de novembro.
+Transformamos dados públicos de transporte em evidências para decisões mais rápidas, transparentes e fundamentadas.
+
+[**Acessar plataforma**](https://mobi-1565-six.vercel.app/) · [Desafio oficial](https://github.com/jucmaluco/builders-day-rio/tree/main/mobilidade) · [Documentação técnica](docs/architecture/v1-closure.md)
+
+**Builders Day Rio 2026 · Trilha Prefeitura do Rio**
+
+![Next.js](https://img.shields.io/badge/Next.js-frontend-black) ![Python](https://img.shields.io/badge/Python-analytics-3776AB) ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6) ![MapLibre](https://img.shields.io/badge/MapLibre-cartografia-396CB2)
+
+</div>
+
+## O problema
+
+Saber onde cada ônibus está não basta para saber se o transporte está funcionando como planejado.
+
+No Rio de Janeiro, a gestão da mobilidade precisa interpretar grandes volumes de GPS, itinerários e frequências programadas, lidar com inconsistências e identificar quais situações merecem investigação.
+
+O **Rio Integra** foi concebido para analistas de mobilidade e equipes de controle operacional, especialmente da Secretaria Municipal de Transportes (SMTR). A investigação exige cruzar fontes e interpretar evidências; seu tempo e custo atuais ainda não foram medidos diretamente com operadores.
+
+## A solução
+
+O Rio Integra é um centro de inteligência operacional que conecta planejamento, observações e contexto histórico em uma única experiência de gestão.
+
+**Identificar → Contextualizar → Priorizar → Investigar → Decidir**
+
+| Capacidade | O que o gestor consegue fazer |
+| --- | --- |
+| Operação | Investigar episódios candidatos, consultar evidências e identificar intervalos anormais. |
+| Linhas e ranking | Comparar regularidade por linha, sentido e período. |
+| Inteligência geográfica | Explorar trajetos, paradas, posições e evidências históricas. |
+| Operadoras | Consultar referências de desempenho por consórcio. |
+| Planejamento | Explorar cenários operacionais ilustrativos. |
+| Qualidade e revisão | Verificar cobertura, origem dos dados e registrar decisões humanas. |
+
+O objetivo é reduzir o esforço de investigação, melhorar a priorização das equipes e apoiar decisões que contribuam para um transporte mais regular. Esses benefícios deverão ser mensurados em um piloto operacional.
+
+## Experimente o Rio Integra
+
+**[Abrir a demonstração](https://mobi-1565-six.vercel.app/)**
+
+### Investigue a linha 301
+
+Assuma o papel de um analista de mobilidade e investigue um episódio histórico do dia **21/11/2026**.
+
+1. Abra **Operação** e selecione a data **21/11/2026**, linha **301** e sentido GTFS **0**.
+2. Escolha o episódio com **50 observações** e razão máxima de aproximadamente **2,78×**.
+3. Examine as evidências vinculadas, o mapa e as hipóteses de investigação.
+4. Clique em **Analisar episódio** para consultar a análise disponível.
+5. Registre uma decisão com justificativa e exporte as evidências da página.
+
+| Evidência consultada | Resultado |
+| --- | ---: |
+| Observações agrupadas no episódio | 50 |
+| Intervalo estimado de uma observação | 41 min 38 s |
+| Intervalo nominal da mesma observação | 15 min |
+| Mediana histórica anterior | 20 min 02 s |
+
+**Resultado esperado:** compreender por que o episódio merece investigação e decidir o próximo passo com base em evidências, sem confundir um candidato com uma infração confirmada.
+
+[Consultar evidências na API](https://mobi-1565-six.vercel.app/api/cco/catalog?view=members&episode=2ff8d9e21d68f93d0f3d9898&offset=0)
+
+## Dados e resultados
+
+O núcleo de investigação utiliza dados históricos de 7, 14 e 21 de novembro de 2026, das 10h às 11h30 (horário de Brasília).
+
+| Indicador | Resultado |
+| --- | ---: |
+| Registros de GPS do acervo histórico | 3.581.120 |
+| Chegadas de referência calculadas pela organização | 222.870 |
+| Traçados indexados | 961 |
+| Intervalos analisados | 123.111 |
+| Intervalos com referência nominal | 102.387 |
+| Observações candidatas à investigação | 4.274 |
+| Episódios nominais agrupados | 891 |
+| Episódios de dupla referência | 283 |
+
+Os conjuntos de episódios se sobrepõem e não representam incidentes confirmados. As chegadas de referência são estimadas a partir de GPS.
+
+[Experimento e cobertura](https://github.com/devfelipenunes/mobi-1565/actions/runs/46161993916) · [Catálogo de evidências](https://github.com/devfelipenunes/mobi-1565/actions/runs/46163264208)
 
 ## Arquitetura
-Next.js + FastAPI privado por Vercel Services. Snapshots derivados de arquivos públicos com verificação SHA-256, consultas paginadas e validação de schema. Motor de pesquisa Python em research/; processamento incremental e persistência SQLite foram testados localmente, não operam como ingestão contínua no deploy. Revisão local é registro de demonstração, sem autenticação ou persistência no servidor.
 
-## Evidências e limites
-123.111 intervalos analisados, 102.387 com referência nominal, 4.274 candidatos, 891 componentes nominais e 283 componentes duais sobrepostos. Não são ocorrências confirmadas. Nenhuma estimativa de multas, pagamentos, lotação ou segurança. Sem alertas públicos automáticos.
+```mermaid
+flowchart LR
+    A[GPS e GTFS] --> B[Motor analítico Python]
+    B --> C[Catálogo de evidências]
+    C --> D[FastAPI]
+    D --> E[Next.js BFF]
+    E --> F[Centro de operações]
+    D --> G[Assistência à investigação]
+    G --> F
+    F --> H[Revisão humana]
+```
 
-## Transparência
-IA auxiliou pesquisa, implementação, testes e revisão. O motor analítico é determinístico; esta versão não comprova agente de IA em execução. Bibliotecas e dados públicos preexistentes incluem Next.js, React, MapLibre, FastAPI, Python, GTFS e arquivos do desafio. Histórico de commits e escopo do laboratório permanecem disponíveis. Não declarar elegibilidade para o hackathon ou substituir o README da equipe sem verificar as regras e o histórico.
+O motor analítico estima passagens, calcula intervalos entre veículos distintos, cruza referências históricas e nominais e agrupa candidatos. A API disponibiliza consultas paginadas, contratos validados e proveniência dos snapshots.
 
-[Desafio](https://github.com/jucmaluco/builders-day-rio/blob/main/mobilidade/README.md) · [Regras](https://github.com/jucmaluco/builders-day-rio/blob/main/README.md) · [Fechamento V1](docs/architecture/v1-closure.md)
+### Inteligência artificial e decisão humana
 
-## Revisão de encerramento
-O ranking nominal abre componentes nominais e preserva data, linha e sentido. Categorias de suporte R19 organizam a revisão, sem estimar probabilidades; cobertura refere-se aos intervalos elegíveis dos dias selecionados, não à frota. As exportações de página incluem contexto e proveniência. A revisão humana local permanece sem autenticação e sem persistência no servidor. Apuração oficial agrupada não preserva faixas horárias; resumo territorial não localiza células individuais. A versão hospedada deve ser conferida pelo commit e pelo fluxo funcional, não apenas pelo status Ready.
+A triagem por regras apresenta hipóteses verificáveis, ações sugeridas e limitações dos dados. A análise generativa opcional utiliza o contexto do episódio via Vercel AI Gateway, quando configurada e autorizada; na ausência de acesso, o sistema retorna a análise por regras.
 
-### Interface única de gestão
-A entrada `/` concentra a operação. `/gestao`, `/historico`, `/passageiro` e `/whatsapp` são aliases que redirecionam para a gestão. As prévias de avisos são internas e simuladas.
+O recurso generativo atual é um resumo assistido, não um agente autônomo comprovado. A decisão permanece humana: o operador pode registrar sua justificativa e exportar a revisão demonstrativa. Ferramentas de IA também auxiliaram o desenvolvimento, a pesquisa, os testes e a documentação.
+
+### Stack
+
+| Camada | Tecnologias |
+| --- | --- |
+| Frontend | Next.js, React, TypeScript, MapLibre GL |
+| Backend | Python, FastAPI, Pydantic |
+| Dados | GPS, GTFS, snapshots versionados |
+| Infraestrutura | Vercel Services, BFF, GitHub Actions |
+
+[Frontend](apps/web/) · [Backend](apps/api/) · [Pesquisa](research/) · [Documentação](docs/) · [Integração contínua](https://github.com/devfelipenunes/mobi-1565/actions)
+
+## Fontes de dados e recursos preexistentes
+
+Dados públicos da **SMTR, Prefeitura do Rio de Janeiro** e acervos disponibilizados pela organização do Builders Day.
+
+- [API de geolocalização](https://its.mobilidade.rio/v1/geolocalizacao/veiculos) e [documentação](https://its.mobilidade.rio/docs).
+- [GTFS planejado](https://dados.mobilidade.rio/gtfs/schedule).
+- [Datasets, scripts de referência e documentação do desafio](https://github.com/jucmaluco/builders-day-rio/tree/main/mobilidade).
+- Bibliotecas, frameworks, cartografia e infraestrutura preexistentes: Python, FastAPI, Pydantic, Next.js, React, TypeScript, MapLibre, OpenStreetMap, Vercel e GitHub Actions.
+
+O histórico de desenvolvimento está disponível nos [commits](https://github.com/devfelipenunes/mobi-1565/commits/main/) e [pull requests](https://github.com/devfelipenunes/mobi-1565/pulls?q=is%3Apr). A elegibilidade é determinada pela organização conforme as [regras oficiais](https://github.com/jucmaluco/builders-day-rio/blob/main/README.md).
+
+## Escopo da demonstração
+
+O produto está em evolução. A investigação demonstrada é histórica; não constitui monitoramento contínuo, previsão de chegada validada ou fiscalização oficial. Cenários financeiros e de planejamento são ilustrativos, e decisões e avisos são simulados, sem publicação automática. A revisão é local e exportável.
+
+## Time — Rio Integra
+
+| Integrante | LinkedIn |
+| --- | --- |
+| Felipe Nunes | [Perfil](https://www.linkedin.com/in/devfelipenunes/) |
+| André Wertheimer Pascual | [Perfil](https://www.linkedin.com/in/andre-wertheimer-pascual/) |
+| Miguel Klein | [Perfil](https://www.linkedin.com/in/miguel-klein/) |
+
+---
+
+<div align="center">
+
+**Rio Integra — Dados para entender a cidade. Inteligência para transformá-la.**
+
+</div>
