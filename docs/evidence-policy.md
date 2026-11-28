@@ -1,0 +1,2 @@
+# R19 — retrospective evidence support
+Distinguish nominal-only missing history, insufficient prior sample, disagreement, dual-supported and indeterminate. A stricter sample gate and distinct stop-sequence persistence may prioritize human review but never prove an incident. Compare 12 pre-specified variants over 4,274 observations and 891 non-overlapping nominal components; do not add overlapping dual components. No probability, real-time confidence, passenger harm or financial inference. Independent evidence and labels are still required.

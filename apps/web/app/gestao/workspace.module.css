@@ -15,3 +15,5 @@
 @media(max-width:1150px){.topInner{gap:12px}.nav button{padding:0 8px}.grid{grid-template-columns:minmax(0,1fr) 340px}.account a{font-size:10px}}
 @media(max-width:850px){.header{position:relative}.topInner{flex-wrap:wrap;padding:10px 16px 0;gap:8px 12px}.nav{order:3;width:100%;flex:0 0 100%}.nav button{min-height:42px;padding:0 12px}.account{margin-left:auto}.grid{grid-template-columns:minmax(0,1fr)}.queueCard{max-height:540px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics article:nth-child(2){border-right:0}.metrics article:nth-child(-n+2){border-bottom:1px solid var(--line)}.content{padding:0 12px 18px}.head{padding:20px 0 14px}.mapBody :global([data-testid="mobility-map"])>div{height:360px!important}.emptyMap{min-height:360px}.metrics strong{font-size:25px}.caseCard dl{grid-template-columns:1fr;gap:4px}.caseCard dd{margin-bottom:8px}}
 @media(max-width:400px){.account a{white-space:normal;max-width:85px}.metrics article{padding:12px}.metrics .mode{font-size:21px}}
+
+.contextBlock{margin-top:16px}.mapFooter button{background:white;border:1px solid var(--line);border-radius:6px;padding:4px 8px;color:var(--rio)}

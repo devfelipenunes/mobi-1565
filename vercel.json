@@ -28,5 +28,12 @@
         "service": "web"
       }
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true,
+      "staging": true
+    }
+  }
 }

@@ -1,0 +1,2 @@
+# R14b — local transactional replay
+SQLite WAL with synchronous FULL, atomic offset/checkpoint/output rows, retry by exact input hash, conflicting retry and nonconsecutive buckets rejected. Compare with incremental baseline, inject exceptions before/after transaction commit, close/reopen, retry every minute. No raw state uploaded. Local single-writer experiment only; not power-loss, process kill, distributed or cloud durability proof. Never use ephemeral Vercel storage for continuous ingest. No production activation.

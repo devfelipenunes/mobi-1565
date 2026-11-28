@@ -1,5 +1,5 @@
 import unittest
-from mobility.cco_geometry import geometry,candidate_geometry
+from mobility.cco_geometry import geometry,candidate_geometry,geometry_summary
 from mobility.investigation import page
 from mobility.investigation_snapshot import RAW_SHA256
 from fastapi import HTTPException
@@ -15,3 +15,11 @@ class Tests(unittest.TestCase):
         for ids,snapshot,code in [(x,"a"*64,409),(x+","+x,RAW_SHA256,400),("a"*24,RAW_SHA256,404)]:
             with self.assertRaises(HTTPException) as e:candidate_geometry(ids,snapshot)
             self.assertEqual(e.exception.status_code,code)
+
+    def test_summary_matches_entire_catalog_and_filters(self):
+        for day,line,dual,expected in [("","",False,4274),("","",True,1560),("2026-11-21","483",True,28),("2026-11-07","",True,0)]:
+            r=geometry_summary(RAW_SHA256,day,line,dual)
+            self.assertEqual(r["total"],expected)
+            self.assertEqual(sum(p["observation_count"] for p in r["points"]),expected)
+            self.assertEqual(len({p["id"] for p in r["points"]}),len(r["points"]))
+        self.assertEqual(len(geometry_summary(RAW_SHA256,"","",False)["points"]),1728)

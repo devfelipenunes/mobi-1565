@@ -3,7 +3,7 @@ import base64,gzip,hashlib,io,json,math,re
 from functools import lru_cache
 from .cco_geometry_snapshot import RAW_BYTES,RAW_SHA256,CATALOG_SHA256,GTFS_SHA256,PACKED
 from .investigation_snapshot import RAW_SHA256 as CURRENT_CATALOG
-from .investigation import detail
+from .investigation import detail, candidate_stop_counts
 from fastapi import APIRouter,HTTPException,Query
 router=APIRouter(prefix="/v1/operations/investigations")
 @lru_cache(maxsize=1)
@@ -29,3 +29,15 @@ def candidate_geometry(ids:str=Query(min_length=24,max_length=624),snapshot:str=
         if p is None:raise HTTPException(503,"Stop geometry missing")
         points.append({"id":i,"stop_id":k,"longitude":p[0],"latitude":p[1]})
     return {"historical_only":True,"kind":"gtfs_stop_geometry","catalog_sha256":CATALOG_SHA256,"gtfs_sha256":GTFS_SHA256,"geometry_sha256":RAW_SHA256,"points":points}
+
+@router.get("/geometry-summary")
+def geometry_summary(snapshot:str=Query(min_length=64,max_length=64),day:str="",line:str=Query("",max_length=32),dual_only:bool=False):
+    if snapshot!=CATALOG_SHA256:raise HTTPException(409,"Snapshot mismatch")
+    if day not in ("","2026-11-07","2026-11-14","2026-11-21"):raise HTTPException(400,"Invalid day")
+    d=geometry();counts,total=candidate_stop_counts(day or None,line or None,dual_only)
+    points=[]
+    for k,n in sorted(counts.items()):
+        p=d["coordinates"].get(k)
+        if p is None:raise HTTPException(503,"Stop geometry missing")
+        points.append({"id":k,"longitude":p[0],"latitude":p[1],"observation_count":n})
+    return {"historical_only":True,"kind":"gtfs_stop_summary","catalog_sha256":CATALOG_SHA256,"gtfs_sha256":GTFS_SHA256,"geometry_sha256":RAW_SHA256,"day":day,"line":line,"dual_only":dual_only,"total":total,"points":points}
