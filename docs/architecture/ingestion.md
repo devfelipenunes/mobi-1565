@@ -1,0 +1,2 @@
+# Local ingestion
+Run `PYTHONPATH=. python scripts/ingest_snapshot.py --source its.bus --db /tmp/mobility.duckdb` from apps/api with both requirements files installed. One sample per invocation; no scheduled or continuous ingestion. Stores aggregate counts and timestamps only, not individual vehicle coordinates or IDs. The refresh guard is single-process and not a distributed rate limit. Do not run multiple writers concurrently. Durable cloud persistence and retention remain product decisions.
