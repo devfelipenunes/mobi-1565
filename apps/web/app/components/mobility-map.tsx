@@ -1,48 +1,47 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import type { Map as MapInstance, GeoJSONSource } from "maplibre-gl";
+import {useEffect,useRef,useState} from "react";
+import type {Map as MapInstance,GeoJSONSource} from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-
 import type {MapPoint} from "../lib/mobility-contract";
 export type {MapPoint} from "../lib/mobility-contract";
-export function MobilityMap({ points, description = "Demonstração técnica: pontos sintéticos, sem mapa-base ou dados ao vivo.", height=320, fitPoints=false }: {points: readonly MapPoint[]; description?: string; height?:number; fitPoints?:boolean}) {
-  const container = useRef<HTMLDivElement>(null);
-  const map = useRef<MapInstance | null>(null);
-  const [ready, setReady] = useState(false);
-  const [error, setError] = useState(false);
-  useEffect(() => {
-    let active = true;
-    let instance: MapInstance | null = null;
-    import("maplibre-gl").then(({ Map, NavigationControl }) => {
-      if (!active || !container.current) return;
-      const configured=process.env.NEXT_PUBLIC_MOBILITY_BASEMAP_STYLE;
-      const osm=process.env.NEXT_PUBLIC_MOBILITY_OSM_DEMO==="1";
-      const baseStyle=configured?.startsWith("https://")?configured:configured==="off"||osm?undefined:"https://tiles.openfreemap.org/styles/liberty";
-      const neutral={version:8 as const,sources:{},layers:[{id:"background",type:"background" as const,paint:{"background-color":"#e6ece8"}}]};
-      instance = new Map({container:container.current,center:[-43.25,-22.92],zoom:10,style:baseStyle??(osm?{version:8,sources:{osm:{type:"raster",tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,maxzoom:19,attribution:"© <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap contributors</a>"}},layers:[{id:"osm",type:"raster",source:"osm"}]}:{version:8,sources:{},layers:[{id:"background",type:"background",paint:{"background-color":"#e6ece8"}}]}), attributionControl:baseStyle||osm?undefined:false});
-      map.current=instance;
-      instance.addControl(new NavigationControl({showCompass:false}),"top-right");
-      const addObservations=()=>{
-        if (!active || !instance) return;
-        if(instance.getSource("observations"))return;
-        instance.addSource("observations",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
-        instance.addLayer({id:"observations",type:"circle",source:"observations",paint:{"circle-radius":7,"circle-color":["match",["get","mode"],"bus","#007f78","brt","#b45309","tram","#7250af","bicycle","#2072ad","#007f78"],"circle-stroke-color":"#ffffff","circle-stroke-width":2}});
-        setReady(true);
-      };
-      instance.on("style.load",addObservations);
-      instance.on("load",addObservations);
-      let fellBack=false;
-      instance.on("error",()=>{if(active&&instance&&!instance.getSource("observations")&&!fellBack){fellBack=true;instance.setStyle(neutral);setError(true);}});
-    }).catch(()=>{if(active)setError(true);});
-    return ()=>{active=false;instance?.remove();map.current=null;};
-  },[]);
-  useEffect(()=>{
-    if (!ready) return;
-    const source=map.current?.getSource("observations") as GeoJSONSource|undefined;
-    const valid=points.filter(p=>Number.isFinite(p.longitude)&&Math.abs(p.longitude)<=180&&Number.isFinite(p.latitude)&&Math.abs(p.latitude)<=90);
-    source?.setData({type:"FeatureCollection",features:valid.map(p=>({type:"Feature",id:p.id,properties:{mode:p.mode??"fixture"},geometry:{type:"Point",coordinates:[p.longitude,p.latitude]}}))});
-    if(fitPoints&&valid.length&&map.current){const xs=valid.map(p=>p.longitude),ys=valid.map(p=>p.latitude);map.current.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:45,maxZoom:14,duration:0});}
-  },[ready,points,fitPoints]);
-  return <div><div ref={container} style={{height,borderRadius:12}} role="region" aria-label="Mapa técnico de coordenadas" />
-    <p>{error?"Mapa-base indisponível; consulte a tabela e as coordenadas da amostra.":description}</p></div>;
+const validPoints=(points:readonly MapPoint[])=>points.filter(p=>Number.isFinite(p.longitude)&&Math.abs(p.longitude)<=180&&Number.isFinite(p.latitude)&&Math.abs(p.latitude)<=90);
+const geo=(points:readonly MapPoint[])=>({type:"FeatureCollection" as const,features:validPoints(points).map(p=>({type:"Feature" as const,id:p.id,properties:{mode:p.mode??"fixture"},geometry:{type:"Point" as const,coordinates:[p.longitude,p.latitude]}}))});
+const colors:Record<string,string>={bus:"#007f78",brt:"#b45309",tram:"#7250af",bicycle:"#2072ad",fixture:"#007f78"};
+function Coordinates({points}:{points:readonly MapPoint[]}){
+ const valid=validPoints(points),xs=valid.map(p=>p.longitude),ys=valid.map(p=>p.latitude);
+ const minX=Math.min(-43.72,...xs),maxX=Math.max(-43.15,...xs),minY=Math.min(-23.02,...ys),maxY=Math.max(-22.77,...ys);
+ return <svg viewBox="0 0 640 300" role="img" aria-label="Distribuição aproximada das coordenadas, sem mapa-base" style={{width:"100%",height:"100%",background:"#e6ece8"}}>{[60,120,180,240].map(y=><path key={y} d={`M 0 ${y} H 640`} stroke="#c2ceca"/>)}{[128,256,384,512].map(x=><path key={x} d={`M ${x} 0 V 300`} stroke="#c2ceca"/>)}{valid.map(p=><circle key={p.id} cx={20+(p.longitude-minX)/(maxX-minX)*600} cy={280-(p.latitude-minY)/(maxY-minY)*260} r="5" fill={colors[p.mode??"fixture"]} stroke="white"/>)}</svg>;
+}
+export function MobilityMap({points,description="Demonstração técnica de coordenadas.",height=320,fitPoints=false}:{points:readonly MapPoint[];description?:string;height?:number;fitPoints?:boolean}){
+ const container=useRef<HTMLDivElement>(null),map=useRef<MapInstance|null>(null),latest=useRef(points),firstFit=useRef(false);
+ const [state,setState]=useState<"loading"|"ready"|"fallback">("loading"),[baseError,setBaseError]=useState(false),[rendered,setRendered]=useState(0);
+ latest.current=points;
+ useEffect(()=>{
+  let active=true,instance:MapInstance|null=null,failed=false,timeout:ReturnType<typeof setTimeout>|undefined;
+  const neutral={version:8 as const,sources:{},layers:[{id:"background",type:"background" as const,paint:{"background-color":"#e6ece8"}}]};
+  const fail=()=>{if(!active||failed)return;failed=true;setState("fallback");instance?.remove();map.current=null;};
+  timeout=setTimeout(fail,12000);
+  import("maplibre-gl").then(({Map,NavigationControl,setWorkerUrl})=>{
+   if(!active||failed||!container.current)return;
+   // Explicit same-origin worker and sibling modules bypass bundler worker URL rewriting.
+   setWorkerUrl(new URL("/maplibre/maplibre-gl-worker.mjs",window.location.origin).href);
+   const configured=process.env.NEXT_PUBLIC_MOBILITY_BASEMAP_STYLE,osm=process.env.NEXT_PUBLIC_MOBILITY_OSM_DEMO==="1";
+   const baseStyle=configured?.startsWith("https://")?configured:configured==="off"||osm?undefined:"https://tiles.openfreemap.org/styles/liberty";
+   instance=new Map({container:container.current,center:[-43.25,-22.92],zoom:10,style:baseStyle??(osm?{version:8,sources:{osm:{type:"raster",tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,maxzoom:19,attribution:"© <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap contributors</a>"}},layers:[{id:"osm",type:"raster",source:"osm"}]}:neutral),attributionControl:baseStyle||osm?undefined:false});
+   map.current=instance;instance.addControl(new NavigationControl({showCompass:false}),"top-right");
+   const add=()=>{if(!active||failed||!instance||instance.getSource("observations"))return;instance.addSource("observations",{type:"geojson",data:geo(latest.current)});instance.addLayer({id:"observations",type:"circle",source:"observations",paint:{"circle-radius":7,"circle-color":["match",["get","mode"],"bus",colors.bus,"brt",colors.brt,"tram",colors.tram,"bicycle",colors.bicycle,colors.fixture],"circle-stroke-color":"#ffffff","circle-stroke-width":2}});
+    const valid=validPoints(latest.current);if(fitPoints&&!firstFit.current&&valid.length){firstFit.current=true;const xs=valid.map(p=>p.longitude),ys=valid.map(p=>p.latitude);instance.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:45,maxZoom:14,duration:0});}
+   };
+   instance.on("style.load",add);instance.on("load",add);
+   instance.on("idle",()=>{if(!active||failed||!instance?.getLayer("observations"))return;const count=instance.queryRenderedFeatures({layers:["observations"]}).length;setRendered(count);if(count>0||!latest.current.length){clearTimeout(timeout);setState("ready");}});
+   let recovered=false;
+   instance.on("error",(e)=>{if(!active||failed||!instance)return;if(/worker|webgl/i.test(String(e.error))){fail();return;}if(!recovered){recovered=true;setBaseError(true);instance.setStyle(neutral);}});
+  }).catch(fail);
+  return()=>{active=false;clearTimeout(timeout);if(!failed)instance?.remove();map.current=null;};
+ },[fitPoints]);
+ useEffect(()=>{const source=map.current?.getSource("observations") as GeoJSONSource|undefined;source?.setData(geo(points));},[points]);
+ return <div data-testid="mobility-map" data-map-state={state} data-rendered-points={rendered}>
+  <div style={{height,borderRadius:12,position:"relative",overflow:"hidden"}}><div ref={container} style={{position:"absolute",inset:0,visibility:state==="ready"?"visible":"hidden"}} role="region" aria-label="Mapa técnico de coordenadas" />{state!=="ready"&&<Coordinates points={points}/>}</div>
+  <p>{state==="fallback"?"Mapa interativo indisponível. Coordenadas em representação simplificada, sem mapa-base.":state==="loading"?"Carregando mapa interativo; coordenadas já disponíveis.":baseError?"Mapa-base indisponível. Pontos exibidos sem cartografia.":description}</p>
+ </div>;
 }

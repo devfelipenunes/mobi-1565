@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "test:bridge": "node --experimental-strip-types --test tests/*.test.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "prebuild": "node scripts/prepare-map-worker.mjs",
+    "predev": "node scripts/prepare-map-worker.mjs"
   },
   "engines": {
     "node": ">=22"

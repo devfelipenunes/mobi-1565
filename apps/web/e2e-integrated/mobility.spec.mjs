@@ -20,5 +20,7 @@ test("Next bridge to actual FastAPI over TLS",async({request,page})=>{
   await page.getByLabel("Modal").selectOption("bicycle");
   await page.getByRole("button",{name:"Consultar amostra real"}).click();
   await expect(page.getByRole("status")).toContainText("1 posições");
+  await expect(page.getByTestId("mobility-map").last()).toHaveAttribute("data-map-state","ready",{timeout:15000});
+  await expect(page.getByTestId("mobility-map").last()).not.toHaveAttribute("data-rendered-points","0");
   await expect(page.locator(".maplibregl-canvas").last()).toBeVisible();
 });

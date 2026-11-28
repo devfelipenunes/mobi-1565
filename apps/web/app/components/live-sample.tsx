@@ -22,6 +22,6 @@ export function LiveSample(){
     <label>Modal <select value={mode} disabled={state==="loading"} onChange={e=>{if(!isMode(e.target.value))return;setMode(e.target.value);setPoints([]);setState("idle");setTimestamp("");}}><option value="bus">Ônibus</option><option value="brt">BRT</option><option value="tram">VLT</option><option value="bicycle">Bicicletas</option></select></label>{" "}
     <button disabled={state==="loading"} onClick={load}>Consultar amostra real</button>
     <p role="status">{messages[state]} {state==="data"&&points.length+" posições."} {timestamp&&"Recebido em "+timestamp}</p>
-    <MobilityMap points={points} description="Consulta técnica por modal; pontos de bicicletas representam estações, não veículos." />
+    {points.length>0&&<MobilityMap points={points} fitPoints description="Consulta técnica por modal; pontos de bicicletas representam estações, não veículos." />}
   </div>;
 }

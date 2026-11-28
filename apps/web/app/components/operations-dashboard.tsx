@@ -20,7 +20,7 @@ function LinePanel(){
 }
 export function OperationsDashboard(){
  const [tab,setTab]=useState<Tab>("Agora"),[evidence,setEvidence]=useState<Evidence>(evidenceFallback),[origin,setOrigin]=useState("Amostra versionada"),[day,setDay]=useState("all");
- useEffect(()=>{const controller=new AbortController();fetch("/api/operations/evidence",{signal:controller.signal}).then(async r=>{if(!r.ok)return;const v=parseEvidence(await r.json());setEvidence(v);setOrigin("API interna");}).catch(()=>{});return ()=>controller.abort();},[]);
+ useEffect(()=>{const controller=new AbortController();fetch("/api/operations/evidence",{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(5000)])}).then(async r=>{if(!r.ok)return;const v=parseEvidence(await r.json());setEvidence(v);setOrigin("API interna");}).catch(()=>{});return ()=>controller.abort();},[]);
  const days=evidence.days.filter(d=>day==="all"||d.date===day),sum=totals(days);
  function download(){const csv=["data;chegadas;intervalos;mediana_min;acima_20_min;abaixo_2_min",...days.map(d=>[d.date,d.rows,d.intervals,d.median_min,d.over_20_min,d.under_2_min].join(";"))].join("\n");const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="mobi-1565-evidencia-historica.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  const filter=<label className="period">Período histórico <select value={day} onChange={e=>setDay(e.target.value)}><option value="all">7, 14 e 21/11/2026</option>{evidence.days.map(d=><option key={d.date} value={d.date}>{date(d.date)}</option>)}</select></label>;
