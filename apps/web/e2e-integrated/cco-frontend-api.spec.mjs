@@ -11,7 +11,7 @@ test("operation uses independently validated layers without misrepresenting GPS 
  await expect(page.getByText(/2.768 posições/)).toBeVisible();
  await expect(page.getByText(/períodos distintos/)).toBeVisible();
  await page.getByLabel("Data",{exact:true}).selectOption("2026-11-07");
- await expect(page.getByRole("switch",{name:"Ônibus",exact:true})).toBeDisabled();
+ await expect(page.getByText(/GPS disponível apenas em 21\/11/)).toBeVisible();await page.getByRole("button",{name:/^Camadas/}).click();await expect(page.getByRole("switch",{name:"Ônibus",exact:true})).toBeDisabled();
  await expect(page.getByText(/GPS disponível apenas em 21\/11/)).toBeVisible();
  await page.getByRole("navigation",{name:"Seções do CCO"}).getByRole("button",{name:"Linhas",exact:true}).click();await page.getByRole("button",{name:"Planejamento",exact:true}).click();
  await expect(page.getByRole("heading",{name:"Onde investigar primeiro"})).toBeVisible();
