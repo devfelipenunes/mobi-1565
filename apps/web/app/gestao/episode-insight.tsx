@@ -1,0 +1,12 @@
+"use client";
+import {useEffect,useState} from "react";
+import {MobilityMap} from "../components/mobility-map";
+import type {MapPoint} from "../lib/mobility-contract";
+import styles from "./workspace.module.css";
+type Insight={id:string;snapshot_sha256:string;source_run:string;observations:number;nearby_lines:string[];recurrence_days:string[];hypotheses:{code:string;level:string;evidence:string;action:string}[];points:(MapPoint&{observation_count:number})[]};
+const names:Record<string,string>={shared_corridor:"Possível fator compartilhado na via",recurrence:"Recorrência na linha e sentido",fleet_bunching_travel:"Frota, comboio e tempo de viagem"};
+export function EpisodeInsight({id,snapshot,observations}:{id:string;snapshot:string;observations:number}){
+ const [d,setD]=useState<Insight|null>(null),[status,setStatus]=useState("Carregando hipóteses…"),[map,setMap]=useState(false);
+ useEffect(()=>{const c=new AbortController();setD(null);setMap(false);setStatus("Carregando hipóteses…");fetch("/api/cco/intelligence?view=episode&id="+encodeURIComponent(id),{signal:AbortSignal.any([c.signal,AbortSignal.timeout(8000)])}).then(async r=>{if(!r.ok)throw Error();const x:Insight=await r.json();if(x.id!==id||x.snapshot_sha256!==snapshot||x.observations!==observations||!Array.isArray(x.points)||x.points.reduce((n,p)=>n+p.observation_count,0)!==observations)throw Error("scope");if(!c.signal.aborted)setD(x);}).catch(()=>{if(!c.signal.aborted)setStatus("Hipóteses indisponíveis ou incompatíveis.");});return()=>c.abort();},[id,snapshot,observations]);
+ return <section className={styles.guidance}><h3>Hipóteses e próximos passos</h3>{d?<><p>Triagem por regras verificáveis. Não identifica causa comprovada nem utiliza modelo generativo.</p>{d.hypotheses.map(h=><article key={h.code}><strong>{names[h.code]??h.code}</strong> <span className={styles.supportTag} data-supported={h.level==="investigate"}>{h.level==="investigate"?"Investigar":h.level==="unavailable"?"Sem dado":"Suporte insuficiente"}</span><p>{h.evidence}</p><p>{h.action}</p></article>)}{d.nearby_lines.length>0&&<p>Linhas próximas: {d.nearby_lines.join(", ")}</p>}<button onClick={()=>setMap(v=>!v)}>{map?"Ocultar mapa do episódio":"Ver mapa do episódio"}</button>{map&&<MobilityMap key={id} points={d.points} fitPoints height={280} description="Paradas das observações vinculadas a este episódio, não localização de incidente confirmado."/>}<p>Decisão humana obrigatória. <a href={d.source_run}>Fonte do catálogo</a></p></>:<p role="status">{status}</p>}</section>;
+}
