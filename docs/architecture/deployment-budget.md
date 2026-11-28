@@ -1,0 +1,8 @@
+# Deployment budget — Rio Integra
+
+- Git integration: main and staging are the only allowed branches in the root configuration; all other branches use GitHub Actions. Account-level preview disabling remains an additional temporary guard; staging previews require explicit re-enablement. Do not deploy from a development PR.
+- Batch multiple changes into one commit/push. Verify exact SHA in CI; cancel outdated runs. No paid services or automatic CLI deployments.
+- Public research probes are manual; unit tests remain on research changes. Product checks retain their existing names and test coverage until required-check settings are audited; pip/npm caches use dependency files. Integrated tests also run when the service topology changes.
+- Release: full backend HTTP smoke, web runtime and integrated E2E must succeed for the exact release SHA, then request approval for a single preview; confirm web health, backend health, evidence endpoints and visual review. Keep both existing projects until external users, bindings and rollback targets have been audited. No automatic promotion or deletion.
+- Track deployment counts by project, branch and SHA from Vercel. Compare a subsequent development push and a release; budget goal zero Vercel builds on development branches, one consolidated release build where Services permits. Preview-disabled project settings may not be returned by the connector; absence of a deployment must be verified against the exact SHA.
+- Rollback: record current READY production deployment ID and alias before release. Use Vercel rollback only after explicit approval; no rebuild required for a retained production deployment. Re-test health and evidence after rollback.
