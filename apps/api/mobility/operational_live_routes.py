@@ -1,4 +1,5 @@
 """Read-only pilot endpoint; a shared persistent volume is required."""
+from contextlib import closing
 import os
 import sqlite3
 from datetime import datetime,timezone
@@ -15,8 +16,7 @@ def freshness():
         raise HTTPException(503,"operational store not configured")
     try:
         uri=Path(path).resolve().as_uri()+"?mode=ro"
-        with sqlite3.connect(uri,uri=True,timeout=2) as db:
-            try: return status(db,datetime.now(timezone.utc))
-            finally: db.close()
+        with closing(sqlite3.connect(uri,uri=True,timeout=2)) as db:
+            return status(db,datetime.now(timezone.utc))
     except (OSError,sqlite3.Error,ValueError):
         raise HTTPException(503,"operational store unavailable")

@@ -82,10 +82,10 @@ def collect_minute(reader, mode, minute, key, clock, *, page_size=500, max_pages
                     rows[fingerprint]=(observed,encoded)
                 except (KeyError,TypeError,ValueError,OverflowError):
                     rejected+=1
-            cursor=body.get("next_cursor")
+            cursor=body["next_cursor"]
             if cursor is None:
                 # Provider statuses are preserved; no assertion of fleet coverage.
-                state="pending" if any(v.lower()=="pending" for v in providers.values()) else "observed"
+                state="pending" if any(v.lower() in ("pending","changed") for v in providers.values()) else "observed"
                 break
             if not isinstance(cursor,str) or not 0<len(cursor)<=48 or cursor in seen:
                 raise ValueError("invalid cursor")

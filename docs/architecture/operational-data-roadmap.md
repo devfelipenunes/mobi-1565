@@ -36,7 +36,7 @@ Use an externally supervised process without --once for periodic collection, aft
 | R15 materialization | Pending: external snapshot manifests and atomic publication |
 | R16 parity | Pending: replay with existing historical reference |
 | R17 API | Read-only freshness route; full current/history contracts pending |
-| R18 frontend | Pending integration after freshness and storage available |
+| R18 frontend | Freshness BFF and Quality panel implemented; production integration and operational metrics pending |
 | R19 observability | Pilot attempt/age reporting; monitoring and alerts pending |
 | R20 acceptance | Pending 24h run, regression suite, cost, recovery and coverage checks |
 
