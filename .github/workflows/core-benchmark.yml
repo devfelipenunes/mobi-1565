@@ -1,7 +1,7 @@
 name: Core benchmark
 on:
   pull_request:
-    paths: ['apps/api/scripts/benchmark_core.py','.github/workflows/core-benchmark.yml']
+    paths: ['apps/api/scripts/benchmark_core.py','apps/api/scripts/benchmark_comparison.py','apps/api/mobility/analytics.py','.github/workflows/core-benchmark.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +18,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: PYTHONPATH=. python scripts/benchmark_core.py | tee core-benchmark.json
+      - run: PYTHONPATH=. python scripts/benchmark_comparison.py | tee comparison.json
       - uses: actions/upload-artifact@v4
         with:
           name: core-benchmark
-          path: apps/api/core-benchmark.json
+          path: |
+            apps/api/core-benchmark.json
+            apps/api/comparison.json

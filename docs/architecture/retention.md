@@ -1,0 +1,2 @@
+# Storage and retention decision (proposed)
+Keep local aggregate snapshots only until the chosen product requires historical individual observations. Default proposed retention: seven days for exploratory aggregate samples, configurable with explicit operator approval. No unattended deletion or cloud store is configured. Vercel functions must not write durable state to local disk. A managed database or object storage can be evaluated after volume, data-license and budget requirements are known. Do not treat static network snapshots as live data.

@@ -1,5 +1,6 @@
 """Product-independent, deterministic temporal and spatial aggregations."""
 from collections import Counter
+from heapq import nsmallest
 from datetime import datetime
 from math import isfinite
 from .domain import GeoPoint, utc
@@ -28,4 +29,4 @@ def inside_bbox(point:GeoPoint,west:float,south:float,east:float,north:float):
 def nearest(origin:GeoPoint,candidates,limit:int=5):
     if not 1<=limit<=100:
         raise ValueError("invalid limit")
-    return tuple(sorted(((ref,distance_m(origin,p)) for ref,p in candidates),key=lambda r:(r[1],r[0].namespace,r[0].identifier))[:limit])
+    return tuple(nsmallest(limit, ((ref,distance_m(origin,p)) for ref,p in candidates),key=lambda r:(r[1],r[0].namespace,r[0].identifier)))
