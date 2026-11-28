@@ -10,11 +10,11 @@ export function parseGeometry(x:unknown,ids:string[],snapshot:string):{points:(M
  return {historical_only:true,kind:"gtfs_stop_geometry",catalog_sha256:snapshot,gtfs_sha256:GTFS_HASH,geometry_sha256:d.geometry_sha256,points};
 }
 
-export type StopSummary={historical_only:true;kind:"gtfs_stop_summary";catalog_sha256:string;gtfs_sha256:string;geometry_sha256:string;day:string;line:string;dual_only:boolean;total:number;points:(MapPoint&{observation_count:number})[]};
-export function parseStopSummary(x:unknown,filter:{snapshot:string;day:string;line:string;dual:boolean}):StopSummary{
+export type StopSummary={historical_only:true;kind:"gtfs_stop_summary";catalog_sha256:string;gtfs_sha256:string;geometry_sha256:string;day:string;line:string;direction:string;dual_only:boolean;total:number;points:(MapPoint&{observation_count:number})[]};
+export function parseStopSummary(x:unknown,filter:{snapshot:string;day:string;line:string;direction:string;dual:boolean}):StopSummary{
  if(!x||typeof x!=="object")throw Error("summary");
  const d=x as Record<string,unknown>;
- if(d.kind!=="gtfs_stop_summary"||d.historical_only!==true||d.catalog_sha256!==filter.snapshot||d.gtfs_sha256!==GTFS_HASH||!hash(d.geometry_sha256)||d.day!==filter.day||d.line!==filter.line||d.dual_only!==filter.dual||typeof d.total!=="number"||!Number.isSafeInteger(d.total)||d.total<0||d.total>4274||!Array.isArray(d.points)||d.points.length>1728)throw Error("summary envelope");
+ if(d.kind!=="gtfs_stop_summary"||d.historical_only!==true||d.catalog_sha256!==filter.snapshot||d.gtfs_sha256!==GTFS_HASH||!hash(d.geometry_sha256)||d.day!==filter.day||d.line!==filter.line||d.direction!==filter.direction||d.dual_only!==filter.dual||typeof d.total!=="number"||!Number.isSafeInteger(d.total)||d.total<0||d.total>4274||!Array.isArray(d.points)||d.points.length>1728)throw Error("summary envelope");
  const ids=new Set<string>();let sum=0;
  const points=d.points.map(raw=>{if(!raw||typeof raw!=="object")throw Error("stop");const p=raw as Record<string,unknown>;if(typeof p.id!=="string"||!p.id||p.id.length>128||ids.has(p.id)||!coord(p.longitude,180)||!coord(p.latitude,90)||typeof p.observation_count!=="number"||!Number.isSafeInteger(p.observation_count)||p.observation_count<1)throw Error("stop");ids.add(p.id);sum+=p.observation_count;return {id:p.id,longitude:p.longitude,latitude:p.latitude,observation_count:p.observation_count};});
  if(sum!==d.total)throw Error("summary total");

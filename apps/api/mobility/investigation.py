@@ -58,7 +58,7 @@ def detail(collection,identifier):
     if collection=="episodes":result.pop("member_ids")
     return {**_meta(d),"item":result}
 
-def candidate_stop_counts(day=None,line=None,dual_only=False):
+def candidate_stop_counts(day=None,line=None,dual_only=False,direction=None):
     d,_,_=_catalog()
-    counts=Counter(x["stop_id"] for x in d["items"] if (day is None or x["date"]==day) and (line is None or x["line"]==line) and (not dual_only or x["dual_reference"]))
+    counts=Counter(x["stop_id"] for x in d["items"] if (day is None or x["date"]==day) and (line is None or x["line"]==line) and (not dual_only or x["dual_reference"]) and (direction is None or str(x["direction_id"])==direction))
     return counts,sum(counts.values())

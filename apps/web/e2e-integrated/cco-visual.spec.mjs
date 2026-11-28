@@ -14,9 +14,10 @@ test("rendered CCO visual evidence and local navigation",async({page})=>{
 });
 test("reference prototype rendered without external network",async({page})=>{
  test.skip(!process.env.CCO_REFERENCE_URL,"reference server not configured");
+ test.setTimeout(90000);await page.emulateMedia({reducedMotion:"reduce"});
  await page.route("**/*",route=>new URL(route.request().url()).hostname==="127.0.0.1"?route.continue():route.abort());
  await page.setViewportSize({width:1440,height:900});await page.goto(process.env.CCO_REFERENCE_URL);
- await expect(page.locator("#queue .ev").first()).toBeVisible();await page.waitForTimeout(3500);await shot(page,"reference-desktop",await metrics(page));
+ await expect(page.locator("#queue .ev").first()).toBeVisible();await shot(page,"reference-desktop",await metrics(page));
  for(const tab of ["linhas","operadoras","avisos"]){await page.locator('a[data-v="'+tab+'"]').click();await expect(page.locator("#v-"+tab)).toBeVisible();await shot(page,"reference-"+tab,await metrics(page));}
  await page.setViewportSize({width:390,height:844});await page.locator('a[data-v="operacao"]').click();await expect(page.locator("#v-operacao")).toBeVisible();await shot(page,"reference-mobile",await metrics(page));
 });

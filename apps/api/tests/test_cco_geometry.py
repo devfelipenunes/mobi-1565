@@ -24,3 +24,10 @@ class Tests(unittest.TestCase):
             self.assertEqual(sum(p["observation_count"] for p in r["points"]),expected)
             self.assertEqual(len({p["id"] for p in r["points"]}),len(r["points"]))
         self.assertEqual(len(geometry_summary(RAW_SHA256,"","",False)["points"]),1728)
+
+    def test_summary_direction_matches_candidate_page(self):
+        for direction in ("0","1"):
+            r=geometry_summary(RAW_SHA256,"2026-11-21","483",False,direction)
+            p=page("items",day="2026-11-21",line="483",direction=direction)
+            self.assertEqual(r["total"],p["total"])
+            self.assertEqual(r["direction"],direction)
