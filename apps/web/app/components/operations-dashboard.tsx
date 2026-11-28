@@ -30,7 +30,7 @@ export function OperationsDashboard(){
  const source=<p className="muted evidence-note">Fonte: <a href={evidence.source}>chegadas observadas · execução validada</a> · {origin}. Limiares exploratórios, não representam infrações, comboios confirmados ou oferta planejada.</p>;
  return <div className="app-shell">
  <aside className="sidebar"><div className="brand">MOBI 1565</div><small>INTELIGÊNCIA URBANA</small><p className="nav-label">MONITORAMENTO</p><nav aria-label="Monitoramento">{tabs.map(t=><button key={t} aria-current={tab===t?"page":undefined} onClick={()=>setTab(t)}>{t}</button>)}</nav><p className="sidebar-location">Rio de Janeiro • RJ</p></aside>
- <main className="workspace"><header className="workspace-header"><h1>{tab==="Agora"?"Visão operacional":tab}</h1><span className="mode-badge">MODO DEMONSTRAÇÃO</span></header>
+ <main className="workspace"><header className="workspace-header"><h1>{tab==="Agora"?"Operação agora":tab}</h1><span className="mode-badge">MODO DEMONSTRAÇÃO</span></header>
  <p className="subtitle">Acompanhe evidências de regularidade do transporte coletivo do Rio de Janeiro.</p>
  {tab==="Agora"&&<><div className="period-row">{filter}<span className="muted">Indicadores históricos — não ao vivo</span></div><div className="kpi-grid">
  <Kpi label="Chegadas observadas" value={number(sum.rows)} context="Registros públicos históricos"/><Kpi label="Intervalos observados" value={number(sum.intervals)} context="Entre veículos distintos"/><Kpi label="Intervalos acima de 20 min" value={number(sum.over_20_min)} context="Limiar exploratório"/><Kpi label="Intervalos abaixo de 2 min" value={number(sum.under_2_min)} context="Sinal para investigação"/>
