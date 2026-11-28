@@ -1,3 +1,4 @@
+import {upstreamFailure} from "../../../lib/upstream-error.ts";
 import {backendBase} from "../../../lib/backend-url.ts";
 import {parseClosurePage,parseTerritory,type Mode} from "../../../lib/closure-evidence.ts";
 export const dynamic="force-dynamic";
@@ -10,7 +11,7 @@ export async function GET(request:Request){
  const path=mode==="territory"?"territorial-summary":mode==="official"?"official-departures":mode==="members"?"investigations/episodes/"+id+"/observations":"investigations/"+mode;
  const u=new URL("v1/operations/"+path,base);
  if(mode!=="territory"){u.searchParams.set("offset",offset);u.searchParams.set("limit","25");if(mode!=="members"){if(day)u.searchParams.set("day",day);if(line)u.searchParams.set("line",line);if(direction)u.searchParams.set("direction",direction);if(mode==="episodes")u.searchParams.set("kind",kind);}}
- const r=await fetch(u,{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(4000)});if(!r.ok)return send({state:"unavailable"},r.status===404?404:502);
+ const r=await fetch(u,{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(4000)});if(!r.ok)return upstreamFailure(r);
  const j=await r.json();if(mode==="territory")return send(parseTerritory(j),200);
  const p=parseClosurePage(j,mode as Mode,Number(offset));if(mode==="members"&&p.episode_id!==id)return send({state:"invalid_response"},502);if(mode!=="official"&&mode!=="members"&&day&&p.reference_coverage?.days.join(",")!==day)return send({state:"invalid_response"},502);if(mode!=="members"&&p.items.some(x=>(day&&x.date!==day)||(line&&(mode==="official"?x.service:x.line)!==line)||(direction&&String(mode==="official"?x.direction:x.direction_id)!==direction)||(mode==="episodes"&&x.kind!==kind)))return send({state:"invalid_response"},502);
  return send(p,200);
