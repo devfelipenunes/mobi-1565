@@ -1,0 +1,25 @@
+name: Gap recovery epochs
+on:
+  pull_request:
+    paths: ['research/gap_recovery.py','tests/test_gap_recovery.py','.github/workflows/gap-recovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        line: ['483','557','629','863','867']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m unittest discover -s tests -p test_gap_recovery.py -v
+      - run: python -m research.gap_recovery "${{ matrix.line }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recovery-${{ matrix.line }}
+          path: gap-recovery.json
