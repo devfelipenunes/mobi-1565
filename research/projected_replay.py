@@ -46,7 +46,7 @@ def load_shapes(line):
             if p is not None and (prev is None or p[1]>prev):
                 sh.stops.append((p[1],stop));prev=p[1]
     return shapes
-def replay(minutes,shapes,watermark=60,drop=False,shift=False,duplicate=False):
+def replay(minutes,shapes,watermark=60,drop=False,shift=False,duplicate=False,flush=True):
     heap=[];seen=set();serial=0;states={};events=defaultdict(list);counts=Counter()
     def process(t,vid,s,x,y,available):
         old=states.get(vid)
@@ -87,7 +87,7 @@ def replay(minutes,shapes,watermark=60,drop=False,shift=False,duplicate=False):
                 serial+=1;heapq.heappush(heap,(t,serial,vid,s,x,y))
         while heap and heap[0][0]<=end-watermark:
             t,_,vid,s,x,y=heapq.heappop(heap);process(t,vid,s,x,y,end)
-    while heap:
+    while flush and heap:
         t,_,vid,s,x,y=heapq.heappop(heap);process(t,vid,s,x,y,end+watermark)
     return events,counts
 def run(line):
