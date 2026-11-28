@@ -1,0 +1,2 @@
+# R08/R11 — traceable retrospective investigation
+Generate the original 4,274 observation candidates and 528 ranking rows, plus expected 891 nominal-long and 283 dual-long connected components. Every component links to stable observation IDs; validate complete disjoint partition within each kind, not across kinds. Same pair used only internally, never exported. Reproduce from hash-verified public files. Packed evidence is for a private read-only backend contract; until validated and integrated this is a generator only. No public alerts, frontend or live polling.

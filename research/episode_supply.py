@@ -8,7 +8,7 @@ from research.data_cycles import ARR,arrival_groups,quant
 def pairs(g):
     a=sorted(g)
     return [(t,u,u-t,v,w) for (t,v),(u,w) in zip(a,a[1:]) if v!=w and u>t]
-def episodes(rows,adjacent=2,tolerance=180):
+def episodes(rows,adjacent=2,tolerance=180,include_members=False):
     """Connected evidence components; same shape/service/direction/type and adjacent stop sequence."""
     parts=defaultdict(list)
     for x in rows:parts[x["context"]].append(x)
@@ -31,7 +31,9 @@ def episodes(rows,adjacent=2,tolerance=180):
         components=defaultdict(list)
         for i,x in enumerate(rs):components[root(i)].append(x)
         for group in components.values():
-            result.append({"context":ctx,"observations":len(group),"stops":len({x["seq"] for x in group}),"span_s":max(x["end"] for x in group)-min(x["start"] for x in group)})
+            item={"context":ctx,"observations":len(group),"stops":len({x["seq"] for x in group}),"span_s":max(x["end"] for x in group)-min(x["start"] for x in group)}
+            if include_members:item["member_ids"]=sorted(x["id"] for x in group)
+            result.append(item)
     return result
 def supply(groups,slots,lo=36000,hi=41400):
     counts=Counter();ratios=[];expected=0.;observed=0
