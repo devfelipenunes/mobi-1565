@@ -30,6 +30,8 @@ export function ChatPanel({context,onOpenLine}:{context:Ctx;onOpenLine:(line:str
  useEffect(()=>{bottom.current?.scrollIntoView({block:"end"});},[msgs,busy,open]);
  useEffect(()=>{if(open)field.current?.focus();},[open]);
  useEffect(()=>()=>ctrl.current?.abort(),[]);
+ const askRef=useRef<(q:string)=>void>(()=>{});
+ useEffect(()=>{const h=(e:Event)=>{const q=(e as CustomEvent<string>).detail;if(typeof q==="string"&&q.trim()){setOpen(true);askRef.current(q);}};window.addEventListener("ri:ask",h);return()=>window.removeEventListener("ri:ask",h);},[]);
  // The BFF rejects messages over 2000 characters; a long earlier answer must not block the next question.
  async function ask(text:string){
   const q=text.trim();if(!q||busy)return;
@@ -51,6 +53,8 @@ export function ChatPanel({context,onOpenLine}:{context:Ctx;onOpenLine:(line:str
    else setMsgs(h=>[...h,{role:"assistant",content:"Não consegui responder agora. Tente de novo em instantes.",notice:"Assistente indisponível."}]);
   }finally{ctrl.current=null;setBusy(false);}
  }
+ askRef.current=ask;
+ const sugg=context.line?["O que está acontecendo na linha "+context.line+"?",...SUGGESTIONS.slice(0,3)]:SUGGESTIONS;
  return <div className={styles.root}>
   <button type="button" className={styles.fab} aria-label="Abrir o assistente de IA" aria-expanded={open} onClick={()=>setOpen(o=>!o)} data-testid="chat-fab">
    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3 0-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="#fff"/><path d="M12 6.2l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z" fill="#00AECF"/></svg>
@@ -73,7 +77,7 @@ export function ChatPanel({context,onOpenLine}:{context:Ctx;onOpenLine:(line:str
     {busy&&<div className={`${styles.msg} ${styles.bot} ${styles.typing}`} data-testid="chat-typing"><i/><i/><i/></div>}
     <div ref={bottom}/>
    </div>
-   {!busy&&<div className={styles.chips}>{(msgs.length===0?SUGGESTIONS:SUGGESTIONS.slice(0,3)).map(s=><button key={s} type="button" onClick={()=>ask(s)}>{s}</button>)}</div>}
+   {!busy&&<div className={styles.chips}>{(msgs.length===0?sugg:sugg.slice(0,3)).map(s=><button key={s} type="button" onClick={()=>ask(s)}>{s}</button>)}</div>}
    <form className={styles.form} onSubmit={e=>{e.preventDefault();if(busy){ctrl.current?.abort();return;}ask(input);}}>
     <input ref={field} value={input} onChange={e=>setInput(e.target.value)} maxLength={2000} autoComplete="off" placeholder="Pergunte, ex.: como está a linha 483?" aria-label="Pergunta"/>
     <button type="submit" disabled={!busy&&!input.trim()}>{busy?"Parar":"Enviar"}</button></form>

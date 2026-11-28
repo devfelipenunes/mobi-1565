@@ -295,3 +295,5 @@
 
 /* Keep navigation and all real status/evidence messages visible. */
 .toolbar,.secondaryNav{min-width:0;max-width:100%;box-sizing:border-box}.secondaryNav{width:fit-content;overflow-x:auto}.splitL,.splitR{overflow-wrap:anywhere}.cardHead{flex-wrap:wrap}.historicalBadge{max-width:100%;white-space:normal}@media(max-width:850px){.toolbar{align-items:stretch}.secondaryNav{width:100%}.splitR{width:100%;max-width:100%}.topInner,.content{max-width:100%;box-sizing:border-box}}
+
+.askAi{display:inline-flex;align-items:center;gap:8px;margin:4px 0 10px;padding:9px 14px;border-radius:999px;border:1px solid #1351B4;background:#EEF4FF;color:#1351B4;font-weight:700;font-size:13.5px;cursor:pointer}.askAi span{color:#00AECF;font-size:15px}.askAi:hover{background:#1351B4;color:#fff}.askAi:hover span{color:#fff}
