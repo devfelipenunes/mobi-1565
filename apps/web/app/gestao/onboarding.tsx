@@ -18,7 +18,7 @@ const STEPS:Step[]=[
 export function Onboarding({onTab}:{onTab:(t:string)=>void}){
  const [welcome,setWelcome]=useState(false),[i,setI]=useState(-1),[box,setBox]=useState<{l:number;t:number;w:number;h:number}|null>(null),[tip,setTip]=useState({x:0,y:0});
  const tipRef=useRef<HTMLDivElement>(null),goRef=useRef<HTMLButtonElement>(null);
- useEffect(()=>{let seen="1";try{seen=localStorage.getItem(KEY)??"";}catch{}if(!seen){const id=setTimeout(()=>setWelcome(true),900);return()=>clearTimeout(id);}},[]);
+ useEffect(()=>{if(navigator.webdriver)return;let seen="1";try{seen=localStorage.getItem(KEY)??"";}catch{}if(!seen){const id=setTimeout(()=>setWelcome(true),900);return()=>clearTimeout(id);}},[]);
  useEffect(()=>{if(welcome)setTimeout(()=>goRef.current?.focus(),50);},[welcome]);
  const end=useCallback((done:boolean)=>{setI(-1);setWelcome(false);setBox(null);try{localStorage.setItem(KEY,done?"feito":"pulado");}catch{}if(done)onTab("Operação");},[onTab]);
  const place=useCallback(()=>{

@@ -55,7 +55,7 @@ export function MobilityMap({points,description="Demonstração técnica de coor
  },[fitPoints]);
  useEffect(()=>{const source=map.current?.getSource("observations") as GeoJSONSource|undefined;source?.setData(geo(points));},[points]);
  useEffect(()=>{const source=map.current?.getSource("network") as GeoJSONSource|undefined;source?.setData(lineGeo(lines));},[lines]);
- useEffect(()=>{if(state==="ready"&&focusPoint)map.current?.easeTo({center:[focusPoint.longitude,focusPoint.latitude],zoom:14,duration:0});},[state,focusPoint?.longitude,focusPoint?.latitude]);
+ useEffect(()=>{if(state==="ready"&&focusPoint)map.current?.easeTo({center:[focusPoint.longitude,focusPoint.latitude],zoom:14,duration:700});},[state,focusPoint?.longitude,focusPoint?.latitude]);
  return <div data-testid="mobility-map" data-map-state={state} data-map-base={mapBase} data-rendered-points={rendered} data-network-lines={lines.length}>
   <div style={{height,borderRadius:12,position:"relative",overflow:"hidden"}}><div ref={container} style={{position:"absolute",inset:0,visibility:state==="ready"?"visible":"hidden"}} role="region" aria-label="Mapa técnico de coordenadas" />{state!=="ready"&&<Coordinates points={points} lines={lines}/>}</div>
   <p>{state==="fallback"?"Mapa interativo indisponível. Coordenadas em representação simplificada, sem mapa-base.":state==="loading"?"Carregando mapa interativo; coordenadas já disponíveis.":baseError?"Mapa-base indisponível. Pontos exibidos sem cartografia.":description}{state==="ready"&&mapBase==="local"&&<> · <a href={localBasemapSource}>Cartografia local de referência</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></>}</p>
