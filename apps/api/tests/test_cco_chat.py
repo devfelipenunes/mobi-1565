@@ -1,16 +1,20 @@
 import json,os,unittest
 from pathlib import Path
 from unittest import mock
-from fastapi.testclient import TestClient
+try:
+    from fastapi.testclient import TestClient
+except (ImportError,RuntimeError):
+    TestClient=None
 from main import app
 from mobility import cco_chat
 
-client=TestClient(app)
+client=TestClient(app) if TestClient is not None else None
 def post(text="oi",**ctx):
     return client.post("/v1/operations/chat",json={"messages":[{"role":"user","content":text}],"context":ctx})
 NOKEY={"LLM_API_KEY":"","DEEPSEEK_API_KEY":""}
 def tool_call(i,name,**args):return {"id":str(i),"function":{"name":name,"arguments":json.dumps(args)}}
 
+@unittest.skipIf(TestClient is None,"HTTP test dependencies unavailable")
 class Tests(unittest.TestCase):
     def test_validation(self):
         self.assertEqual(client.post("/v1/operations/chat",json={"messages":[]}).status_code,422)
@@ -142,13 +146,13 @@ class Tests(unittest.TestCase):
         args={"line_search":{"q":"483"},"line_profile":{"line":"483"},"list_rankings":{"limit":3},"list_candidates":{"order":"review","limit":2},"candidate_detail":{"id":cand},"review_guidance":{"id":cand},"list_episodes":{"limit":2},"episode_detail":{"id":ep},"episode_observations":{"id":ep,"limit":2},"episode_guidance":{"id":ep},"planning_profile":{"line":"483","day":"2026-11-07","direction":"0"},"official_departures":{"limit":2},"historical_positions":{"frame":0,"line":"483"},"investigate_line":{"line":"483"},"recurring_lines":{"limit":5}}
         for name in cco_chat.TOOLS:
             if name=="open_line":continue
-            r,eps=cco_chat.run_tool(api,name,args.get(name,{}),a)
+            r,eps=cco_chat.run_tool(cco_chat.Api(app),name,args.get(name,{}),a)
             self.assertNotIn("error",r,(name,r));self.assertTrue(eps,name)
-        r,_=cco_chat.run_tool(api,"list_rankings",{"limit":3},a);self.assertEqual(len(r["items"]),3)
+        r,_=cco_chat.run_tool(cco_chat.Api(app),"list_rankings",{"limit":3},a);self.assertNotIn("error",r);self.assertEqual(len(r["items"]),3)
         self.assertIn("error",cco_chat.run_tool(api,"episode_detail",{"id":"../../x"},a)[0])
         self.assertIn("error",cco_chat.run_tool(api,"planning_profile",{"line":"1"},a)[0])
-if __name__=="__main__":unittest.main()
 
+@unittest.skipIf(TestClient is None,"HTTP test dependencies unavailable")
 class DemoAcceptance(unittest.TestCase):
     def test_30_manager_questions_without_provider(self):
         cases=[
@@ -184,3 +188,5 @@ class DemoAcceptance(unittest.TestCase):
         self.assertEqual(d["tools_used"][0]["name"],"episode_guidance")
         self.assertIn("GET /v1/operations/episode-guidance?id="+episode["id"],[x["endpoint"] for x in d["api_calls"]])
         self.assertIn("não causas comprovadas",d["answer"])
+
+if __name__=="__main__":unittest.main()
