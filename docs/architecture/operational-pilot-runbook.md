@@ -20,10 +20,19 @@ PYTHONPATH=. python scripts/collect_gtfs_operational.py --db /persistent/gtfs-bu
 PYTHONPATH=. python scripts/collect_gtfs_operational.py --db /persistent/gtfs-bus.sqlite --gtfs /persistent/gtfs.zip --incremental --interval 60
 ```
 
-Use a service supervisor under the dedicated account after the one-shot run succeeds. Only one writer; no parallel ITS process sharing the DB. Set MOBILITY_OPERATIONAL_DB to the existing file and MOBILITY_PILOT_READ_TOKEN to the private secret in a separate read-service environment; do not set MOBILITY_PILOT_READ_URL on that host. Run the dedicated `pilot_read_app:app` bound to localhost via an ASGI server. The reverse proxy, if authorized, exposes only TLS and the three aggregate read endpoints. Verify token rejection and that docs are disabled. Never expose SQLite or a raw observation endpoint.
+Use a service supervisor under the dedicated account after the one-shot run succeeds. Only one writer; no parallel ITS process sharing the DB. Set MOBILITY_OPERATIONAL_DB to the existing file and MOBILITY_PILOT_READ_TOKEN to the private secret in a separate read-service environment; do not set MOBILITY_PILOT_READ_URL on that host. Run the dedicated `pilot_read_app:app` bound to localhost via an ASGI server. The reverse proxy, if authorized, exposes only TLS and the three aggregate read endpoints plus the sanitized recent-positions endpoint. Verify token rejection and that docs are disabled. Never expose SQLite or a raw observation endpoint.
 
 ## Acceptance
 - Short smoke: actual official feed, bounded receipt cutoff, durable backup restore, incremental advancement and token-protected HTTP contract. GitHub workflow uses a temporary private DB, never uploads it.
 - Real 24h: record start/end and source failures; run scripts/audit_operational_pilot.py against the actual private DB, review missing minutes, resource usage, upstream cadence, restart recovery and field validation. Do not interpret a single successful sample as uptime.
-- External bridge: configure MOBILITY_PILOT_READ_URL and MOBILITY_PILOT_UPSTREAM_TOKEN only in the server-side Vercel API after authorized TLS is available. Then verify both web BFF routes, historical case 301 and fail-closed behavior. One consolidated release after exact-SHA CI; no force builds.
+- External bridge: configure MOBILITY_PILOT_READ_URL and MOBILITY_PILOT_UPSTREAM_TOKEN only in the server-side Vercel API after authorized TLS is available. Then verify all three web BFF routes, historical case 301 and fail-closed behavior. One consolidated release after exact-SHA CI; no force builds.
 - On rollback or host outage: retain historical demo, report pilot unavailable/stale, never substitute zeros or mark all vehicles absent. Preserve data only within retention policy.
+
+## Continuous operation checklist (RT07–08)
+
+The following unit templates are examples, not enabled services. Adapt the paths and user/group to an explicitly authorized Linux host. Use a dedicated user, private data path and separate 0600 environment files; the worker lock is per canonical database path, not a distributed lock. Start with one worker and one read process. Verify the clock is synchronized, free disk, logs, backup/restore, restart, stale/unavailable behavior and unauthorized request rejection. Do not expose the ASGI port directly or create an unauthenticated tunnel. No automatic systemd enable/start is performed by CI.
+
+- Worker: `deploy/pilot/rio-gtfs-worker.service`; prepare the pinned schedule and DB, then run one explicit --once sample before supervised operation.
+- Read service: `deploy/pilot/rio-gtfs-read.service`; configure a strong separate token, local TLS reverse proxy, and server-side bridge credentials. Never share a token in frontend code.
+- `/v1/sources/recent-positions` is a bounded latest receipt, not a public raw telemetry endpoint. A 180s cutoff is a pilot design choice. Unmatched exact trip context is excluded by line/direction filters. UI explicitly switches away from historical evidence and reads the collector's materialization only.
+- Observe a real 24-hour period before claiming continuous operation. Use the existing audit script, verify no excessive upstream requests, compare receipt freshness, confirm source terms, and review capacity. Publishing the map code does not activate collection.

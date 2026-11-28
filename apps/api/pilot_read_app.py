@@ -1,4 +1,4 @@
-"""Dedicated aggregate-only host; not the public Vercel service."""
+"""Dedicated restricted read-only pilot host; not the public Vercel service."""
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -16,5 +16,5 @@ async def lifespan(app):
         raise RuntimeError("dedicated read host cannot proxy upstream")
     yield
 
-app=FastAPI(title="Rio Integra — aggregate pilot host",lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
+app=FastAPI(title="Rio Integra — restricted pilot host",lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
 app.include_router(router)

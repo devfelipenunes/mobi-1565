@@ -48,3 +48,29 @@ test("minute GPS resolution and backward-compatible fallback",async({page,reques
  await player.getByLabel("Quadro GPS da operação").fill("89");await expect(player.getByRole("status")).toContainText("posições exibidas às 11:30");await player.getByLabel("Resolução GPS",{exact:true}).selectOption("5");await expect(player.getByRole("status")).toContainText("posições exibidas às 11:26");
  await page.reload();await page.route("**/api/cco/minute-positions?*",route=>route.fulfill({status:503,contentType:"application/json",body:'{"state":"unavailable"}'}));await page.getByLabel("GPS histórico",{exact:true}).check();await expect(player.getByRole("status")).toContainText("Quadro carregado.");await player.getByLabel("Resolução GPS",{exact:true}).selectOption("1");await expect(player.getByRole("status")).toContainText("Quadro indisponível.");await player.getByRole("button",{name:"Usar 5 minutos"}).click();await expect(player.getByText("1/18 · histórico")).toBeVisible();await expect(player.getByRole("status")).toContainText("Quadro carregado.");
 });
+
+
+test("recent pilot is isolated from historical GPS, unavailable safely, and opt-in",async({page,request})=>{
+ expect((await request.get("/api/operations/recent-positions?direction=2")).status()).toBe(400);
+ let reads=0;
+ await page.route("**/api/operations/recent-positions?*",async route=>{
+  reads++;
+  const now=new Date().toISOString();
+  await route.fulfill({json:{kind:"gtfs_recent_positions",source:"gtfs.bus",coverage_verified:false,identity_crosswalk_verified:false,line:"",direction:"",checked_at:now,received_at:now,max_age_seconds:180,state:"recent",total:1,recent_total:1,matched_total:1,points:[{id:"recent-0",latitude:-22.9,longitude:-43.2,observed_at:now,line:"301",direction:"0"}]}});
+ });
+ await page.goto("/");await expect(page.getByRole("heading",{name:"Mapa de evidências históricas"})).toBeVisible();expect(reads).toBe(0);
+ await page.getByRole("button",{name:"Posições recentes (piloto)",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Posições recentes · piloto GTFS"})).toBeVisible();
+ await expect(page.getByText(/1 posições exibidas/)).toBeVisible();
+ await expect(page.getByLabel("GPS histórico",{exact:true})).toHaveCount(0);
+ await expect(page.getByText(/Cobertura da frota não verificada/)).toBeVisible();
+ await page.getByRole("button",{name:"Voltar ao mapa histórico"}).click();
+ await expect(page.getByRole("heading",{name:"Mapa de evidências históricas"})).toBeVisible();
+ await page.unroute("**/api/operations/recent-positions?*");
+ await page.route("**/api/operations/recent-positions?*",route=>route.fulfill({status:503,json:{state:"unavailable"}}));
+ await page.getByRole("button",{name:"Posições recentes (piloto)",exact:true}).click();
+ await expect(page.getByText("Piloto indisponível ou não configurado.",{exact:true})).toBeVisible();
+ await expect(page.getByLabel("GPS histórico",{exact:true})).toHaveCount(0);
+ await page.getByRole("button",{name:"Voltar ao mapa histórico"}).click();
+ await expect(page.getByLabel("GPS histórico",{exact:true})).toBeVisible();
+});

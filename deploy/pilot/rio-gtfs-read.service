@@ -1,0 +1,27 @@
+# Example only. Requires authorized host, existing SQLite and reviewed uvicorn installation.
+[Unit]
+Description=Rio Integra restricted GTFS pilot read service
+After=network-online.target rio-gtfs-worker.service
+
+[Service]
+Type=simple
+User=rio-pilot
+Group=rio-pilot
+WorkingDirectory=/opt/rio-integra/apps/api
+EnvironmentFile=/etc/rio-integra/read.env
+Environment=MOBILITY_OPERATIONAL_DB=/var/lib/rio-integra/gtfs-bus.sqlite
+Environment=PYTHONPATH=.
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+ExecStart=/opt/rio-integra/.venv/bin/python -m uvicorn pilot_read_app:app --host 127.0.0.1 --port 8765 --workers 1
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+# SQLite read-only connection may need access to WAL/SHM sidecars.
+ReadWritePaths=/var/lib/rio-integra
+
+[Install]
+WantedBy=multi-user.target

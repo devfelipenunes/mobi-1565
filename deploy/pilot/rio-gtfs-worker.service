@@ -1,0 +1,26 @@
+# Example only. Install and enable on explicitly authorized host after prerequisites.
+[Unit]
+Description=Rio Integra GTFS-Realtime pilot collector
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rio-pilot
+Group=rio-pilot
+WorkingDirectory=/opt/rio-integra/apps/api
+EnvironmentFile=/etc/rio-integra/worker.env
+Environment=PYTHONPATH=.
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+ExecStart=/opt/rio-integra/.venv/bin/python scripts/collect_gtfs_operational.py --db /var/lib/rio-integra/gtfs-bus.sqlite --gtfs /var/lib/rio-integra/gtfs.zip --incremental --interval 60
+Restart=on-failure
+RestartSec=60
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/rio-integra
+
+[Install]
+WantedBy=multi-user.target

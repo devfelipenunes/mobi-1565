@@ -17,7 +17,7 @@ def remote_read(path,params,expected_kind):
     u=urlsplit(base)
     if u.scheme!="https" or not u.hostname or u.username or u.password or u.query or u.fragment or u.port not in (None,443) or len(token)<32:
         raise HTTPException(503,"pilot bridge invalid configuration")
-    if path not in ("freshness","collection-summary","pilot-metrics"):
+    if path not in ("freshness","collection-summary","pilot-metrics","recent-positions"):
         raise ValueError("unsupported bridge route")
     url=base.rstrip("/")+"/v1/sources/"+path
     if params:url+="?"+urlencode(params)

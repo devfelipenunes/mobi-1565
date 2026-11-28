@@ -50,3 +50,13 @@ def pilot_metrics(mode:Literal["bus","brt","tram"]="bus",authorization:str|None=
     result=store_query(lambda db:latest(db,mode))
     if result is None:raise HTTPException(503,"pilot metrics not materialized")
     return result
+
+@router.get("/recent-positions")
+def recent_positions(line:str=Query("",max_length=32),direction:Literal["","0","1"]="",authorization:str|None=Header(None)):
+    authorize(authorization)
+    remote=remote_read("recent-positions",{"line":line,"direction":direction},"gtfs_recent_positions")
+    if remote is not None:
+        if remote.get("source")!="gtfs.bus" or remote.get("line")!=line or remote.get("direction")!=direction or remote.get("identity_crosswalk_verified") is not False:raise HTTPException(503,"pilot bridge scope mismatch")
+        return remote
+    from .recent_positions import project
+    return store_query(lambda db:project(db,datetime.now(timezone.utc),line,direction))

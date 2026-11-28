@@ -7,6 +7,7 @@ from .adapters.http import NoRedirect
 from .adapters.gtfs import Schedule
 from .domain import GeoPoint,utc
 from .operational_ingest import stamp,minute_of,persist,bind_source
+from .recent_positions import materialize_frame
 
 RT_URL="https://dados.mobilidade.rio/gtfs/realtime/onibus/vehicle-positions"
 SCHEDULE_URL="https://dados.mobilidade.rio/gtfs/schedule"
@@ -71,5 +72,5 @@ def collect(db,body,trips,key,now):
     bind_source(db,"gtfs.bus")
     rows,counts=normalize(body,trips,key,now)
     persist(db,{"mode":"bus","minute":stamp(minute_of(now)),"collected":stamp(now),"state":"observed","pages":1,
-       "received":counts.get("received",0),"rejected":counts.get("rejected",0),"providers":{"gtfs.bus":"observed"},"rows":rows})
+       "received":counts.get("received",0),"rejected":counts.get("rejected",0),"providers":{"gtfs.bus":"observed"},"rows":rows,"latest_gtfs_frame":materialize_frame(rows,now)})
     return {"source":"gtfs.bus","coverage_verified":False,"identity_crosswalk_verified":False,"unique_records":len(rows),**counts}

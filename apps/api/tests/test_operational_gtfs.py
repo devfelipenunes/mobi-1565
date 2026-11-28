@@ -26,3 +26,22 @@ class TestGTFS(unittest.TestCase):
                 self.assertEqual(db.execute("SELECT count(*) FROM observations").fetchone()[0],2)
                 with self.assertRaises(ValueError):bind_source(db,"its")
             finally:db.close()
+
+    def test_latest_receipt_preserves_repeated_observations_and_scope(self):
+        from datetime import timedelta
+        from mobility.recent_positions import project
+        from mobility.operational_ingest import persist,stamp,minute_of
+        with tempfile.TemporaryDirectory() as d:
+            db=open_store(Path(d)/"gtfs.sqlite")
+            try:
+                trips={"t":("r",0,"shape","301")};later=NOW+timedelta(seconds=60)
+                collect(db,self.feed(),trips,b"x"*32,NOW);collect(db,self.feed(),trips,b"x"*32,later)
+                self.assertEqual(db.execute("SELECT count(*) FROM observations").fetchone()[0],2)
+                v=project(db,later);self.assertEqual(v["total"],2);self.assertEqual(v["matched_total"],1);self.assertEqual(v["received_at"],stamp(later));self.assertNotIn("vehicle_token",str(v));self.assertNotIn("raw-",str(v))
+                self.assertEqual(project(db,later,"301","0")["total"],1);self.assertEqual(project(db,later,"301","1")["state"],"no_match")
+                self.assertEqual(project(db,later+timedelta(seconds=121))["state"],"no_recent_observations")
+                self.assertEqual(project(db,later+timedelta(seconds=181))["state"],"stale")
+                failed=later+timedelta(seconds=61)
+                persist(db,{"mode":"bus","minute":stamp(minute_of(failed)),"collected":stamp(failed),"state":"rate_limited","pages":0,"received":0,"rejected":0,"providers":{},"rows":{}})
+                v=project(db,failed);self.assertEqual(v["state"],"unavailable");self.assertIsNone(v["total"]);self.assertEqual(v["points"],[])
+            finally:db.close()
