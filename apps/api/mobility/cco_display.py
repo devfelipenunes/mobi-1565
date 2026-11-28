@@ -5,6 +5,10 @@ from functools import lru_cache
 from fastapi import APIRouter,Query,HTTPException
 from .snapshot_files import verified_raw
 from . import cco_network_asset,cco_positions_asset
+from . import cco_minute_asset_0,cco_minute_asset_1,cco_minute_asset_2,cco_minute_asset_3,cco_minute_asset_4
+MINUTE_ASSETS=(cco_minute_asset_0,cco_minute_asset_1,cco_minute_asset_2,cco_minute_asset_3,cco_minute_asset_4)
+MINUTE_SOURCE="https://github.com/devfelipenunes/mobi-1565/actions/runs/46181143855"
+MINUTE_GPS_SHA="9508e348a320bb05ba73cd47b373ef94f89abfe5489e488a2c89f3a5bb9e9869"
 router=APIRouter(prefix="/v1/operations/display")
 SOURCE="https://github.com/devfelipenunes/mobi-1565/actions/runs/46167991571"
 def unpack(asset):
@@ -44,3 +48,31 @@ def positions(frame:int=Query(0,ge=0,le=17),line:str=Query("",max_length=32)):
         if p["mode"].lower() in mode_map:row["mode"]=mode_map[p["mode"].lower()]
         rows.append(row)
     return {"kind":"historical_receipt_positions","historical_only":True,"source_run":SOURCE,"snapshot_sha256":cco_positions_asset.RAW_SHA256,"frame":frame,"frame_count":18,"day":d["day"],"available_at":datetime.fromtimestamp(f["available_at_epoch"],timezone.utc).isoformat(),"line":line,"total":len(rows),"points":rows}
+
+@lru_cache(maxsize=1)
+def minute_segment(segment:int):
+    if type(segment) is not int or not 0<=segment<5:raise ValueError("segment")
+    asset=MINUTE_ASSETS[segment]
+    # Bundled independently; legacy external snapshot directories need no new files.
+    d=json.loads(verified_raw(asset.PACKED,asset.RAW_SHA256,asset.RAW_BYTES,8*1024*1024,800000,directory=""))
+    if d["schema_version"]!=1 or d["historical_only"] is not True or d["day"]!="2026-11-21" or d["gps_sha256"]!=MINUTE_GPS_SHA or d["segment"]!=segment or len(d["frames"])!=18:raise ValueError("minute envelope")
+    start=int(datetime(2026,11,21,13,1,tzinfo=timezone.utc).timestamp())
+    for j,f in enumerate(d["frames"]):
+        bucket=segment*18+j
+        if f["bucket"]!=bucket or f["available_at_epoch"]!=start+60*bucket or not 2721<=len(f["points"])<=2790:raise ValueError("minute frame")
+        for p in f["points"]:
+            if not isinstance(p,list) or len(p)!=4 or not coord(p[:2]) or not isinstance(p[2],str) or not isinstance(p[3],str):raise ValueError("minute point")
+    return d
+
+@router.get("/minute-positions")
+def minute_positions(frame:int=Query(0,ge=0,le=89),line:str=Query("",max_length=32)):
+    if type(frame) is not int or not 0<=frame<=89:raise HTTPException(400,"Invalid minute frame")
+    segment=frame//18;f=minute_segment(segment)["frames"][frame%18]
+    mode_map={"onibus":"bus","bus":"bus","brt":"brt","vlt":"tram","tram":"tram"}
+    rows=[]
+    for i,(lon,lat,code,mode) in enumerate(f["points"]):
+        if line and code!=line:continue
+        row={"id":"frame-"+str(i),"longitude":lon,"latitude":lat}
+        if mode.lower() in mode_map:row["mode"]=mode_map[mode.lower()]
+        rows.append(row)
+    return {"kind":"historical_receipt_positions","historical_only":True,"source_run":MINUTE_SOURCE,"snapshot_sha256":MINUTE_ASSETS[segment].RAW_SHA256,"frame":frame,"frame_count":90,"resolution_minutes":1,"day":"2026-11-21","available_at":datetime.fromtimestamp(f["available_at_epoch"],timezone.utc).isoformat(),"line":line,"total":len(rows),"points":rows}
