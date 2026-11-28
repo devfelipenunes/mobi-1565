@@ -27,3 +27,5 @@ jobs:
       - run: python -m pip install -r requirements.txt -r requirements-test.txt
       - run: python -c 'from fastapi.testclient import TestClient; from main import app; assert TestClient and app'
       - run: python -m unittest discover -s tests -v
+      - name: Offline HTTP performance baseline
+        run: PYTHONPATH=. python scripts/benchmark_v1_http.py

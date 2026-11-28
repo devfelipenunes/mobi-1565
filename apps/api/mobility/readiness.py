@@ -1,11 +1,12 @@
 """Offline readiness for the V1 historical demo, not external uptime."""
 import os
+from functools import lru_cache
 from typing import Literal
 from pydantic import BaseModel
 from .investigation import _catalog
 from .cco_geometry import geometry
 from .cco_replay import _replay
-from .cco_display import network_asset, positions_asset
+from .cco_display import network_asset, positions_asset, minute_segment, MINUTE_ASSETS
 from .cco_operational_detail import asset
 from .cco_drilldown import data
 
@@ -18,11 +19,20 @@ class ReadinessResponse(BaseModel):
     pilot_configured: bool
     pilot_verified: bool = False
 
+@lru_cache(maxsize=1)
+def verify_minute_assets():
+    # Bundled immutable assets: verify all segments once per successful process
+    # lifetime. Failures are not cached; the legacy five-minute path remains usable.
+    for segment in range(len(MINUTE_ASSETS)):
+        minute_segment(segment)
+    return True
+
 def readiness():
     loaders = {
         "investigation": _catalog, "geometry": geometry, "replay": _replay,
         "network_display": network_asset, "positions": positions_asset,
         "operational_detail": asset, "drilldown": data,
+        "minute_positions": verify_minute_assets,
     }
     checks = {}
     for name, load in loaders.items():
