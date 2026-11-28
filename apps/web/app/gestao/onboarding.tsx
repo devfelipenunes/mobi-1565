@@ -5,10 +5,10 @@ import {createPortal} from "react-dom";
 type Step={tab:string;sel:string;k:string;t:string;d:string};
 const KEY="ri_onboarding_v1";
 const STEPS:Step[]=[
- {tab:"Operação",sel:"[data-tour=map]",k:"Operação",t:"A rede no mapa",d:"Cada ponto é uma parada com intervalos fora do padrão. Quanto mais quente a cor, mais observações; os vermelhos pulsam. Os pontos verdes são ônibus com GPS no replay. Passe o mouse e clique para abrir o detalhe."},
- {tab:"Operação",sel:"[data-tour=map-tools]",k:"Operação",t:"Filtros do mapa",d:"Ligue e desligue camadas, filtre por concentração (Todas, Alta+, Muito alta) e pause ou arraste o replay do GPS."},
+ {tab:"Operação",sel:"[data-tour=map]",k:"Operação",t:"A rede no mapa",d:"Cada ponto é uma parada com intervalos fora do padrão. Quanto mais quente a cor, mais ocorrências; os vermelhos pulsam. Passe o mouse e clique para abrir o caso."},
+ {tab:"Operação",sel:"[data-tour=map-tools]",k:"Operação",t:"Filtros do mapa",d:"Busque uma linha, ligue ou desligue camadas e filtre pela concentração de ocorrências e pelo dia."},
  {tab:"Operação",sel:"[data-tour=queue]",k:"Operação",t:"A fila do que pede decisão",d:"Os casos chegam agrupados por linha e sentido. Busque uma linha, troque o dia ou veja as observações uma a uma. Comece pelo topo."},
- {tab:"Operação",sel:"[data-tour=indicators]",k:"Operação",t:"Indicadores",d:"Quantos intervalos pedem investigação, quantos episódios estão no filtro e quantas decisões você já registrou."},
+ {tab:"Operação",sel:"[data-tour=indicators]",k:"Operação",t:"Indicadores",d:"Regularidade da rede, esperas longas, ônibus colados e quantos casos já foram decididos."},
  {tab:"Operação",sel:"[data-tour=queue]",k:"Operação",t:"Investigar e decidir",d:"Ao abrir um caso, o detalhe aparece aqui ao lado com a evidência e o que conferir. Você aprova, ajusta ou rejeita, e a decisão fica registrada."},
  {tab:"Operadoras",sel:"[data-tour=nav-Operadoras]",k:"Operadoras",t:"Contratos e consórcios",d:"Apuração por consórcio e referências do contrato para a reunião com a operadora."},
  {tab:"Avisos",sel:"[data-tour=nav-Investigações]",k:"Investigações",t:"Investigações e avisos",d:"Episódios, ranking, indicadores e avisos. Decisões aprovadas com texto geram uma prévia simulada; nenhuma mensagem é publicada."},
