@@ -3,13 +3,12 @@ import base64,gzip,hashlib,io,json,math
 from datetime import datetime,timezone
 from functools import lru_cache
 from fastapi import APIRouter,Query,HTTPException
+from .snapshot_files import verified_raw
 from . import cco_network_asset,cco_positions_asset
 router=APIRouter(prefix="/v1/operations/display")
 SOURCE="https://github.com/devfelipenunes/mobi-1565/actions/runs/46167991571"
 def unpack(asset):
-    if not 0<asset.RAW_BYTES<=8*1024*1024 or len(asset.PACKED)>800000:raise ValueError("display bounds")
-    with gzip.GzipFile(fileobj=io.BytesIO(base64.b64decode(asset.PACKED,validate=True))) as z:raw=z.read(asset.RAW_BYTES+1)
-    if len(raw)!=asset.RAW_BYTES or hashlib.sha256(raw).hexdigest()!=asset.RAW_SHA256:raise ValueError("display integrity")
+    raw=verified_raw(asset.PACKED,asset.RAW_SHA256,asset.RAW_BYTES,8*1024*1024,800000)
     return json.loads(raw)
 def coord(p):
     return len(p)==2 and all(type(x) in (int,float) and math.isfinite(x) for x in p) and -180<=p[0]<=180 and -90<=p[1]<=90

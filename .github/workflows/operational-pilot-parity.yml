@@ -1,0 +1,20 @@
+name: Operational pilot historical parity
+on:
+  pull_request:
+    paths:
+      - 'research/operational_pilot_parity.py'
+      - 'apps/api/mobility/operational_projection.py'
+      - '.github/workflows/operational-pilot-parity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: PYTHONPATH=apps/api python -m research.operational_pilot_parity

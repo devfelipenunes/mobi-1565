@@ -1,0 +1,29 @@
+name: GTFS Realtime bounded pilot probe
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/gtfs-realtime-pilot-probe.yml'
+      - 'apps/api/scripts/probe_gtfs_realtime.py'
+      - 'apps/api/scripts/probe_gtfs_association.py'
+      - 'apps/api/mobility/operational_gtfs.py'
+      - 'apps/api/tests/test_operational_gtfs.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: PYTHONPATH=. python scripts/probe_gtfs_realtime.py
+
+      - run: python -m unittest discover -s tests -p test_operational_gtfs.py -v
+      - run: PYTHONPATH=. python scripts/probe_gtfs_association.py

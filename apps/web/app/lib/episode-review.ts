@@ -1,0 +1,12 @@
+import type {EvidencePage,Row} from "./closure-evidence.ts";
+export const DECISIONS=["priorizar revisão","ajustar análise","não priorizar","indeterminado"] as const;
+export type Decision=typeof DECISIONS[number];
+const id=(x:unknown)=>typeof x==="string"&&/^[a-f0-9]{24}$/.test(x);
+const hash=(x:unknown)=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
+export function reviewEvidenceMatches(episode:Row,data:EvidencePage):boolean{
+ return id(episode.id)&&data.episode_id===episode.id&&data.historical_only===true&&["nominal_long","dual_long"].includes(String(episode.kind))&&["2026-11-07","2026-11-14","2026-11-21"].includes(String(episode.date))&&typeof episode.line==="string"&&episode.line.length>0&&["0","1"].includes(String(episode.direction_id))&&data.total===episode.observations&&Number.isSafeInteger(data.total)&&data.total>0&&Number.isSafeInteger(data.offset)&&data.offset>=0&&data.offset<data.total&&Number.isSafeInteger(data.limit)&&data.limit>=1&&data.limit<=50&&Array.isArray(data.items)&&data.items.length===Math.min(data.limit,data.total-data.offset)&&data.has_more===(data.offset+data.limit<data.total)&&hash(data.snapshot_sha256)&&typeof data.source_run==="string"&&/^https:\/\/github\.com\/devfelipenunes\/mobi-1565\/actions\/runs\/\d+$/.test(data.source_run)&&data.support_policy==="R19-history3-stops3"&&new Set(data.items.map(x=>x.id)).size===data.items.length&&data.items.every(x=>id(x.id)&&x.date===episode.date&&x.line===episode.line&&String(x.direction_id)===String(episode.direction_id)&&hash(x.source_sha256)&&(episode.kind!=="dual_long"||x.dual_reference===true));
+}
+export function makeEpisodeReview(episode:Row,data:EvidencePage,decision:Decision,note:string,reviewedAt:string){
+ if(!reviewEvidenceMatches(episode,data)||!DECISIONS.includes(decision)||!note.trim()||note.trim().length>1000||!Number.isFinite(Date.parse(reviewedAt)))throw Error("invalid review");
+ return {schema_version:2,episode_id:episode.id,episode_kind:episode.kind,date:episode.date,line:episode.line,direction_id:episode.direction_id,observations:data.total,decision,rationale:note.trim(),reviewed_at_utc:reviewedAt,source_run:data.source_run,snapshot_sha256:data.snapshot_sha256,support_policy:data.support_policy,historical_only:true,actor:"operador de demonstração",storage:"browser_memory_export_only",public_notice_allowed:false,evidence_page:{offset:data.offset,limit:data.limit,has_more:data.has_more,total:data.total,observations:data.items.map(x=>({id:x.id,source_sha256:x.source_sha256})),scope:"referenced_page_not_all_episode_members"}};
+}
