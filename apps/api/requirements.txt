@@ -1,2 +1,2 @@
-fastapi==0.165.0
-gtfs-realtime-bindings==1.0.0
+# Production dependencies resolved and tested on Python 3.12.
+-r requirements-lock.txt

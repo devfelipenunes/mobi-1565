@@ -9,6 +9,8 @@ from .adapters.resilience import ResilientReader
 from .network import bike_points
 from .catalog import SOURCES
 from .ports import FeedState
+from .sample_guard import sample_slot
+from .adapters.http import FeedUnavailable, InvalidPayload
 
 router=APIRouter(prefix="/v1")
 reader=ResilientReader(JsonClient(frozenset({"riodejaneiro.publicbikesystem.net"}),timeout_s=4),ttl_s=0,attempts=1,min_interval_s=1)
@@ -21,6 +23,10 @@ def sources():
 def bicycles(limit:int=Query(10,ge=1,le=50)):
     if os.getenv("MOBILITY_LIVE_SAMPLE_ENABLED")!="1":
         raise HTTPException(503,"live sample not enabled")
+    with sample_slot("gbfs"):
+        return _bicycles(limit)
+
+def _bicycles(limit):
     try:
         points=bike_points(reader)
         r=GBFSFeed(reader,lambda:datetime.now(timezone.utc)).read()
@@ -35,7 +41,7 @@ def bicycles(limit:int=Query(10,ge=1,le=50)):
             s=status.get(p.ref)
             features.append({"type":"Feature","geometry":p.point.geojson(),"properties":{"station_id":p.ref.identifier,"mode":"bicycle","name":p.name,"bikes":s.bikes if s else None,"docks":s.docks if s else None,"observed_at":s.provenance.observed_at.isoformat() if s and s.provenance.observed_at else None}})
         return JSONResponse({"type":"FeatureCollection","state":"data" if features else "empty","features":features,"sample":True,"has_more":len(points)>limit},headers={"Cache-Control":"no-store"})
-    except (ValueError,KeyError,TypeError,OSError):
+    except (InvalidPayload,ValueError,KeyError,TypeError,OSError):
         return JSONResponse({"state":"invalid","features":[]},status_code=502)
-    except Exception:
+    except FeedUnavailable:
         return JSONResponse({"state":"unavailable","features":[]},status_code=502)
