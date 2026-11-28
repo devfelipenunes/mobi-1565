@@ -4,7 +4,8 @@ import os
 import sqlite3
 from datetime import datetime,timezone,timedelta
 from pathlib import Path
-from fastapi import APIRouter,HTTPException,Query
+from fastapi import APIRouter,HTTPException,Query,Header
+from .operational_remote import authorize,remote_read
 from typing import Literal
 from .operational_recovery import minute_summary
 from .operational_ingest import minute_of
@@ -24,17 +25,26 @@ def store_query(query):
         raise HTTPException(503,"operational store unavailable")
 
 @router.get("/freshness")
-def freshness():
+def freshness(authorization:str|None=Header(None)):
+    authorize(authorization)
+    remote=remote_read("freshness",{},"operational_source_status")
+    if remote is not None:return remote
     return store_query(lambda db:status(db,datetime.now(timezone.utc)))
 
 @router.get("/collection-summary")
-def collection_summary(mode:Literal["bus","brt","tram"]="bus",minutes:int=Query(30,ge=1,le=120)):
+def collection_summary(mode:Literal["bus","brt","tram"]="bus",minutes:int=Query(30,ge=1,le=120),authorization:str|None=Header(None)):
+    authorize(authorization)
+    remote=remote_read("collection-summary",{"mode":mode,"minutes":minutes},"receipt_causal_collection_summary")
+    if remote is not None:return remote
     cutoff=datetime.now(timezone.utc)
     end=minute_of(cutoff)
     return store_query(lambda db:minute_summary(db,mode,end-timedelta(minutes=minutes),end,cutoff))
 
 @router.get("/pilot-metrics")
-def pilot_metrics(mode:Literal["bus","brt","tram"]="bus"):
+def pilot_metrics(mode:Literal["bus","brt","tram"]="bus",authorization:str|None=Header(None)):
+    authorize(authorization)
+    remote=remote_read("pilot-metrics",{"mode":mode},"operational_pilot_metrics")
+    if remote is not None:return remote
     from .operational_metrics import latest
     result=store_query(lambda db:latest(db,mode))
     if result is None:raise HTTPException(503,"pilot metrics not materialized")
