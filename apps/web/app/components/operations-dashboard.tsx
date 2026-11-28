@@ -2,8 +2,9 @@
 import {useEffect,useState} from "react";
 import {SnapshotDashboard} from "./snapshot-dashboard";
 import {LiveSample} from "./live-sample";
+import {EventReview} from "./event-review";
 import {evidenceFallback,parseEvidence,totals,type Evidence,type EvidenceDay} from "../lib/operation-evidence";
-const tabs=["Agora","Linhas e sentidos","Histórico","Qualidade dos dados","Relatórios"] as const;
+const tabs=["Agora","Central de eventos","Linhas e sentidos","Histórico","Qualidade dos dados","Relatórios"] as const;
 type Tab=typeof tabs[number];
 const number=(x:number)=>x.toLocaleString("pt-BR");
 const date=(s:string)=>s.split("-").reverse().join("/");
@@ -35,11 +36,12 @@ export function OperationsDashboard(){
  <article className="incident"><small>ATENÇÃO · HISTÓRICO</small><strong>Intervalos elevados</strong><p>{number(sum.over_20_min)} observações acima de 20 min.</p></article>
  <article className="incident"><small>ATENÇÃO · HISTÓRICO</small><strong>Intervalos muito curtos</strong><p>{number(sum.under_2_min)} observações abaixo de 2 min; comboio não confirmado.</p></article>
  <article className="incident"><small>SEM EVIDÊNCIA ATUAL</small><strong>Oferta planejada × observada</strong><p>Requer associação por linha, sentido e programação.</p></article>
- <button className="text-button" onClick={()=>setTab("Histórico")}>Ver evidências históricas →</button></section></div>
+ <button className="text-button" onClick={()=>setTab("Central de eventos")}>Investigar candidatos →</button></section></div>
  <section className="panel"><h2>Evidência operacional</h2><HistoricalTable days={days}/>{source}</section>
  <section className="panel unavailable"><h2>Monitoramento atual</h2><p className="muted">Linhas monitoradas, intervalos anormais, comboios e baixa oferta atuais: indisponíveis até validação da cobertura e da programação.</p></section>
  <details className="live-panel"><summary>Amostra de mobilidade real (consulta à fonte)</summary><p>Consulta opcional e limitada; não substitui monitoramento contínuo.</p><LiveSample/></details></>}
  {tab==="Histórico"&&<section className="panel"><h2>Regularidade observada</h2>{filter}<div className="kpi-grid"><Kpi label="Chegadas" value={number(sum.rows)} context="Registros históricos"/><Kpi label="Intervalos" value={number(sum.intervals)} context="Observados"/><Kpi label="Acima de 20 min" value={number(sum.over_20_min)} context="Descritivo"/><Kpi label="Abaixo de 2 min" value={number(sum.under_2_min)} context="Descritivo"/></div><HistoricalTable days={days}/>{source}</section>}
+ {tab==="Central de eventos"&&<EventReview/>}
  {tab==="Linhas e sentidos"&&<LinePanel/>}
  {tab==="Qualidade dos dados"&&<section className="panel"><h2>Cobertura e limitações</h2><p className="muted">Grupos por linha, geometria, parada e sequência; elegibilidade mínima de quatro observações.</p><div className="table-scroll"><table><thead><tr><th>Data</th><th>Grupos observados</th><th>Grupos elegíveis</th><th>Elegibilidade</th></tr></thead><tbody>{evidence.days.map(d=><tr key={d.date}><td>{date(d.date)}</td><td>{number(d.groups)}</td><td>{number(d.eligible_groups)}</td><td>{(100*d.eligible_groups/d.groups).toLocaleString("pt-BR",{maximumFractionDigits:1})}%</td></tr>)}</tbody></table></div><p className="muted">Não mede cobertura da frota, pontualidade contratual ou qualidade atual de GPS.</p>{source}<p><a href="/api/health">Saúde do frontend</a> · <a href="/api/backend-health">Conexão com backend</a></p></section>}
  {tab==="Relatórios"&&<section className="panel"><h2>Exportar evidências</h2><p className="muted">CSV de agregados históricos, sem identificadores de veículos e sem alegações de fiscalização.</p>{filter}<HistoricalTable days={days}/><button className="primary" onClick={download}>Baixar CSV</button>{source}</section>}
