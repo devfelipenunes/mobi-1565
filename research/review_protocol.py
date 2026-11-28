@@ -3,7 +3,6 @@ import csv,gzip,hashlib,io,json,statistics
 from collections import Counter,defaultdict
 from datetime import datetime,timezone
 from pathlib import Path
-from mobility.investigation import _catalog
 from research.data_cycles import ARR,fetch,ts
 from research.contextual_regularity import load,reference,local_s
 def ident(parts):
@@ -22,6 +21,7 @@ def observed(day):
     return groups
 def iso(x):return datetime.fromtimestamp(x,timezone.utc).isoformat()
 def run():
+    from mobility.investigation import _catalog
     snapshot,ids,episodes=_catalog();slots,_,_=load();history=defaultdict(list);audit=Counter();pack=[];key=[];daily={}
     for day in ARR:
         day_date="2026-11-"+day;groups=observed(day);expected={i for i,x in ids.items() if x["date"]==day_date};verified=set();controls=[];updates=[]
