@@ -8,7 +8,7 @@ Transformamos dados públicos de transporte em evidências para decisões mais r
 
 [**Acessar plataforma**](https://mobi-1565-six.vercel.app/) · [Desafio oficial](https://github.com/jucmaluco/builders-day-rio/tree/main/mobilidade) · [Documentação técnica](docs/architecture/v1-closure.md)
 
-**Builders Day Rio 2026 · Trilha Prefeitura do Rio**
+**Builders Day Rio 2026 · Trilha Prefeitura do Rio · Time Rio Integra**
 
 ![Next.js](https://img.shields.io/badge/Next.js-frontend-black) ![Python](https://img.shields.io/badge/Python-analytics-3776AB) ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6) ![MapLibre](https://img.shields.io/badge/MapLibre-cartografia-396CB2)
 
@@ -20,7 +20,9 @@ Saber onde cada ônibus está não basta para saber se o transporte está funcio
 
 No Rio de Janeiro, a gestão da mobilidade precisa interpretar grandes volumes de GPS, itinerários e frequências programadas, lidar com inconsistências e identificar quais situações merecem investigação.
 
-O **Rio Integra** foi concebido para analistas de mobilidade e equipes de controle operacional, especialmente da Secretaria Municipal de Transportes (SMTR). A investigação exige cruzar fontes e interpretar evidências; seu tempo e custo atuais ainda não foram medidos diretamente com operadores.
+O **Rio Integra** foi concebido para analistas de mobilidade e equipes de controle operacional, especialmente da Secretaria Municipal de Transportes (SMTR). A investigação exige cruzar fontes e interpretar evidências.
+
+**Como resolve hoje e quanto custa.** Atrasos, viagens que não saíram e desvios só são apurados horas depois ou no dia seguinte ([desafio oficial](https://github.com/jucmaluco/builders-day-rio/tree/main/mobilidade)); até lá, o passageiro segue vendo o horário de tabela. Só nas três janelas de 90 minutos que analisamos surgem **4.274 intervalos candidatos** em **123.111** medidos: inviável de revisar à mão, então a maior parte não é olhada. O custo aparece em duas pontas: minutos de espera a mais para quem está no ponto e subsídio pago por quilômetro sem evidência organizada para conversar com o consórcio. Ainda não medimos o tempo gasto pelos analistas da SMTR; isso entra no piloto.
 
 ## A solução
 
@@ -116,22 +118,41 @@ O recurso generativo atual é um resumo assistido, não um agente autônomo comp
 
 [Frontend](apps/web/) · [Backend](apps/api/) · [Pesquisa](research/) · [Documentação](docs/) · [Integração contínua](https://github.com/devfelipenunes/mobi-1565/actions)
 
-## Fontes de dados e recursos preexistentes
+## O que veio pronto
 
-Dados públicos da **SMTR, Prefeitura do Rio de Janeiro** e acervos disponibilizados pela organização do Builders Day.
+Tudo abaixo existia antes de 28/11 e foi usado como está. O código do Rio Integra (motor analítico, API, interface, preditor e protótipo) foi escrito no dia, a partir do primeiro commit às 10h59.
 
-- [API de geolocalização](https://its.mobilidade.rio/v1/geolocalizacao/veiculos) e [documentação](https://its.mobilidade.rio/docs).
-- [GTFS planejado](https://dados.mobilidade.rio/gtfs/schedule).
-- [Datasets, scripts de referência e documentação do desafio](https://github.com/jucmaluco/builders-day-rio/tree/main/mobilidade).
-- Bibliotecas, frameworks, cartografia e infraestrutura preexistentes: Python, FastAPI, Pydantic, Next.js, React, TypeScript, MapLibre, OpenStreetMap, Vercel e GitHub Actions.
+| Tipo | O que usamos |
+| --- | --- |
+| Frontend | Next.js 16, React 19, TypeScript 5, MapLibre GL 6 |
+| Backend | Python, FastAPI, Pydantic, Starlette, gtfs-realtime-bindings, protobuf, OpenTelemetry API |
+| Dados e pesquisa | DuckDB, SciPy, openpyxl, pytz (`requirements-research.txt`, `apps/api/requirements-storage.txt`) |
+| Testes | Node test runner, Playwright, httpx |
+| Infraestrutura | Vercel (Services e AI Gateway), GitHub Actions |
+| Cartografia | OpenStreetMap (atribuição no mapa) |
+| Dados públicos | GPS da SMTR via [API de geolocalização](https://its.mobilidade.rio/v1/geolocalizacao/veiculos) ([docs](https://its.mobilidade.rio/docs)); [GTFS planejado](https://dados.mobilidade.rio/gtfs/schedule); apuração oficial de partidas (Sistema RIO); SABREN/IPP 2022 |
+| Material da organização | [Datasets, scripts de referência e documentação do desafio](https://github.com/jucmaluco/builders-day-rio/tree/main/mobilidade): acervos, exemplos, `baseline_previsao.py` e `avaliar_previsao.py` |
+| Ferramentas de IA no desenvolvimento | Claude (Claude Code) e outros assistentes de código, em pesquisa, implementação, testes, revisão e documentação |
+
+Nenhum template de projeto foi usado. Não houve scraping: só APIs públicas, dados abertos e o material da organização.
 
 O histórico de desenvolvimento está disponível nos [commits](https://github.com/devfelipenunes/mobi-1565/commits/main/) e [pull requests](https://github.com/devfelipenunes/mobi-1565/pulls?q=is%3Apr). A elegibilidade é determinada pela organização conforme as [regras oficiais](https://github.com/jucmaluco/builders-day-rio/blob/main/README.md).
+
+## Entregas do desafio
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| [`entregas/previsoes-caso-principal.csv`](entregas/) | 42.480 previsões de chegada, nenhuma em branco |
+| [`entregas/previsoes-caso-adicional.csv`](entregas/) | 226 previsões, nenhuma em branco |
+| [`entregas/previsao/`](entregas/previsao/) | Código do preditor e da calibração, em Python puro |
+
+Nos 5 exemplos com saída conhecida, medidos com o `avaliar_previsao.py` oficial, o preditor acerta **68,6% dentro de 2 min**; a linha de base oficial faz entre 26% e 47% nesses exemplos. Os parâmetros foram calibrados nesses mesmos exemplos, então a nota oficial tende a ficar um pouco abaixo. Método em [`entregas/README.md`](entregas/README.md).
 
 ## Escopo da demonstração
 
 O produto está em evolução. A investigação demonstrada é histórica; não constitui monitoramento contínuo, previsão de chegada validada ou fiscalização oficial. Cenários financeiros e de planejamento são ilustrativos, e decisões e avisos são simulados, sem publicação automática. A revisão é local e exportável.
 
-## Time — Rio Integra
+## Time: Rio Integra
 
 | Integrante | LinkedIn |
 | --- | --- |
@@ -143,6 +164,6 @@ O produto está em evolução. A investigação demonstrada é histórica; não 
 
 <div align="center">
 
-**Rio Integra — Dados para entender a cidade. Inteligência para transformá-la.**
+**Rio Integra · Dados para entender a cidade. Inteligência para transformá-la.**
 
 </div>
