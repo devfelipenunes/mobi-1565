@@ -26,9 +26,11 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .eyebrow{font-family:var(--m);font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--rio);opacity:.8}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--rio);color:#fff;border-bottom:3px solid var(--ciano)}
 .top-in{display:flex;align-items:center;gap:28px;height:62px}
-.brand{display:flex;align-items:center;gap:10px;white-space:nowrap}
-.brand b{font-family:var(--h);font-size:18px;font-weight:600;letter-spacing:-.01em;display:block;line-height:1.1}
-.brand small{display:block;font-size:11px;color:rgba(255,255,255,.75);line-height:1.2}
+.brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:inherit;text-decoration:none;height:32px}
+.brand .mark{display:block;flex:0 0 32px}
+.brand .wm{display:flex;flex-direction:column;justify-content:center;height:32px;padding-top:1px}
+.brand b{font-family:var(--h);font-size:18px;font-weight:600;letter-spacing:-.01em;display:block;line-height:1}
+.brand small{display:block;font-size:11px;color:rgba(255,255,255,.75);line-height:1;margin-top:4px}
 .tabs{display:flex;gap:4px;align-self:stretch}
 .tab{display:flex;align-items:center;padding:0 14px;font-weight:500;font-size:14px;color:rgba(255,255,255,.75);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-3px;white-space:nowrap}
 .tab:hover{color:#fff}
@@ -78,16 +80,40 @@ body.mapfull #fab{display:none}
 #map{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
 #map:active{cursor:grabbing}
 .mo{position:absolute;z-index:2;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.mo.tl{top:12px;left:12px;padding:6px;display:flex;flex-direction:column;gap:6px;max-width:calc(100% - 80px)}
-.mo.tl .lyr{display:flex;gap:2px;flex-wrap:wrap}
-.mo.tl .flt{display:flex;gap:4px;flex-wrap:wrap}
-.mo.tl .flt input,.mo.tl .flt select{height:28px;border:1px solid var(--line);border-radius:7px;padding:0 8px;font:12px var(--f);color:var(--fg);background:#fff;min-width:0}
-.mo.tl .flt input{width:120px}
-.mo.tl .flt input:focus,.mo.tl .flt select:focus{outline:none;border-color:var(--pri)}
-.mf-s{display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--muted);padding:0 4px}
-.mf-s button{color:var(--pri);font-weight:600;font-size:11.5px;text-decoration:underline}
-.mo.tl button{font-size:12px;padding:5px 10px;border-radius:7px;color:var(--muted);font-weight:500}
-.mo.tl button.on{background:var(--rio);color:#fff}
+.mo.tl{top:12px;left:12px;padding:6px;display:block;width:auto;max-width:calc(100% - 80px);border-radius:12px;box-shadow:0 6px 20px rgba(7,29,65,.12)}
+.mo.tl .mfo{display:none;height:32px;align-items:center;gap:6px;padding:0 10px;border-radius:9px;font:600 12.5px var(--f);color:var(--fg-2)}
+.mo.tl .mfo svg{width:14px;height:14px}.mo.tl .mfo em{font-style:normal;font-size:11px;font-weight:700;background:var(--pri);color:#fff;border-radius:99px;padding:0 6px;line-height:17px}
+.mo.tl .mfc{width:28px;height:28px;display:grid;place-items:center;padding:0;border-radius:8px;color:var(--muted)}.mo.tl .mfc:hover{background:var(--sunk);color:var(--fg)}.mo.tl .mfc svg{width:12px;height:12px}
+.mo.tl.min{padding:3px}.mo.tl.min .mfo{display:inline-flex}.mo.tl.min .mfbar,.mo.tl.min .mfp{display:none}
+.mfbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mfbar .srch{width:170px;height:32px}
+.mo.tl .mfd{height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:#fff;font:600 12.5px var(--f);color:var(--fg-2);white-space:nowrap}
+.mo.tl .mfd:hover{border-color:#C9D2DE;color:var(--fg)}
+.mo.tl .mfd b{font-weight:700;color:var(--rio)}
+.mo.tl .mfd em{font-style:normal;font-size:11px;font-weight:700;background:var(--rio-soft);color:var(--pri);border-radius:99px;padding:0 6px;line-height:17px}
+.mo.tl .mfd.act{border-color:var(--pri);background:var(--rio-soft)}
+.mo.tl .mfd .cv{width:10px;height:10px;transition:transform .15s}.mo.tl .mfd[aria-expanded="true"] .cv{transform:rotate(180deg)}
+.mo.tl .mfx{font-size:12px;font-weight:600;color:var(--pri);padding:0 8px;height:32px;border-radius:8px}.mo.tl .mfx:hover{background:var(--rio-soft)}
+.mfp{margin-top:6px;padding:10px 4px 4px;border-top:1px solid var(--line-2);display:grid;gap:7px;max-width:420px}
+#layers [hidden]{display:none!important}
+.mfp .ml{font:700 10px var(--f);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.mfr{display:grid;gap:5px}
+.mfr .ml{font:700 10px var(--f);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);line-height:1}
+.seg{display:flex;gap:3px;background:var(--sunk);border-radius:9px;padding:3px;min-width:0}
+.seg.wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mo.tl .lyr.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.mo.tl .lyr.seg button{padding:0 4px;font-size:11.5px;gap:4px}
+.mo.tl .seg button{flex:1 1 auto;height:26px;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 9px;border-radius:7px;font:600 12px var(--f);color:var(--fg-2);white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+.mo.tl .seg button:hover{color:var(--fg)}
+.mo.tl .seg button.on{background:#fff;color:var(--rio);box-shadow:0 1px 3px rgba(7,29,65,.16)}
+.mo.tl .seg button em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--crit);background:#FDECEC;border-radius:99px;padding:0 5px;line-height:15px}
+.mo.tl .lyr button:not(.on){opacity:.55}
+.ic{display:inline-block;flex:0 0 auto}.ic.ln{width:12px;height:3px;border-radius:2px;background:var(--pri)}.ic.bs{width:8px;height:8px;border-radius:50%;background:var(--bus)}.ic.ie{width:8px;height:8px;border-radius:50%;background:var(--crit)}.ic.fv{width:10px;height:10px;border-radius:3px;background:repeating-linear-gradient(45deg,#D97706 0 2px,#FDE7C7 2px 4px)}
+.srch svg{width:14px;height:14px;flex:0 0 14px;display:block}
+.mo.tl .mft svg{width:14px;height:14px}
+.srch{display:flex;align-items:center;gap:7px;height:32px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:0 10px;color:var(--muted)}
+.srch:focus-within{border-color:var(--pri);box-shadow:0 0 0 3px var(--rio-soft)}
+.srch input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:13px var(--f);color:var(--fg);height:100%}
 .mo.tr{top:12px;right:12px;display:flex;flex-direction:column;padding:3px}
 .mo.tr button{width:32px;height:32px;font-size:17px;color:var(--fg-2);border-radius:7px}
 .mo.tr button:hover{background:var(--sunk)}
@@ -149,14 +175,24 @@ body.mapfull #fab{display:none}
 .pld .ph2{display:flex;gap:10px;align-items:center;padding:14px 16px;flex-wrap:wrap}
 .pld .ph2 h3{margin:0;font-size:17px}.pld .ph2 small{color:var(--muted);font-size:12px;display:block}
 .pld .ph2 .tg{margin-left:auto;font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;background:var(--rio-soft);color:var(--pri)}
-.plm{position:relative;width:100%;aspect-ratio:16/8;background:var(--land);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ab{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.abp{position:relative;min-width:0}.abp+.abp{border-left:1px solid var(--line)}
+.abh{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.abt{font:700 11px var(--f);letter-spacing:.07em;text-transform:uppercase;border-radius:99px;padding:3px 9px;background:var(--sunk);color:var(--fg-2)}
+.tb .abt{background:#EAF6F0;color:#13734a}
+.abk{font-size:12.5px;color:var(--muted)}.abk b{color:var(--fg);font-weight:700}.tb .abk b{color:#13734a}
+.ablg{display:flex;flex-wrap:wrap;gap:6px 16px;padding:9px 14px;font-size:11.5px;border-bottom:1px solid var(--line)}
+.ablg i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}.ablg i.dot{width:9px;height:9px;border-radius:50%}.ablg i.ds{background:repeating-linear-gradient(90deg,#E07B24 0 6px,transparent 6px 10px)}
+.plm .bus.nw{fill:#2E9E6B;stroke:#fff;stroke-width:2}
+@media (max-width:900px){.ab{grid-template-columns:1fr}.abp+.abp{border-left:0;border-top:1px solid var(--line)}}
+.plm{position:relative;width:100%;aspect-ratio:600/470;background:var(--land);}
 .plm>svg{position:absolute;inset:0;width:100%;height:100%}
 .plm .pop{width:min(320px,calc(100% - 16px))}
 .plm .bv{fill:var(--park)}.plm .ba{fill:var(--water)}.plm .bre{fill:none;stroke:var(--road-edge);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.plm .br{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .plm .rn{fill:none;stroke:var(--pri);stroke-width:1;opacity:.18}
 .plm .rcv0{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}.plm .rcv{fill:none;stroke:var(--rio);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 .plm .don0{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round}.plm .don{fill:none;stroke:#E07B24;stroke-width:3.5;stroke-dasharray:8 6;stroke-linecap:round;stroke-linejoin:round}
-.plm .mv{fill:none;stroke:var(--ok);stroke-width:3.5;marker-end:url(#arr)}
+.plm .mv{fill:none;stroke:var(--ok);stroke-width:3.5;marker-end:url(#arr2)}
 .plm .bus{fill:var(--pri);stroke:#fff;stroke-width:1.5}.plm .bus.d{fill:#E07B24}
 .plm .hot{fill:var(--crit);stroke:#fff;stroke-width:2}.plm .hot2{fill:none;stroke:var(--crit);stroke-width:2;opacity:.35}
 .plm .lbl{font:600 12px var(--f);paint-order:stroke;stroke:#fff;stroke-width:4px;fill:var(--fg)}
@@ -493,6 +529,39 @@ a{color:var(--pri)}
 @media (max-width:760px){.top-in{height:auto;flex-wrap:wrap;padding-block:10px;gap:8px 16px}.tabs{order:3;width:100%;overflow-x:auto;height:40px}.who span:first-child{display:none}.mapcard{height:460px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(2){border-right:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts > div:nth-child(2){border-right:0}.facts > div:nth-child(n+3){border-top:1px solid var(--line)}.ops{grid-template-columns:minmax(0,1fr)}.drawer{right:12px;width:calc(100% - 24px)}.mo.bl,.hintmap{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+.lower:has(.case>.empty){display:none}
+.indw{margin:16px 0 0}
+.indh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px}
+.indh h2{margin:0;font:700 18px var(--h);color:var(--fg)}.indh span{font-size:12px;color:var(--muted)}
+.indg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+.ind{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ind.s3{grid-column:span 3}.ind.s4{grid-column:span 4}.ind.s5{grid-column:span 5}
+.ind.row{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+.ind .bn{font:700 30px var(--h);letter-spacing:-.02em;line-height:1.1;color:var(--fg);font-variant-numeric:tabular-nums}
+.ind .bn.r{color:var(--crit)}
+.ind small{color:var(--muted);font-size:12px;line-height:1.4}
+.ind .stk{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--sunk);margin-top:10px}
+.ind .stk i{display:block;height:100%}
+.ind .lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--muted);margin-top:6px}
+.ind .lg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
+.obars{display:grid;gap:7px;margin-top:10px}
+.obars .o{display:grid;grid-template-columns:88px 1fr 70px;gap:8px;align-items:center;font-size:12px}
+.obars .o span{color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obars .o b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.obars .tr{position:relative;height:8px;border-radius:4px;background:var(--sunk)}
+.obars .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.obars .tr .mx{background:#B9CDEB}.obars .tr .aj{background:var(--pri)}
+.tline{flex:1;min-height:110px;margin-top:6px}.tline svg{display:block;width:100%;height:110px}
+.tline text{font:10.5px var(--f);fill:var(--muted)}
+.ring{flex:0 0 auto;position:relative;width:76px;height:76px}
+.ring svg{width:76px;height:76px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 15px var(--h);color:var(--fg)}
+.ring em{position:absolute;left:0;right:0;bottom:-15px;text-align:center;font-style:normal;font-size:10.5px;color:var(--muted);white-space:nowrap}
+.ib-l{display:flex;align-items:center;gap:8px;margin-top:4px}.ib-l b{font:700 18px var(--h)}
+.dots3{display:flex;gap:4px;margin:8px 0 4px}.dots3 i{width:22px;height:6px;border-radius:3px;background:var(--line)}.dots3 i.on{background:var(--crit)}
+#ib-go p{margin:4px 0 10px;font-size:13px;line-height:1.45;color:var(--fg-2)}
+@media (max-width:1180px){.ind.s3,.ind.s4,.ind.s5{grid-column:span 6}}
+@media (max-width:640px){.ind.s3,.ind.s4,.ind.s5{grid-column:span 12}}
 .demob{height:30px;border-radius:99px;border:0;background:#00AECF;color:#071D41;font:700 12.5px var(--f);padding:0 12px;cursor:pointer;margin-right:8px;white-space:nowrap}
 .demob:hover{background:#3FC6DE}
 body.demo-on .demob{background:#fff}
@@ -559,10 +628,10 @@ body.demo-on .demob{background:#fff}
 
 <header class="top">
   <div class="wrap top-in">
-    <div class="brand">
-      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#00AECF"/><path d="M6 21.5c3.5 0 4.5-11 9-11s5.5 11 11 11" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M6 10.5h20" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="10.5" r="3.4" fill="#00497F" stroke="#fff" stroke-width="1.6"/></svg>
-      <div><b>Rio Integra</b><small>Centro de Operações</small></div>
-    </div>
+    <a class="brand" href="#operacao" aria-label="Rio Integra, Centro de Operações">
+      <svg class="mark" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#00AECF"/><g transform="translate(0 1.5)"><path d="M6 21.5c3.5 0 4.5-11 9-11s5.5 11 11 11" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M6 10.5h20" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="10.5" r="3.4" fill="#00497F" stroke="#fff" stroke-width="1.6"/></g></svg>
+      <span class="wm"><b>Rio Integra</b><small>Centro de Operações</small></span>
+    </a>
     <nav class="tabs" aria-label="Seções">
       <a class="tab" href="#operacao" data-v="operacao">Operação<span class="n" id="tab-n">0</span></a>
       <a class="tab" href="#linhas" data-v="linhas">Linhas</a>
@@ -570,7 +639,7 @@ body.demo-on .demob{background:#fff}
       <a class="tab" href="#planejamento" data-v="planejamento">Planejamento</a>
       <a class="tab" href="#avisos" data-v="avisos">Avisos</a>
     </nav>
-    <div class="who"><button class="demob" id="demob" title="Modo apresentação: conta a história do produto passo a passo">▶ Apresentar</button><button class="tourb" id="tourb" aria-label="Ver o tour de boas-vindas" title="Ver o tour de boas-vindas">?</button><span class="av" title="Gestor do contrato (demo)">GC</span></div>
+    <div class="who"><button class="tourb" id="tourb" aria-label="Ver o tour de boas-vindas" title="Ver o tour de boas-vindas">?</button><span class="av" title="Gestor do contrato (demo)">GC</span></div>
   </div>
 </header>
 
@@ -581,21 +650,26 @@ body.demo-on .demob{background:#fff}
     <p>As regras detectam no GPS, o agente investiga com evidência e o gestor decide. Clique numa linha do mapa para ver o desempenho dela.</p></div>
     <span class="badge">Protótipo · replay com dados reais do sábado A</span>
   </div>
-  <div class="card brief" id="brief" aria-live="polite"></div>
-  <div class="stats">
-    <div class="stat"><div class="eyebrow">Ônibus com GPS</div><div class="v" id="k-bus">0</div><div class="s">neste minuto do replay</div></div>
-    <div class="stat crit"><div class="eyebrow">Críticos abertos</div><div class="v" id="k-crit">0</div><div class="s">pedem decisão</div></div>
-    <div class="stat"><div class="eyebrow">Eventos</div><div class="v" id="k-ev">0</div><div class="s">alertas agrupados por linha e sentido</div></div>
-    <div class="stat"><div class="eyebrow">Decisões</div><div class="v" id="k-dec">0</div><div class="s" id="k-dec-s">nenhuma ainda</div></div>
-  </div>
   <div class="main">
     <div class="card mapcard">
       <canvas id="map" aria-label="Mapa do Rio com a rede de ônibus, veículos e eventos"></canvas>
-      <div class="mo tl" id="layers"><div class="lyr"><button class="on" data-l="rede">Linhas</button><button class="on" data-l="bus">Ônibus</button><button class="on" data-l="ev">Eventos</button><button data-l="fav">Favelas</button></div>
-        <div class="flt"><input id="mf-l" list="mf-ll" placeholder="Linha, ex.: 721" aria-label="Filtrar por linha" autocomplete="off"><datalist id="mf-ll"></datalist>
-        <select id="mf-op" aria-label="Filtrar por operadora"><option value="">Todas as operadoras</option><option>Internorte</option><option>Intersul</option><option>Santa Cruz</option><option>Transcarioca</option></select>
-        <select id="mf-g" aria-label="Filtrar eventos por gravidade"><option value="">Toda gravidade</option><option value="crítica">Só críticos</option><option value="alta">Críticos e altos</option></select></div>
-        <div class="mf-s"><span id="mf-s"></span><button id="mf-x" hidden>Limpar filtros</button></div></div>
+      <div class="mo tl mf" id="layers" role="region" aria-label="Filtros do mapa">
+        <button class="mfo" id="mf-o" aria-label="Mostrar filtros" title="Mostrar filtros"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3.5h10M4 7h6M6 10.5h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Filtros<em id="mfv-n" hidden></em></button>
+        <div class="mfbar">
+          <div class="srch"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m9.2 9.2 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="mf-l" list="mf-ll" placeholder="Buscar linha, ex.: 721" autocomplete="off"><datalist id="mf-ll"></datalist></div>
+          <button class="mfd" data-pp="cam" aria-expanded="false">Camadas <em id="mfv-cam">3</em><svg class="cv" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="m2.5 4 2.5 2.5L7.5 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="mfd" data-pp="grav" aria-expanded="false">Gravidade <b id="mfv-grav">Todas</b><svg class="cv" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="m2.5 4 2.5 2.5L7.5 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="mfd" data-pp="ctr" aria-expanded="false">Contrato <b id="mfv-ctr">Todos</b><svg class="cv" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="m2.5 4 2.5 2.5L7.5 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="mfx" id="mf-x" hidden>Limpar</button>
+          <button class="mfc" id="mf-c" aria-label="Ocultar filtros" title="Ocultar filtros"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="mfp" data-p="cam" hidden><span class="ml">Camadas no mapa</span><div class="lyr seg"><button class="on" data-l="rede"><i class="ic ln"></i>Linhas</button><button class="on" data-l="bus"><i class="ic bs"></i>Ônibus</button><button class="on" data-l="ev"><i class="ic ie"></i>Eventos</button><button data-l="fav"><i class="ic fv"></i>Favelas</button></div></div>
+        <div class="mfp" data-p="grav" hidden><span class="ml">Gravidade dos eventos</span><div class="seg" id="mf-gs" role="group" aria-label="Gravidade"><button data-g2="" class="on">Todas</button><button data-g2="crítica"><i class="ic ie"></i>Só críticos</button><button data-g2="alta">Críticos e altos</button></div></div>
+        <div class="mfp" data-p="ctr" hidden><span class="ml">Contrato (consórcio) · casos críticos abertos</span><div class="ctr-f seg wrap" id="ctr-f" role="group" aria-label="Filtrar por contrato"></div></div>
+        <span id="mf-s" hidden></span>
+        <select id="mf-op" hidden aria-hidden="true"><option value=""></option><option>Internorte</option><option>Intersul</option><option>Santa Cruz</option><option>Transcarioca</option></select>
+        <select id="mf-g" hidden aria-hidden="true"><option value=""></option><option value="crítica"></option><option value="alta"></option></select>
+      </div>
       <div class="hintmap" id="hintmap">Clique numa linha para ver o detalhe</div>
       <div class="mo tr"><button id="zin" aria-label="Aproximar">+</button><button id="zout" aria-label="Afastar">−</button><button id="zfit" aria-label="Enquadrar a cidade" title="Enquadrar a cidade" style="font-size:13px">⌂</button><button id="zre" aria-label="Mapa em tela cheia" title="Tela cheia (Esc para sair)" style="font-size:13px">⤢</button></div>
       <div class="mo bl"><span style="color:var(--muted);font-weight:600">Gravidade</span><span><i style="background:var(--crit)"></i>crítica</span><span><i style="background:var(--alta)"></i>alta</span><span><i style="background:var(--media)"></i>média</span><span><i style="background:var(--baixa)"></i>baixa</span></div>
@@ -619,6 +693,18 @@ body.demo-on .demob{background:#fff}
       <div class="queue" id="queue" role="listbox" aria-label="Eventos"></div>
     </div>
   </div>
+  <section class="indw" id="brief" aria-label="Indicadores do turno" aria-live="polite">
+    <div class="indh"><h2>Indicadores do turno</h2><span id="ib-h"></span></div>
+    <div class="indg">
+      <div class="ind s3"><span class="eyebrow">Críticos abertos</span><div class="bn r" id="k-crit">0</div><small>de <b id="k-ev">0</b> eventos agrupados por linha e sentido</small><div class="stk" id="ib-grav"></div><div class="lg" id="ib-gravl"></div></div>
+      <div class="ind s4"><span class="eyebrow">Em jogo na janela · estimativa</span><div class="bn" id="ib-vj">·</div><small id="ib-vjm"></small><div class="obars" id="ib-ops"></div></div>
+      <div class="ind s5"><span class="eyebrow">Casos detectados no turno · a cada 5 min</span><div id="ib-tl" class="tline"></div><div class="lg"><span><i style="background:var(--crit)"></i>crítica</span><span><i style="background:var(--alta)"></i>alta</span><span><i style="background:var(--faint)"></i>demais</span></div></div>
+      <div class="ind s3 row"><div><span class="eyebrow">Ônibus com GPS</span><div class="bn" id="k-bus">0</div><small>neste minuto do replay</small></div><div class="ring" id="ib-cob"></div></div>
+      <div class="ind s3 row"><div><span class="eyebrow">Decisões</span><div class="bn" id="k-dec">0</div><small id="k-dec-s">nenhuma ainda</small></div><div class="ring" id="ib-dec"></div></div>
+      <div class="ind s3"><span class="eyebrow">Linha que mais preocupa</span><div id="ib-pior"></div></div>
+      <div class="ind s3"><span class="eyebrow">Comece por aqui</span><div id="ib-go"></div></div>
+    </div>
+  </section>
   <div class="lower"><div class="card"><div class="case" id="case"><div class="empty" style="grid-column:1/-1">Selecione um evento na fila ou no mapa.</div></div></div></div>
 </section>
 
@@ -740,13 +826,13 @@ body.demo-on .demob{background:#fff}
 <div class="onb-w" id="onb-w" role="dialog" aria-modal="true" aria-labelledby="onb-h" hidden>
   <div class="onb-c">
     <div class="hd"><small>Primeiro acesso</small><h2 id="onb-h">Bem-vindo ao Rio Integra</h2>
-      <p>O centro de operações do contrato de ônibus. Ele vê o GPS da rede inteira e mostra onde agir, por que e quanto isso vale.</p></div>
+      <p>O centro de operações do contrato de ônibus. Ele lê o GPS da rede inteira e mostra onde agir, por quê e quanto isso vale para a cidade.</p></div>
     <div class="bd"><ol class="onb-steps">
       <li><i>1</i><div><b>Detectar</b><span>As regras leem o GPS a cada minuto e acendem os pontos onde a espera estourou.</span></div></li>
       <li><i>2</i><div><b>Investigar</b><span>Cada caso chega com causa provável, evidência e o que fazer. A IA dá uma segunda opinião.</span></div></li>
-      <li><i>3</i><div><b>Decidir</b><span>Você decide. A decisão fica registrada e alimenta a conversa com o consórcio e o replanejamento.</span></div></li>
+      <li><i>3</i><div><b>Decidir</b><span>Você decide. O passageiro é avisado, o valor em jogo vai para a operadora e a decisão alimenta o dossiê e o replanejamento.</span></div></li>
     </ol></div>
-    <div class="ft"><small>Leva menos de um minuto.</small><div><button class="onb-b g" id="onb-skip">Agora não</button> <button class="onb-b p" id="onb-go">Fazer o tour</button></div></div>
+    <div class="ft"><small>9 passos, menos de um minuto.</small><div><button class="onb-b g" id="onb-skip">Agora não</button> <button class="onb-b p" id="onb-go">Fazer o tour</button></div></div>
   </div>
 </div>
 <div class="onb-s" id="onb-s" hidden></div>
@@ -796,21 +882,61 @@ function consHTML(e) {
   return `<div class="cons">Encaminhado à <b>${op}</b>${v ? `: <b>${brl(v)}</b> de subsídio por km não comprovado na linha ${esc(e.servico)} nesta janela, cerca de <b>${brlMil(v * FATOR_MES)} por mês</b> se o ritmo se repetir` : ""}. Entra no dossiê da operadora. <span style="color:var(--muted)">Estimativa para conversa, não é multa.</span></div>`;
 }
 function topCritico() { return visiveis().filter(e => e.gravidade === "crítica" && e.tipo !== "duplicado" && !S.decisoes[e.id_evento]).sort((a, b) => (srLinha(b.servico) || 0) - (srLinha(a.servico) || 0) || ts(a.detectado_em) - ts(b.detectado_em))[0]; }
+const CONTRATOS = ["Internorte", "Intersul", "Transcarioca", "Santa Cruz"];
+function renderCtrF() {
+  const el = $("#ctr-f"); if (!el || !D) return;
+  const ab = visiveis().filter(e => e.tipo !== "duplicado" && !S.decisoes[e.id_evento]);
+  const n = o => ab.filter(e => e.operadora === o && e.gravidade === "crítica").length, cur = $("#mf-op").value;
+  const key = cur + CONTRATOS.map(n).join(); if (el.dataset.k === key) return; el.dataset.k = key;
+  el.innerHTML = `<button class="${cur ? "" : "on"}" data-ctr="">Todos</button>` + CONTRATOS.map(o => `<button class="${cur === o ? "on" : ""}" data-ctr="${o}" title="${n(o)} casos críticos abertos">${o}${n(o) ? `<em>${n(o)}</em>` : ""}</button>`).join("");
+}
+$("#ctr-f").addEventListener("click", ev => { const b = ev.target.closest("[data-ctr]"); if (!b) return; $("#mf-op").value = b.dataset.ctr; aplicaFiltro(); if (typeof fit === "function" && !b.dataset.ctr) fit(); });
+function ringSVG(frac, cor) { const r = 32, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac || 0)); return `<svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="${r}" fill="none" stroke="var(--sunk)" stroke-width="8"/><circle cx="38" cy="38" r="${r}" fill="none" stroke="${cor}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}"/></svg>`; }
 function renderBrief() {
   const el = $("#brief"); if (!el || !D) return;
-  const crit = visiveis().filter(e => e.gravidade === "crítica" && e.tipo !== "duplicado" && !S.decisoes[e.id_evento]);
-  const ops = ["Internorte", "Transcarioca", "Santa Cruz", "Intersul"].map(n => vjOp(n)).filter(Boolean);
-  const tm = ops.reduce((a, o) => a + o.max, 0), ta = ops.reduce((a, o) => a + o.adj, 0);
+  renderCtrF();
+  const vis = visiveis().filter(e => e.tipo !== "duplicado"), ab = vis.filter(e => !S.decisoes[e.id_evento]);
+  const crit = ab.filter(e => e.gravidade === "crítica"), c = topCritico(), en = encaminhados(), nd = Object.keys(S.decisoes).length;
+  const key = [Math.floor(S.t / 300), crit.length, ab.length, c && c.id_evento, nd, Math.round(en.v), !!CT, !!HI].join("|"); if (el.dataset.k === key) return; el.dataset.k = key;
+  $("#ib-h").textContent = `replay do sábado A · ${hm(S.t)}`;
+  // gravidade
+  const G = [["crítica", "var(--crit)"], ["alta", "var(--alta)"], ["média", "var(--media)"], ["baixa", "var(--baixa)"]].map(([g, cor]) => [g, cor, ab.filter(e => e.gravidade === g).length]).filter(x => x[2]);
+  const tot = G.reduce((a, x) => a + x[2], 0) || 1;
+  $("#ib-grav").innerHTML = G.map(([g, cor, n]) => `<i style="width:${n / tot * 100}%;background:${cor}" title="${n} ${g}"></i>`).join("");
+  $("#ib-gravl").innerHTML = G.map(([g, cor, n]) => `<span><i style="background:${cor}"></i>${n} ${g}</span>`).join("");
+  // valor em jogo por contrato
+  const V = CONTRATOS.map(n => [n, vjOp(n)]).filter(x => x[1]).sort((a, b) => b[1].max - a[1].max);
+  const tm = V.reduce((a, x) => a + x[1].max, 0), ta = V.reduce((a, x) => a + x[1].adj, 0), mx = V.length ? V[0][1].max : 1;
+  $("#ib-vj").textContent = V.length ? `${brlMil(ta)} a ${brlMil(tm)}` : "sem dado";
+  $("#ib-vjm").textContent = V.length ? `cerca de ${brlMil(ta * FATOR_MES)} a ${brlMil(tm * FATOR_MES)} por mês no mesmo ritmo · não é multa` : "";
+  $("#ib-ops").innerHTML = V.map(([n, v]) => `<div class="o"><span>${n}</span><div class="tr" title="ajustado ${brl(v.adj)} · máximo ${brl(v.max)}"><i class="mx" style="width:${v.max / mx * 100}%"></i><i class="aj" style="width:${v.adj / mx * 100}%"></i></div><b>${brlMil(v.max)}</b></div>`).join("");
+  // linha do tempo
+  const tsv = vis.map(e => ts(e.detectado_em)).filter(Number.isFinite);
+  if (tsv.length) {
+    const t0 = Math.floor(Math.min(...tsv) / 300) * 300, t1 = Math.max(t0 + 300, Math.ceil(S.t / 300) * 300), nb = Math.max(1, Math.round((t1 - t0) / 300));
+    const B = Array.from({ length: nb }, () => [0, 0, 0]);
+    for (const e of vis) { const t = ts(e.detectado_em); if (t > S.t) continue; const k = Math.min(nb - 1, Math.floor((t - t0) / 300)); if (k < 0) continue; B[k][e.gravidade === "crítica" ? 0 : e.gravidade === "alta" ? 1 : 2]++; }
+    const W = 520, H = 110, bh = H - 18, m = Math.max(1, ...B.map(b => b[0] + b[1] + b[2])), bw = W / nb;
+    let g = `<line x1="0" y1="${bh}" x2="${W}" y2="${bh}" stroke="var(--line)"/>`;
+    B.forEach((b, k) => { let y = bh; [[b[0], "var(--crit)"], [b[1], "var(--alta)"], [b[2], "var(--faint)"]].forEach(([n, cor]) => { if (!n) return; const h = n / m * (bh - 6); y -= h; g += `<rect x="${(k * bw + 1.5).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1, bw - 3).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${cor}"><title>${hm(t0 + k * 300)}: ${b[0]} críticos, ${b[1]} altos, ${b[2]} demais</title></rect>`; }); });
+    const lab = [0, Math.floor(nb / 2), nb - 1].filter((v, i, a) => a.indexOf(v) === i);
+    g += lab.map(k => `<text x="${Math.min(W - 26, k * bw + 2).toFixed(1)}" y="${H - 3}">${hm(t0 + k * 300)}</text>`).join("");
+    $("#ib-tl").innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Casos detectados a cada 5 minutos">${g}</svg>`;
+  }
+  // cobertura do GPS
+  if (CT) { const ops = CONTRATOS.map(n => [D.operadoras[n], CT.operadoras[n]]).filter(x => x[0] && x[1]); const kp = ops.reduce((a, [o]) => a + o.km_planejado, 0), cob = ops.reduce((a, [o, c]) => a + o.km_planejado * c.cobertura_min, 0) / (kp || 1);
+    $("#ib-cob").innerHTML = ringSVG(cob, cob >= .9 ? "var(--ok)" : "var(--alta)") + `<b>${Math.round(cob * 100)}%</b><em>cobertura GPS</em>`; }
+  // decisões
+  const fr = (en.n + crit.length) ? en.n / (en.n + crit.length) : 0;
+  $("#ib-dec").innerHTML = ringSVG(fr, "var(--ok)") + `<b>${Math.round(fr * 100)}%</b><em>dos críticos</em>`;
+  // linha que mais preocupa
   const rec = HI ? Object.entries(HI.linhas).filter(([, h]) => h.dias.length === 3).sort((a, b) => b[1].n - a[1].n)[0] : null;
   const pior = rec ? rec[0] : (D.piores[0] || {}).servico, ph = rec ? rec[1] : null, pL = D.linhas[pior] || {};
-  const c = topCritico(), en = encaminhados();
-  const key = [crit.length, c && c.id_evento, en.n, Math.round(en.v)].join("|"); if (el.dataset.k === key) return; el.dataset.k = key;
-  el.innerHTML = `<div><span class="eyebrow">Resumo do turno · ${hm(S.t)}</span><b class="big ${crit.length ? "r" : ""}">${crit.length} caso${crit.length === 1 ? "" : "s"} crítico${crit.length === 1 ? "" : "s"}</b><small>${en.n ? `<span class="enc">${en.n} decidido${en.n > 1 ? "s" : ""} · ${brl(en.v)} encaminhados</span>` : "nenhuma decisão ainda neste turno"}</small></div>
-    <div><span class="eyebrow">Em jogo na janela</span><b class="big">${brlMil(ta)} a ${brlMil(tm)}</b><small>subsídio por km não comprovado · cerca de ${brlMil(ta * FATOR_MES)} a ${brlMil(tm * FATOR_MES)} por mês</small></div>
-    <div><span class="eyebrow">Linha que mais preocupa</span><b class="big"><span class="lb">${esc(pior || "")}</span> ${esc((pL.nome || "").split(" - ")[0])}</b><small>${ph ? `intervalos longos em 3 de 3 sábados (${ph.n} registros na API)` : `espera +${fmt(pL.ewt || 0)} min além do planejado`} · ${esc(pL.operadora || "")}</small></div>
-    <div class="go"><span class="eyebrow">Comece por aqui</span>${c ? `<p><b>${esc(c.servico)}</b> · ${esc(c.rotulo)}, sentido ${esc(c.sentido)}. ${esc(causaTop(c))}.</p><button class="btn sm pri" data-brief="${esc(c.id_evento)}">Abrir o caso</button>` : `<p>Nenhum caso crítico aberto. Bom momento para olhar o Planejamento.</p><a class="btn sm" href="#planejamento">Ir para Planejamento</a>`}</div>`;
+  $("#ib-pior").innerHTML = `<div class="ib-l"><span class="lb">${esc(pior || "")}</span><b>${esc((pL.nome || "").split(" - ")[0])}</b></div><div class="dots3" aria-label="${ph ? ph.dias.length : 0} de 3 sábados">${[0, 1, 2].map(k => `<i class="${ph && k < ph.dias.length ? "on" : ""}"></i>`).join("")}</div><small>${ph ? `intervalos longos nos 3 sábados de novembro · ${ph.n} registros na API` : `espera +${fmt(pL.ewt || 0)} min além do planejado`} · ${esc(pL.operadora || "")}</small>`;
+  // comece por aqui
+  $("#ib-go").innerHTML = c ? `<p><span class="lb">${esc(c.servico)}</span> ${esc(c.rotulo)}, sentido ${esc(c.sentido)}. ${esc(causaTop(c))}.</p><button class="btn sm pri" data-brief="${esc(c.id_evento)}">Abrir o caso</button>` : `<p>Nenhum caso crítico aberto. Bom momento para olhar o Planejamento.</p><a class="btn sm" href="#planejamento">Ir para Planejamento</a>`;
 }
-$("#brief").addEventListener("click", ev => { const b = ev.target.closest("[data-brief]"); if (!b) return; openCase(b.dataset.brief, true); $("#case").closest(".card").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); });
+$("#brief").addEventListener("click", ev => { const b = ev.target.closest("[data-brief]"); if (!b) return; openCase(b.dataset.brief, true); requestAnimationFrame(() => $("#case").closest(".card").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" })); });
 
 function dossieDoc(n) {
   const o = D.operadoras[n], c = CT && CT.operadoras[n], v = vjOp(n), h = HI && HI.operadoras[n], en = encaminhados().ops[n] || [];
@@ -860,8 +986,8 @@ const DEMO = [
   { v: "operacao", sel: "#brief", k: "Rio Integra", t: "Detectar, investigar, decidir", d: () => { const en = encaminhados(); return `Em minutos: ${en.n} caso${en.n === 1 ? "" : "s"} decidido${en.n === 1 ? "" : "s"}, passageiros avisados e ${brl(en.v)} encaminhados à operadora com evidência.`; } },
 ];
 const val = x => typeof x === "function" ? x() : x;
-function dmStart() { onbEnd(false); closePop(); DM.i = -1; document.body.classList.add("demo-on"); $("#demob").textContent = "■ Sair"; dmGo(0); }
-function dmEnd() { DM.i = -1; $("#demo").hidden = true; $("#onb-s").hidden = true; document.body.classList.remove("demo-on"); $("#demob").textContent = "▶ Apresentar"; }
+function dmStart() { onbEnd(false); closePop(); DM.i = -1; document.body.classList.add("demo-on"); dmGo(0); }
+function dmEnd() { DM.i = -1; $("#demo").hidden = true; $("#onb-s").hidden = true; document.body.classList.remove("demo-on"); }
 function dmGo(i) {
   DM.i = i; const st = DEMO[i];
   if (location.hash.slice(1) !== st.v) { location.hash = st.v; return setTimeout(() => DM.i === i && dmGo(i), 320); }
@@ -885,7 +1011,7 @@ function dmSpot() {
   Object.assign(s.style, { left: r.left - pad + "px", top: top + "px", width: r.width + pad * 2 + "px", height: Math.max(0, bottom - top) + "px" }); s.hidden = false;
 }
 addEventListener("resize", () => DM.i >= 0 && dmSpot());
-$("#demob").addEventListener("click", () => DM.i >= 0 ? dmEnd() : dmStart());
+
 $("#demo").addEventListener("click", ev => { const b = ev.target.closest("[data-dm]"); if (!b) return; const a = b.dataset.dm; if (a === "x") dmEnd(); else if (a === "r") location.reload(); else if (DM.i + 1 < DEMO.length) dmGo(DM.i + 1); });
 document.addEventListener("keydown", ev => {
   if (DM.i < 0) return;
@@ -895,15 +1021,16 @@ document.addEventListener("keydown", ev => {
 }, true);
 
 /* ---------- onboarding no primeiro acesso ---------- */
-const ONB_KEY = "ri_onboarding_v1";
+const ONB_KEY = "ri_onboarding_v3";
 const ONB = [
-  { v: "operacao", sel: ".mapcard", k: "Operação", t: "O mapa da rede, minuto a minuto", d: "Cada ponto azul é um ônibus com GPS. Os círculos coloridos são casos: <b>vermelho é crítico</b>. Clique num deles para ver causa e o que fazer." },
-  { v: "operacao", sel: "#layers", k: "Operação", t: "Filtre o que importa", d: "Mostre só uma linha, uma operadora ou só os críticos. A camada <b>Favelas</b> mostra onde a oferta de ônibus é pior." },
+  { v: "operacao", sel: ".mapcard", k: "Operação", t: "A rede inteira, minuto a minuto", d: "Cada ponto azul é um ônibus com GPS. Os círculos coloridos são casos: <b>vermelho é crítico</b>. Clique num deles para ver causa, o que fazer e pedir uma análise à IA." },
+  { v: "operacao", sel: "#layers", k: "Operação", t: "Filtros em uma barra", d: "Busque uma linha ou abra <b>Camadas</b>, <b>Gravidade</b> e <b>Contrato</b>. Em Contrato você vê quantos casos críticos cada consórcio tem agora." },
   { v: "operacao", sel: ".queuecard", k: "Operação", t: "A fila do que pede decisão", d: "Os casos chegam agrupados por linha e sentido, do mais grave ao menos grave. <b>Comece pelo topo.</b>" },
-  { v: "operacao", sel: ".lower .card", pre: () => { const q = $("#queue .ev"); if (q && !S.sel) q.click(); }, k: "Operação", t: "Causa provável e o que fazer", d: "Este é o primeiro caso da fila. Você vê o que o agente encontrou, a hipótese mais provável e os botões para <b>decidir</b>. O ícone de IA pede uma segunda opinião." },
-  { v: "operadoras", sel: "#op-k", k: "Operadoras", t: "Quanto está em jogo", d: "O subsídio associado ao km que o GPS não comprova, em faixa, e quantos consórcios têm dado bom para cobrar. <b>Estimativa para conversa, não é multa.</b>" },
-  { v: "operadoras", sel: "#ops", k: "Operadoras", t: "Um cartão por consórcio", d: "Km cumprido, regularidade, frota e linhas com problema nos 3 sábados. <b>Gerar dossiê</b> monta o material para a reunião com a operadora." },
-  { v: "planejamento", sel: "#plx", k: "Planejamento", t: "Do caso para a rede", d: "Onde há mais ganho de espera, o que mudar e o resultado: <b>minutos a menos por viagem, com zero ônibus novos</b>. Clique nos pontos do mapa para ver o detalhe." },
+  { v: "operacao", sel: "#brief", k: "Operação", t: "Indicadores do turno", d: "Críticos por gravidade, <b>R$ em jogo</b> por contrato, casos ao longo do turno, cobertura do GPS, decisões tomadas e <b>por onde começar</b>." },
+  { v: "operacao", sel: ".lower .card", pre: () => { const q = $("#queue .ev"); if (q && !S.sel) q.click(); }, k: "Operação", t: "Investigar e decidir", d: "O agente mostra a evidência e a causa provável. Ao <b>decidir</b>, o aviso sai para o passageiro e o valor em jogo vai para a operadora, com registro." },
+  { v: "operadoras", sel: "#op-k", k: "Operadoras", t: "Quanto está em jogo por contrato", d: "Subsídio associado ao km que o GPS não comprova, em faixa, e quantos consórcios têm dado bom para cobrar. <b>Estimativa, não é multa.</b>" },
+  { v: "operadoras", sel: "#ops", k: "Operadoras", t: "Dossiê para a reunião", d: "Um cartão por consórcio. <b>Gerar dossiê</b> monta uma página com valor em jogo, linhas recorrentes e pedidos, pronta para <b>baixar</b> e imprimir." },
+  { v: "planejamento", sel: "#plx", k: "Planejamento", t: "Hoje × proposta", d: "Onde há mais ganho, o mapa de <b>hoje</b> ao lado da <b>proposta</b> e o resultado: minutos a menos por viagem, com zero ônibus novos." },
   { v: "operacao", sel: "#fab", k: "Assistente", t: "Pergunte em português", d: "Ex.: \"quais linhas da Internorte pioraram?\". O assistente responde com os dados da tela. Para rever este tour, use o <b>?</b> no topo." },
 ];
 let onbI = -1;
@@ -998,7 +1125,7 @@ function loop(now) {
 const cv = $("#map"), cx = cv.getContext("2d");
 let W = 0, H = 0, DPR = 1, view = null, baseC = null, baseKey = "";
 const V = { s: 1, x: 0, y: 0 }, LY = { rede: true, bus: true, ev: true, fav: false }, KY = 1.086;
-$("#layers").onclick = ev => { const b = ev.target.closest("[data-l]"); if (!b) return; LY[b.dataset.l] = !LY[b.dataset.l]; b.classList.toggle("on", LY[b.dataset.l]); baseKey = ""; };
+$("#layers").onclick = ev => { const b = ev.target.closest("[data-l]"); if (!b) return; LY[b.dataset.l] = !LY[b.dataset.l]; b.classList.toggle("on", LY[b.dataset.l]); baseKey = ""; mfLabels(); };
 function proj(lon, lat) { return [lon - view.lon0, (view.lat0 - lat) * KY]; }
 function scr(lon, lat) { return [(lon - view.lon0) * V.s + V.x, (view.lat0 - lat) * KY * V.s + V.y]; }
 function resize() { const r = cv.getBoundingClientRect(); if (!r.width) return; DPR = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; baseKey = ""; if (M && !view) fit(); }
@@ -1095,12 +1222,27 @@ function busOk(id) { return (!MF.l && !MF.op) || linOk(M.serv[id]); }
 function evOk(e) { if (MF.l && e.servico !== MF.l) return false; if (MF.op && e.operadora !== MF.op) return false; if (MF.g === "crítica" && e.gravidade !== "crítica") return false; if (MF.g === "alta" && !(e.gravidade === "crítica" || e.gravidade === "alta")) return false; return true; }
 function aplicaFiltro() {
   const v = $("#mf-l").value.trim().toUpperCase(), ok = D && D.linhas[v];
-  MF.l = ok ? v : ""; MF.op = $("#mf-op").value; MF.g = $("#mf-g").value; baseKey = "";
+  MF.l = ok ? v : ""; MF.op = $("#mf-op").value; MF.g = $("#mf-g").value; baseKey = ""; renderCtrF(); syncGS(); mfLabels();
   $("#mf-x").hidden = !(MF.l || MF.op || MF.g);
   if (MF.l) { closePop(); S.linha = MF.l; focusLine(MF.l); } else if (!v && S.linha && !$("#drawer").classList.contains("on")) S.linha = null;
 }
 $("#mf-l").addEventListener("focus", () => { const dl = $("#mf-ll"); if (!dl.children.length && D) dl.innerHTML = Object.keys(D.linhas).sort((a, b) => a.localeCompare(b, "pt", { numeric: true })).map(k => `<option value="${esc(k)}">${esc(D.linhas[k].nome || "")}</option>`).join(""); });
 $("#mf-l").addEventListener("input", aplicaFiltro); $("#mf-op").onchange = aplicaFiltro; $("#mf-g").onchange = aplicaFiltro;
+$("#mf-gs").addEventListener("click", ev => { const b = ev.target.closest("[data-g2]"); if (!b) return; $("#mf-g").value = b.dataset.g2; aplicaFiltro(); });
+function syncGS() { const v = $("#mf-g").value; $$("#mf-gs [data-g2]").forEach(b => b.classList.toggle("on", b.dataset.g2 === v)); }
+function mfClose(ex) { $$("#layers .mfp").forEach(x => { if (x.dataset.p !== ex) x.hidden = true; }); $$("#layers .mfd").forEach(x => { if (x.dataset.pp !== ex) x.setAttribute("aria-expanded", "false"); }); }
+$$("#layers .mfd").forEach(b => b.addEventListener("click", () => { const p = $(`#layers .mfp[data-p="${b.dataset.pp}"]`), open = p.hidden; mfClose(b.dataset.pp); p.hidden = !open; b.setAttribute("aria-expanded", String(open)); }));
+document.addEventListener("click", ev => { if (!ev.target.closest("#layers")) mfClose(""); });
+$("#mf-c").addEventListener("click", ev => { ev.stopPropagation(); mfClose(""); $("#layers").classList.add("min"); });
+$("#mf-o").addEventListener("click", () => $("#layers").classList.remove("min"));
+function mfLabels() {
+  const nl = ["rede", "bus", "ev", "fav"].filter(k => LY[k]).length; $("#mfv-cam").textContent = nl;
+  const g = $("#mf-g").value, op = $("#mf-op").value;
+  $("#mfv-grav").textContent = g === "crítica" ? "Só críticos" : g === "alta" ? "Críticos e altos" : "Todas";
+  $("#mfv-ctr").textContent = op || "Todos";
+  const na = [!!g, !!op, !!$("#mf-l").value.trim(), nl !== 3 || LY.fav].filter(Boolean).length; $("#mfv-n").textContent = na; $("#mfv-n").hidden = !na;
+  $('#layers .mfd[data-pp="grav"]').classList.toggle("act", !!g); $('#layers .mfd[data-pp="ctr"]').classList.toggle("act", !!op);
+}
 $("#mf-x").onclick = () => { $("#mf-l").value = ""; $("#mf-op").value = ""; $("#mf-g").value = ""; S.linha = null; aplicaFiltro(); fit(); };
 ["pointerdown", "wheel"].forEach(t => $("#layers").addEventListener(t, ev => ev.stopPropagation()));
 function drawMap(now) {
@@ -1121,7 +1263,7 @@ function drawMap(now) {
   const cor = { "crítica": css("--crit"), "alta": css("--alta"), "média": css("--media"), "baixa": css("--baixa") };
   evPts = [];
   const vis = LY.ev ? visiveis().filter(e => e.lat != null && !S.decisoes[e.id_evento] && e.tipo !== "duplicado" && evOk(e)) : [];
-  if (MF.l || MF.op || MF.g) $("#mf-s").textContent = `${nB.toLocaleString("pt-BR")} ônibus · ${vis.length} eventos`; else $("#mf-s").textContent = "";
+  if (MF.l || MF.op || MF.g) $("#mf-s").textContent = `${nB.toLocaleString("pt-BR")} ônibus · ${vis.length} eventos`; else $("#mf-s").textContent = "toda a rede";
   for (const e of vis) {
     const p = scr(e.lon, e.lat); evPts.push([p, e]);
     const c = cor[e.gravidade], r0 = e.gravidade === "crítica" ? 6 : e.gravidade === "alta" ? 5 : 4;
@@ -1445,12 +1587,13 @@ function histChip(n) { const h = hist(n); if (!HI) return ""; return h ? `<span 
 
 /* ---------- replanejamento tangível: ranking + mapa da sugestão ---------- */
 function plRank() { return sugestoesPlan().filter(x => x.ganho > 0).slice().sort((a, b) => b.ganho - a.ganho); }
-function plMapSVG(x) {
+function plMapSVG(x, modo) {
   if (!M) return "";
+  const tobe = modo === "tobe";
   const rcv = M.byServ[x.n] || [], don = x.mov ? (M.byServ[x.mov.de] || []) : [];
   const pts = []; for (const i of rcv.concat(don)) { const l = M.lines[i]; for (let j = 0; j < l.length; j += 2) pts.push([l[j], l[j + 1]]); }
   if (!pts.length) return "";
-  const W2 = 900, H2 = 450, cosv = Math.cos(pts[0][1] * Math.PI / 180);
+  const W2 = 600, H2 = 470, cosv = Math.cos(pts[0][1] * Math.PI / 180);
   let x0 = Math.min(...pts.map(p => p[0] * cosv)), x1 = Math.max(...pts.map(p => p[0] * cosv)), y0 = Math.min(...pts.map(p => p[1])), y1 = Math.max(...pts.map(p => p[1]));
   const pd = Math.max(x1 - x0, y1 - y0) * .08 + .002; x0 -= pd; x1 += pd; y0 -= pd; y1 += pd;
   const k = Math.min(W2 / (x1 - x0), H2 / (y1 - y0)), ox = (W2 - (x1 - x0) * k) / 2, oy = (H2 - (y1 - y0) * k) / 2;
@@ -1469,18 +1612,30 @@ function plMapSVG(x) {
   g += `<path class="rcv0" d="${rd}"/><path class="rcv" d="${rd}"/>`;
   const cen = idx => { let a = 0, b = 0, n = 0; for (const i of idx) { const l = M.lines[i]; for (let j = 0; j < l.length; j += 2) { a += l[j]; b += l[j + 1]; n++; } } return P(a / n, b / n); };
   const near = (idx, q) => { let best = null, bd = 1e18; for (const i of idx) { const l = M.lines[i]; for (let j = 0; j < l.length; j += 2) { const [a, b] = P(l[j], l[j + 1]), d = (a - q[0]) ** 2 + (b - q[1]) ** 2; if (d < bd) { bd = d; best = [a, b]; } } } return best; };
-  if (don.length) {
+  if (don.length && tobe) {
     const cd = cen(don), cr = cen(rcv), a = near(don, cr), b = near(rcv, cd);
     if (a && b && Math.hypot(a[0] - b[0], a[1] - b[1]) > 30) g += `<path class="mv" d="M${a[0].toFixed(1)} ${a[1].toFixed(1)}Q${((a[0] + b[0]) / 2).toFixed(1)} ${(Math.min(a[1], b[1]) - 40).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}"/>`;
     const mid = a && b ? [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - 26] : cr;
     g += `<text class="lbl" x="${mid[0].toFixed(1)}" y="${mid[1].toFixed(1)}" text-anchor="middle" style="fill:#13734A">+${x.mov.n} ônibus</text>`;
     g += `<text class="lbl" x="${cd[0].toFixed(1)}" y="${(cd[1] + 4).toFixed(1)}" text-anchor="middle" style="fill:#B4561A">${esc(x.mov.de)}</text>`;
   }
-  if (S && M.fr) for (const [id, lon, lat] of busPos()) { const sv = M.serv[id]; if (sv !== x.n && !(x.mov && sv === x.mov.de)) continue; const [a, b] = P(lon, lat); if (a < 0 || a > W2 || b < 0 || b > H2) continue; g += `<circle class="bus${sv === x.n ? "" : " d"}" data-pb="${esc(sv)}" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="5"><title>Ônibus da linha ${esc(sv)}</title></circle>`; }
-  for (const e of D.eventos.filter(e => e.servico === x.n && e.lat != null)) { const [a, b] = P(e.lon, e.lat); g += `<circle class="hot2" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="13"/><circle class="hot" data-pe="${e.id_evento}" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="7"><title>${esc(e.rotulo)}: clique para ver o detalhe</title></circle>`; }
+  const nb = { r: 0, d: 0 };
+  if (S && M.fr) for (const [id, lon, lat] of busPos()) { const sv = M.serv[id]; if (sv !== x.n && !(x.mov && sv === x.mov.de)) continue; const [a, b] = P(lon, lat); if (a < 0 || a > W2 || b < 0 || b > H2) continue;
+    if (sv === x.n) { nb.r++; if (tobe) continue; } else { nb.d++; if (tobe && x.mov && nb.d <= x.mov.n) continue; }
+    g += `<circle class="bus${sv === x.n ? "" : " d"}" data-pb="${esc(sv)}" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="5"><title>Ônibus da linha ${esc(sv)}</title></circle>`; }
+  if (tobe) {
+    let best = null, bl = 0; for (const i of rcv) { const l = M.lines[i]; let L = 0; for (let j = 2; j < l.length; j += 2) L += Math.hypot(l[j] - l[j - 2], l[j + 1] - l[j - 1]); if (L > bl) { bl = L; best = l; } }
+    const add = x.mov ? x.mov.n : 0, n = Math.max(nb.r, 3) + add;
+    if (best) { const pp = []; for (let j = 0; j < best.length; j += 2) pp.push(P(best[j], best[j + 1])); const cum = [0]; for (let j = 1; j < pp.length; j++) cum.push(cum[j - 1] + Math.hypot(pp[j][0] - pp[j - 1][0], pp[j][1] - pp[j - 1][1]));
+      const T = cum[cum.length - 1]; let q = 0;
+      for (let k = 0; k < n; k++) { const d = (k + .5) / n * T; while (q < cum.length - 2 && cum[q + 1] < d) q++; const f = (d - cum[q]) / ((cum[q + 1] - cum[q]) || 1), X = pp[q][0] + (pp[q + 1][0] - pp[q][0]) * f, Y = pp[q][1] + (pp[q + 1][1] - pp[q][1]) * f;
+        const nw = k % Math.max(1, Math.round(n / Math.max(1, add))) === 0 && add && g.split('class="bus nw"').length - 1 < add;
+        g += `<circle class="bus${nw ? " nw" : ""}" cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${nw ? 6 : 5}"><title>${nw ? "Ônibus remanejado da " + esc(x.mov.de) : "Ônibus da linha " + esc(x.n) + ", saídas espaçadas"}</title></circle>`; } }
+  } else {
+    for (const e of D.eventos.filter(e => e.servico === x.n && e.lat != null)) { const [a, b] = P(e.lon, e.lat); g += `<circle class="hot2" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="13"/><circle class="hot" data-pe="${e.id_evento}" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="7"><title>${esc(e.rotulo)}: clique para ver o detalhe</title></circle>`; }
+  }
   const cr = cen(rcv); g += `<text class="lbl" x="${cr[0].toFixed(1)}" y="${(cr[1] - 12).toFixed(1)}" text-anchor="middle" style="fill:var(--rio)">${esc(x.n)}</text>`;
-  return `<svg viewBox="0 0 ${W2} ${H2}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa da sugestão para a linha ${esc(x.n)}"><defs><marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ok)"/></marker></defs>${g}</svg>
-    <div class="lg"><span><i style="background:var(--rio)"></i>Linha ${esc(x.n)} (recebe)</span>${x.mov ? `<span><i style="background:#E07B24"></i>Linha ${esc(x.mov.de)} (cede, tem folga)</span><span><i style="background:var(--ok)"></i>remanejamento</span>` : ""}<span><i style="background:var(--crit);width:8px;height:8px;border-radius:50%"></i>onde a espera estourou</span><span><i style="background:var(--pri);width:8px;height:8px;border-radius:50%"></i>ônibus agora</span></div>`;
+  return `<svg viewBox="0 0 ${W2} ${H2}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${tobe ? "Proposta" : "Hoje"}: linha ${esc(x.n)}"><defs><marker id="arr${tobe ? 2 : 1}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ok)"/></marker></defs>${g}</svg>`;
 }
 function plComo(x) {
   if (x.mov) return [`Confirmar com a ${esc(x.L.operadora)} os carros da ${esc(x.mov.de)} e da ${esc(x.n)} nesta faixa (o GPS pode não ver todos)`, `Tirar <b>${x.mov.n} ônibus</b> da ${esc(x.mov.de)} no fim da viagem, no terminal, e colocar na ${esc(x.n)} no sentido com maior espera`, `Ajustar o quadro de horários das duas linhas para 10h às 11h10 de sábado`, `Acompanhar por 2 sábados: a espera na ${esc(x.n)} cai e a ${esc(x.mov.de)} fica abaixo de 1 min a mais?`];
@@ -1497,7 +1652,11 @@ function renderPlx() {
   el.innerHTML = `<div class="card plr"><h3>Onde há mais ganho</h3><p>Minutos de espera a menos por viagem, se a sugestão funcionar como na conta.</p><ol>${R.map((y, i) => `<li><button class="${y.n === x.n ? "on" : ""}" data-px="${esc(y.n)}"><span class="rk">${i + 1}</span><span class="lb">${esc(y.n)}</span><span class="nm">${y.mov ? `+${y.mov.n} ônibus da ${esc(y.mov.de)}` : "regularidade"}</span><span class="gn">${histChip(y.n)} −${fmt(y.ganho)} min</span><span class="bar"><i style="width:${(y.ganho / mx * 100).toFixed(0)}%"></i></span></button></li>`).join("")}</ol></div>
   <div class="card pld">
     <div class="ph2"><span class="lb">${esc(x.n)}</span><div><h3>${tit}</h3><small>${esc(x.L.nome || "")} · ${esc(x.L.operadora)} · causa provável: ${esc(x.causa.toLowerCase())}</small></div><span class="tg">${x.mov ? "Reforço de frota" : "Regularidade"}</span></div>
-    <div class="plm">${plMapSVG(x)}</div>
+    <div class="ab">
+      <div class="abp"><div class="abh"><span class="abt">Hoje</span><span class="abk">espera <b>${fmt(x.m.r)} min</b> · espera a mais ${fmt(antes)} min</span></div><div class="plm">${plMapSVG(x, "asis")}</div></div>
+      <div class="abp tb"><div class="abh"><span class="abt">Proposta</span><span class="abk">espera <b>${fmt(x.m.r - x.ganho)} min</b> · −${fmt(x.ganho)} min por viagem</span></div><div class="plm">${plMapSVG(x, "tobe")}</div></div>
+    </div>
+    <div class="ablg"><span><i style="background:var(--rio)"></i>Linha ${esc(x.n)}</span>${x.mov ? `<span><i class="ds"></i>Linha ${esc(x.mov.de)} (cede, tem folga)</span><span><i class="dot" style="background:#2E9E6B"></i>ônibus remanejado</span>` : `<span><i class="dot" style="background:var(--pri)"></i>ônibus com saídas espaçadas</span>`}<span><i class="dot" style="background:var(--crit)"></i>onde a espera estourou hoje</span><span style="color:var(--muted)">Proposta: posição ilustrativa, distribuída por igual no traçado</span></div>
     <div class="plb">
       <div><h4>Como fazer</h4><ol>${plComo(x).map(t => `<li>${t}</li>`).join("")}</ol>${HI ? `<div class="hist">${histTxt(x.n)}</div>` : ""}</div>
       <div><h4>Resultado esperado</h4><div class="res">
@@ -1770,7 +1929,7 @@ function decide(e, p, d) {
     S.wa.push({ me: false, t: S.t, txt: `Aviso publicado.\nLinha ${e.servico} · sentido ${e.sentido}\n"${txt}"` });
     toast(`Aviso enviado a quem usa a linha ${e.servico} agora${srLinha(e.servico) ? `. ${brl(srLinha(e.servico))} em jogo encaminhados à ${e.operadora}` : ""}`);
   } else toast(d === "rejeitou" ? "Rejeitado. Nada foi enviado." : `Decisão registrada${srLinha(e.servico) ? `. ${brl(srLinha(e.servico))} em jogo encaminhados à ${e.operadora}` : ""}`);
-  updDec(); { const k = $("#k-dec"); if (k) { const c = k.closest(".stat"); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); } } renderDz(e, p); renderLife(e); $("#queue").dataset.k = ""; renderQueue();
+  updDec(); { const k = $("#k-dec"); if (k) { const c = k.closest(".ind"); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); } } renderDz(e, p); renderLife(e); $("#queue").dataset.k = ""; renderQueue();
 }
 function step(e, p, s) {
   const x = (S.estado[e.id_evento] = S.estado[e.id_evento] || {});
