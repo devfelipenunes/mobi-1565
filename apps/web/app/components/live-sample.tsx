@@ -14,14 +14,14 @@ export function LiveSample(){
       const r=await fetch("/api/vehicles?mode="+encodeURIComponent(mode),{cache:"no-store",signal:AbortSignal.timeout(8000)});
       if(!r.ok){setState(r.status===503?"not_configured":"error");return;}
       const body=parseSample(await r.json());
-      setPoints(body.points);setTimestamp(body.received_at??"");setState(body.points.length?"data":"empty");
+      setPoints(body.points.map(p=>({...p,mode})));setTimestamp(body.received_at??"");setState(body.points.length?"data":"empty");
     }catch{setState("error");}
   }
-  const messages:Record<string,string>={idle:"Nenhuma fonte consultada.",loading:"Consultando amostra...",not_configured:"Conexão ao backend ou amostra real não habilitada.",error:"Dados indisponíveis. Nenhuma posição exibida.",empty:"Fonte respondeu sem posições.",data:"Amostra limitada, não representa toda a frota."};
+  const messages:Record<string,string>={idle:"Nenhuma fonte consultada.",loading:"Consultando amostra...",not_configured:"Conexão ao backend ou amostra real não habilitada.",error:"Dados indisponíveis. Nenhuma posição exibida.",empty:"Fonte respondeu sem posições.",data:"Amostra limitada, não representa toda a rede."};
   return <div>
-    <label>Modal <select value={mode} disabled={state==="loading"} onChange={e=>{if(!isMode(e.target.value))return;setMode(e.target.value);setPoints([]);setState("idle");setTimestamp("");}}><option value="bus">Ônibus</option><option value="brt">BRT</option><option value="tram">VLT</option></select></label>{" "}
+    <label>Modal <select value={mode} disabled={state==="loading"} onChange={e=>{if(!isMode(e.target.value))return;setMode(e.target.value);setPoints([]);setState("idle");setTimestamp("");}}><option value="bus">Ônibus</option><option value="brt">BRT</option><option value="tram">VLT</option><option value="bicycle">Bicicletas</option></select></label>{" "}
     <button disabled={state==="loading"} onClick={load}>Consultar amostra real</button>
     <p role="status">{messages[state]} {state==="data"&&points.length+" posições."} {timestamp&&"Recebido em "+timestamp}</p>
-    <MobilityMap points={points} description="Consulta técnica ITS; sem estimativas de chegada." />
+    <MobilityMap points={points} description="Consulta técnica por modal; pontos de bicicletas representam estações, não veículos." />
   </div>;
 }
