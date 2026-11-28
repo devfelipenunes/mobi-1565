@@ -1,0 +1,2 @@
+# Visible dashboard
+Snapshot captured 28 Nov 2026 14:59 UTC from ITS vehicle endpoints (five records each, first page) and GBFS station_information (first 15 stations from 402). Coordinates only, local generated IDs; observations are not unique fleet counts. Static sample is always displayed and labeled historical, never represented as live. No automatic external polling. Optional basemap remains controlled by environment. Live query stays separate. This is an architecture demo, not a selected product.

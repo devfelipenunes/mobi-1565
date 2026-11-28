@@ -5,7 +5,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 
 import type {MapPoint} from "../lib/mobility-contract";
 export type {MapPoint} from "../lib/mobility-contract";
-export function MobilityMap({ points, description = "Demonstração técnica: pontos sintéticos, sem mapa-base ou dados ao vivo." }: {points: readonly MapPoint[]; description?: string}) {
+export function MobilityMap({ points, description = "Demonstração técnica: pontos sintéticos, sem mapa-base ou dados ao vivo.", height=320, fitPoints=false }: {points: readonly MapPoint[]; description?: string; height?:number; fitPoints?:boolean}) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapInstance | null>(null);
   const [ready, setReady] = useState(false);
@@ -36,7 +36,8 @@ export function MobilityMap({ points, description = "Demonstração técnica: po
     const source=map.current?.getSource("observations") as GeoJSONSource|undefined;
     const valid=points.filter(p=>Number.isFinite(p.longitude)&&Math.abs(p.longitude)<=180&&Number.isFinite(p.latitude)&&Math.abs(p.latitude)<=90);
     source?.setData({type:"FeatureCollection",features:valid.map(p=>({type:"Feature",id:p.id,properties:{mode:p.mode??"fixture"},geometry:{type:"Point",coordinates:[p.longitude,p.latitude]}}))});
-  },[ready,points]);
-  return <div><div ref={container} style={{height:320,borderRadius:12}} role="region" aria-label="Mapa técnico de coordenadas" />
+    if(fitPoints&&valid.length&&map.current){const xs=valid.map(p=>p.longitude),ys=valid.map(p=>p.latitude);map.current.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:45,maxZoom:14,duration:0});}
+  },[ready,points,fitPoints]);
+  return <div><div ref={container} style={{height,borderRadius:12}} role="region" aria-label="Mapa técnico de coordenadas" />
     <p>{error?"Mapa indisponível neste navegador.":description}</p></div>;
 }

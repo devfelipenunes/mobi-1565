@@ -13,6 +13,7 @@ test("Next bridge to actual FastAPI over TLS",async({request,page})=>{
     expect(JSON.stringify(body)).not.toContain("fixture-1");
   }
   await page.goto("/");
+  await page.getByText("Amostra de mobilidade real (consulta à fonte)").click();
   await page.getByRole("combobox").selectOption("bicycle");
   await page.getByRole("button",{name:"Consultar amostra real"}).click();
   await expect(page.getByRole("status")).toContainText("1 posições");
