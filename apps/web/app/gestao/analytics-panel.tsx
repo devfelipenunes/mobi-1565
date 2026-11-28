@@ -1,6 +1,6 @@
 "use client";
-import {useEffect,useState} from "react";
-import {fetchForEffect} from "../lib/effect-fetch";
+import {useState} from "react";
+import {useScopedData} from "./use-scoped-data";
 import {MobilityMap} from "../components/mobility-map";
 import type {Daily,Overview,Page,Recurrent,Hotspot,Quality,OperatorReference} from "../lib/cco-analytics";
 import styles from "./workspace.module.css";
@@ -8,7 +8,7 @@ import {ShortCasePanel,TerritoryRates,LineCoverage} from "./drilldown-panel";
 import type {DetailPage,LineMetrics,ShortEpisode} from "../lib/cco-detail";
 const fmt=(x:number)=>x.toLocaleString("pt-BR",{maximumFractionDigits:2});
 const pct=(n:number,d:number)=>d?fmt(n/d*100)+"%":"N/D";
-function useData<T>(query:string,endpoint="analytics"){const [d,setD]=useState<T|null>(null),[status,setStatus]=useState("Carregando dados…");useEffect(()=>{const c=new AbortController();setD(null);setStatus("Carregando dados…");if(!query)return;fetchForEffect("/api/cco/"+endpoint+"?"+query,c.signal,6000).then(async r=>{if(!r.ok)throw Error();const x:T=await r.json();if(!c.signal.aborted){setD(x);setStatus("");}}).catch(()=>{if(!c.signal.aborted)setStatus("Dados indisponíveis. Nenhum resultado presumido.");});return()=>c.abort()},[query,endpoint]);return {d,status};}
+function useData<T>(query:string,endpoint="analytics"){const {data:d,status}=useScopedData<T>(query?"/api/cco/"+endpoint+"?"+query:"");return {d,status};}
 function Bar({value,total}:{value:number;total:number}){return <div className={styles.analyticsBar} aria-hidden="true"><i style={{width:(total?Math.min(100,100*value/total):0)+"%"}}/></div>}
 export function AnalyticsOverview({day,onExplore}:{day:string;onExplore:()=>void}){
  const {d,status}=useData<Overview>(new URLSearchParams({view:"overview",day}).toString());

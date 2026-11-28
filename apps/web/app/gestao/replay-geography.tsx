@@ -4,8 +4,8 @@ import {MobilityMap} from "../components/mobility-map";
 import {fetchForEffect} from "../lib/effect-fetch";
 import {parsePositions,type Positions} from "../lib/cco-display";
 import {availableBy,replayGeoFrame} from "../lib/backend-first";
-export function ReplayGeography({minute,clock}:{minute:number;clock:string}){
- const [enabled,setEnabled]=useState(false),[line,setLine]=useState(""),[input,setInput]=useState(""),[d,setD]=useState<{line:string;data:Positions}|null>(null),[error,setError]=useState(false);
+export function ReplayGeography({minute,clock,initialLine=""}:{minute:number;clock:string;initialLine?:string}){
+ const [enabled,setEnabled]=useState(false),[line,setLine]=useState(initialLine),[input,setInput]=useState(initialLine),[d,setD]=useState<{line:string;data:Positions}|null>(null),[error,setError]=useState(false);
  const frame=replayGeoFrame(minute);
  useEffect(()=>{if(!enabled)return;const c=new AbortController();setError(false);fetchForEffect("/api/cco/display?"+new URLSearchParams({view:"positions",frame:String(frame),line}),c.signal,10000).then(async r=>{if(!r.ok)throw Error();const data=parsePositions(await r.json(),frame,line);if(!c.signal.aborted)setD({line,data});}).catch(()=>{if(!c.signal.aborted)setError(true);});return()=>c.abort();},[enabled,frame,line]);
  const shown=enabled&&d?.line===line&&d.data.frame===frame&&availableBy(d.data.available_at,clock)?d.data:null;
