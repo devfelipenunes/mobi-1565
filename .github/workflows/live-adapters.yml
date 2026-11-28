@@ -1,0 +1,25 @@
+name: Live adapter evidence
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['apps/api/mobility/adapters/gtfs.py','apps/api/mobility/adapters/arcgis.py','apps/api/scripts/live_adapters.py']
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: PYTHONPATH=. python scripts/live_adapters.py | tee live-adapters.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-adapter-evidence
+          path: apps/api/live-adapters.json
