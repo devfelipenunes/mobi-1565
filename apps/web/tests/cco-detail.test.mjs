@@ -1,0 +1,3 @@
+import test from "node:test";import assert from "node:assert/strict";import {detailQuery,parseDetail} from "../app/lib/cco-detail.ts";
+test("bounds and no unrestricted line search",()=>{assert.equal(detailQuery(new URLSearchParams("view=lines&line=483")).line,"483");for(const q of ["view=lines","view=short-episodes&offset=2106","view=short-episodes&day=2026-01-03","view=lines&line=483&direction=3"])assert.throws(()=>detailQuery(new URLSearchParams(q)));});
+test("invalid envelope rejected",()=>assert.throws(()=>parseDetail({historical_only:false},detailQuery(new URLSearchParams("view=short-episodes")))));

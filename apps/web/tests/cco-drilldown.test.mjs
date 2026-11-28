@@ -1,0 +1,3 @@
+import test from "node:test";import assert from "node:assert/strict";import {drillQuery,parseDrill} from "../app/lib/cco-drilldown.ts";
+test("strict drill scopes",()=>{assert.equal(drillQuery(new URLSearchParams("view=territory&day=2026-11-21")).day,"2026-11-21");for(const s of ["view=territory","view=territory&day=2026-11-21&line=483","view=short-case&id=bad","view=coverage&line=483&offset=0","view=coverage&line=483&line=721"])assert.throws(()=>drillQuery(new URLSearchParams(s)));});
+test("reject mismatched envelope",()=>assert.throws(()=>parseDrill({historical_only:false},drillQuery(new URLSearchParams("view=coverage&line=483")))));
