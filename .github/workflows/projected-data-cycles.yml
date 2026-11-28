@@ -1,0 +1,25 @@
+name: Projected causal data cycles
+on:
+  pull_request:
+    paths: ['research/projected_replay.py','.github/workflows/projected-data-cycles.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  projected:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        line: ['483','557','629','863','867']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m research.projected_replay "${{ matrix.line }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: projected-line-${{ matrix.line }}
+          path: projected-cycle.json
