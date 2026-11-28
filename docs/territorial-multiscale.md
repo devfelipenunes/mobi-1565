@@ -1,0 +1,2 @@
+# R18 — multi-resolution recurrence
+18 predefined combinations of 500/1000/2000m, no bin/30/60 minute start bin, minimum 20/50 observations and 3 stops. Forward train on day 07 then days 07+14; report attrition explicitly and never select training population using future data. Rates remain conditional on held-out comparable observations. No claim of stable ranking across new weeks, neighborhoods or passengers.

@@ -1,0 +1,21 @@
+name: Territorial multiscale evidence
+on:
+  pull_request:
+    paths: ['research/territorial_multiscale.py','tests/test_territorial_multiscale.py','.github/workflows/territorial-multiscale.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m unittest discover -s tests -p test_territorial_multiscale.py -v
+      - run: python -m research.territorial_multiscale
+      - uses: actions/upload-artifact@v4
+        with:
+          name: territorial-multiscale
+          path: multiscale.json
