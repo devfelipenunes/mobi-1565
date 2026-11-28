@@ -1,0 +1,11 @@
+"use client";
+import {useEffect,useState} from "react";
+import {contextTotals,type Context} from "../lib/context-evidence";
+const f=(n:number)=>n.toLocaleString("pt-BR");
+const rate=(n:number,d:number)=>d?((100*n/d).toLocaleString("pt-BR",{maximumFractionDigits:1})+"%"):"N/D";
+export function ContextPanel({day}:{day:string}){
+ const [data,setData]=useState<Context|null>(null),[error,setError]=useState(false);
+ useEffect(()=>{const c=new AbortController();fetch("/api/operations/context",{signal:AbortSignal.any([c.signal,AbortSignal.timeout(6000)])}).then(async r=>{if(!r.ok)throw Error();const x=await r.json();if(x.kind!=="historical_context"||!Array.isArray(x.days)||x.days.length!==3)throw Error();if(!c.signal.aborted)setData(x);}).catch(()=>{if(!c.signal.aborted)setError(true)});return()=>c.abort();},[]);
+ const t=data?contextTotals(data.days.filter(d=>day==="all"||d.date===day)):null;
+ return <section className="panel"><h2>Regularidade contextualizada</h2><p className="muted">Intervalos históricos comparados à frequência nominal e, quando disponível, aos sábados anteriores.</p>{t?<><div className="kpi-grid"><article className="kpi"><p>Referência nominal válida</p><strong>{rate(t.nominal,t.intervals)}</strong><small>{f(t.nominal)}/{f(t.intervals)} intervalos</small></article><article className="kpi"><p>Acima de 2× nominal</p><strong>{f(t.nominalLong)}</strong><small>{rate(t.nominalLong,t.nominal)} dos comparáveis</small></article><article className="kpi"><p>Anormais nas duas referências</p><strong>{f(t.dualLong)}</strong><small>{t.dualComparable?f(t.dualComparable)+" comparáveis":"Sem histórico anterior"}</small></article><article className="kpi"><p>Componentes duais candidatos</p><strong>{f(t.components)}</strong><small>Não são infrações confirmadas</small></article></div><p>Cobertura da comparação de oferta por grupo-janela: {rate(t.comparableSupply,t.scheduledSupply)} ({f(t.comparableSupply)}/{f(t.scheduledSupply)}). Não equivale a viagens realizadas.</p><p className="muted"><a href={data?.source}>Fonte e execução</a> · sem inferência de passageiros ou operação atual.</p></>:<p role="status">{error?"Contexto indisponível; não substituir por zero.":"Carregando indicadores contextualizados…"}</p>}</section>;
+}

@@ -1,7 +1,7 @@
 import {test,expect} from "@playwright/test";
 test("foundation map boots in browser",async({page})=>{
   await page.goto("/");
-  await expect(page.getByRole("heading",{name:/Operação agora/})).toBeVisible();
+  await expect(page.getByRole("heading",{name:/Visão geral histórica/})).toBeVisible();
   await expect(page.getByTestId("mobility-map")).toHaveAttribute("data-map-state","ready",{timeout:15000});
   await expect(page.getByTestId("mobility-map")).not.toHaveAttribute("data-rendered-points","0");
   await expect(page.locator(".maplibregl-canvas")).toHaveCount(1);
@@ -38,4 +38,4 @@ test("historical evidence, navigation, filters and CSV",async({page})=>{await pa
 
 test("worker asset is JavaScript, not HTML",async({request})=>{const r=await request.get("/maplibre/maplibre-gl-worker.mjs");expect(r.status()).toBe(200);expect(r.headers()["content-type"]).toMatch(/javascript/);expect((await r.text()).slice(0,100)).not.toMatch(/<!doctype|<html/i);});
 
-test("mobile content remains within viewport",async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto("/");for(const tab of ["Agora","Histórico","Qualidade dos dados","Linhas e sentidos","Relatórios"]){await page.getByRole("button",{name:tab,exact:true}).click();await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);}});
+test("mobile content remains within viewport",async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto("/");for(const tab of ["Visão geral","Histórico","Qualidade dos dados","Linhas e sentidos","Relatórios"]){await page.getByRole("button",{name:tab,exact:true}).click();await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);}});

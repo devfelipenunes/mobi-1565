@@ -1,37 +1,23 @@
-# Mobi 1565 — Mobility discovery lab
+# Rio Integra — inteligência operacional histórica
 
-Builders Day Rio, 28/11/2026. Repositório de investigação técnica para avaliar oportunidades de mobilidade. Nenhum produto, nome comercial ou trilha foi escolhido.
+Release candidate V1 do laboratório mobi-1565. Produto para analistas de mobilidade e equipes de investigação operacional. A V1 utiliza exclusivamente três janelas históricas públicas de 7, 14 e 21/11/2026, das 10h às 11h30 (Brasília). Não é monitoramento contínuo.
 
-## Objetivos
+**Demo:** https://mobi-1565-six.vercel.app/
 
-- Testar APIs públicas de mobilidade com requisições pequenas e autorizadas.
-- Registrar disponibilidade, formato, qualidade, cobertura, limites e restrições de uso.
-- Comparar hipóteses de produto pela rubrica oficial, sem confundir viabilidade com validação comercial.
+## Como testar
+1. Abra Visão geral e confira o período e os denominadores de regularidade contextualizada.
+2. Clique em Investigar ranking contextualizado. Escolha uma linha/sentido/data ou abra Episódios históricos.
+3. Abra Ver observações e confira as referências e a origem.
+4. Registre uma decisão com justificativa na revisão humana local. Exporte o JSON antes de sair. CSV e JSON de evidências são da página atual.
+5. Em Qualidade dos dados, veja cobertura e limitações; as partidas oficiais de agosto não são comparáveis ao replay de novembro.
 
-## Processo
+## Arquitetura
+Next.js + FastAPI privado por Vercel Services. Snapshots derivados de arquivos públicos com verificação SHA-256, consultas paginadas e validação de schema. Motor de pesquisa Python em research/; processamento incremental e persistência SQLite foram testados localmente, não operam como ingestão contínua no deploy. Revisão local é registro de demonstração, sem autenticação ou persistência no servidor.
 
-A `main` é a base estável. Cada frente utiliza branch e pull request. Não publicar credenciais, dados pessoais ou payloads desnecessários. Não consultar APIs para identificar ou obter respostas dos casos ocultos de avaliação. Resultados externos são amostras, não SLA.
-
-## Referências
-
-- [Regras oficiais](https://github.com/jucmaluco/builders-day-rio/blob/main/README.md)
-- [Desafio de mobilidade](https://github.com/jucmaluco/builders-day-rio/blob/main/mobilidade/README.md)
+## Evidências e limites
+123.111 intervalos analisados, 102.387 com referência nominal, 4.274 candidatos, 891 componentes nominais e 283 componentes duais sobrepostos. Não são ocorrências confirmadas. Nenhuma estimativa de multas, pagamentos, lotação ou segurança. Sem alertas públicos automáticos.
 
 ## Transparência
+IA auxiliou pesquisa, implementação, testes e revisão. O motor analítico é determinístico; esta versão não comprova agente de IA em execução. Bibliotecas e dados públicos preexistentes incluem Next.js, React, MapLibre, FastAPI, Python, GTFS e arquivos do desafio. Histórico de commits e escopo do laboratório permanecem disponíveis. Não declarar elegibilidade para o hackathon ou substituir o README da equipe sem verificar as regras e o histórico.
 
-Pesquisa de contexto e documentação orientam o trabalho; código experimental será produzido durante o evento. Este README não é uma entrega final. Integrantes, trilha, produto e deploy serão registrados após decisão explícita. IA utilizada para auxiliar pesquisa, código, testes e revisão.
-
-## Mobility foundation
-
-- Backend: `apps/api` (Python 3.12, FastAPI).
-- Frontend: `apps/web` (Node 22+, Next.js).
-- Architecture and operational gates: [release checklist](docs/architecture/release-checklist.md).
-- Production: https://mobi-1565.vercel.app and https://mobi-1565-api.vercel.app. Check deployed commit before declaring release readiness.
-- Research remains separate in `research/`.
-
-## Proposed Vercel Services deployment
-
-The root `vercel.json` defines the web and private API services with a runtime service binding. Import the repository root as a single Vercel project. See [configuration and migration notes](docs/architecture/vercel-services.md).
-
-## v1.0 — historical operational intelligence (release candidate)
-Read-only demonstration of the public November historical replay and the separate August official RIO departures. Five existing screens. Investigations include ranking by line/day/direction, candidate components and members, page-level CSV/JSON evidence, source quality and territorial aggregate recurrence. The official extraction is not temporally compatible with the GPS replay. No automatic public alerts, official compliance, passenger counts, causal attribution or financial estimates. See [closure scope and API](docs/architecture/v1-closure.md). This lab does not claim fulfillment of the full hackathon submission.
+[Desafio](https://github.com/jucmaluco/builders-day-rio/blob/main/mobilidade/README.md) · [Regras](https://github.com/jucmaluco/builders-day-rio/blob/main/README.md) · [Fechamento V1](docs/architecture/v1-closure.md)
