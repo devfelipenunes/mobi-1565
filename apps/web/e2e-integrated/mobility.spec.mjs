@@ -46,3 +46,13 @@ test("V1 contextual overview and human review export",async({page,request})=>{
  await expect(page.getByRole("button",{name:"Registrar revisão local"})).toBeDisabled();await page.getByLabel("Justificativa").fill("Revisar evidências de regularidade.");await page.getByRole("button",{name:"Registrar revisão local"}).click();await expect(page.getByText("Revisão registrada nesta tela.",{exact:false})).toBeVisible();
  const d=page.waitForEvent("download");await page.getByRole("button",{name:"Exportar decisão JSON"}).click();expect((await d).suggestedFilename()).toMatch(/^rio-integra-revisao-/);
 });
+
+test("audit: nominal ranking preserves context and export contents",async({page,request})=>{
+ const base="/api/operations/review?mode=";
+ const r=await request.get(base+"rankings&day=2026-11-07");expect(r.status()).toBe(200);const rankings=await r.json();expect(rankings.reference_coverage.nominal_reference).toBe(33337);expect(rankings.reference_coverage.intervals).toBe(39969);
+ const row=rankings.items.find(x=>x.nominal_long>0);expect(row).toBeTruthy();
+ await page.goto("/historico");await page.getByRole("button",{name:"Linhas",exact:true}).click();await page.getByLabel("Data da consulta").selectOption("2026-11-07");await expect(page.getByText("Referência nominal disponível em 33.337 de 39.969 intervalos elegíveis",{exact:false})).toBeVisible();await page.locator("button:not([disabled])").filter({hasText:"Investigar linha"}).first().click();
+ await expect(page.getByLabel("Referência")).toHaveValue("nominal_long");await expect(page.getByRole("button",{name:"Ver observações"}).first()).toBeVisible();
+ await page.getByRole("button",{name:"Ver observações"}).first().click();await expect(page.getByText("Sem histórico suficiente",{exact:true}).first()).toBeVisible();
+ const pending=page.waitForEvent("download");await page.getByRole("button",{name:"JSON desta página"}).click();const file=await pending;const stream=await file.createReadStream();const chunks=[];for await(const chunk of stream)chunks.push(chunk);const data=JSON.parse(Buffer.concat(chunks).toString());expect(data.historical_only).toBe(true);expect(data.query.mode).toBe("members");expect(data.episode_id).toBe(data.query.id);expect(data.reference_coverage.days).toEqual(["2026-11-07"]);expect(data.snapshot_sha256).toMatch(/^[a-f0-9]{64}$/);expect(data.items.length).toBeLessThanOrEqual(25);expect(data.items.every(x=>x.date==="2026-11-07"&&x.support==="nominal_only_no_history")).toBe(true);
+});

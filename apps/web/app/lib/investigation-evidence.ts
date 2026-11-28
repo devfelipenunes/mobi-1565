@@ -1,4 +1,4 @@
-export type Candidate={id:string;date:string;line:string;direction_id:string;stop_id:string;start_utc:string;end_utc:string;interval_s:number;nominal_s:number;ratio:number;prior_median_s:number|null;prior_intervals:number;dual_reference:boolean;source_sha256:string};
+export type Candidate={id:string;date:string;line:string;direction_id:string;stop_id:string;start_utc:string;end_utc:string;interval_s:number;nominal_s:number;ratio:number;prior_median_s:number|null;prior_intervals:number;dual_reference:boolean;support?:string;source_sha256:string};
 export type CandidatePage={historical_only:true;collection:"items";total:number;offset:number;limit:number;has_more:boolean;items:Candidate[];source_run:string;snapshot_sha256:string};
 const obj=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==="object"&&!Array.isArray(x);
 const int=(x:unknown):x is number=>typeof x==="number"&&Number.isSafeInteger(x)&&x>=0;

@@ -28,8 +28,9 @@ def stops(offset:int=Query(0,ge=0,le=100000),limit:int=Query(50,ge=1,le=200)):
     return {"items":[{"id":r.ref.identifier,"namespace":r.ref.namespace,"name":r.name,"point":r.point.geojson() if r.point else None} for r in rows],"has_more":more,"offset":offset,"static":True}
 
 @router.get("/lines")
-def lines(offset:int=Query(0,ge=0,le=100000),limit:int=Query(50,ge=1,le=200)):
-    if not os.getenv("MOBILITY_GTFS_PATH"): return catalog_page(offset,limit)
+def lines(offset:int=Query(0,ge=0,le=100000),limit:int=Query(50,ge=1,le=200),q:str=Query("",max_length=64)):
+    if not os.getenv("MOBILITY_GTFS_PATH"): return catalog_page(offset,limit,q)
+    if q:raise HTTPException(422,"Search requires versioned catalog")
     try: rows,more=page(gtfs_lines(schedule()),offset,limit)
     except (ValueError,KeyError,BadZipFile): raise HTTPException(503,"invalid GTFS line data")
     return {"items":[{"id":r.ref.identifier,"namespace":r.ref.namespace,"short_name":r.short_name,"long_name":r.long_name,"route_type":r.route_type} for r in rows],"has_more":more,"offset":offset,"static":True}

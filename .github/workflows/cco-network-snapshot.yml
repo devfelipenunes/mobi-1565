@@ -1,0 +1,25 @@
+name: CCO network and historical positions
+on:
+  pull_request:
+    paths: ['research/cco_network_snapshot.py','.github/workflows/cco-network-snapshot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cco-network-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m research.cco_network_snapshot
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cco-network-snapshots
+          path: |
+            cco-network.json
+            cco-positions.json
