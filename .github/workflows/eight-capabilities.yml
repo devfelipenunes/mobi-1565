@@ -1,0 +1,41 @@
+name: Eight capabilities evidence
+on:
+  pull_request:
+    paths: ['research/contextual_regularity.py','research/movement_capabilities.py','research/causal_gates.py','research/projected_replay.py','tests/test_contextual_regularity.py','.github/workflows/eight-capabilities.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: contextual
+            command: python -m research.contextual_regularity
+            artifact: contextual.json
+          - name: causal
+            command: python -m research.causal_gates
+            artifact: causal.json
+          - name: movement-07
+            command: python -m research.movement_capabilities 07
+            artifact: movement.json
+          - name: movement-14
+            command: python -m research.movement_capabilities 14
+            artifact: movement.json
+          - name: movement-21
+            command: python -m research.movement_capabilities 21
+            artifact: movement.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_contextual_regularity.py -v
+      - run: ${{ matrix.command }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence-${{ matrix.name }}
+          path: ${{ matrix.artifact }}
