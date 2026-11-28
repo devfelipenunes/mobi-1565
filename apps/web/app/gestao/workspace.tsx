@@ -25,14 +25,16 @@ import {EvidenceMap} from "./evidence-map";
 import {InvestigationOverview,EvidenceDetail,SourceCatalogPanel} from "./backend-first-panels";
 import {AnalyticsOverview,AnalyticsDetails,LineAnalytics} from "./analytics-panel";
 import {ScopeForm,ContextDisclosure,ExperimentalDisclosure} from "./closed-scope";
-import {AREAS,areaFor,validTab} from "../lib/cco-navigation";
+import {AREAS,areaFor,validTab,slugForTab,tabFromSlug} from "../lib/cco-navigation";
 const fmt=(n:number)=>n.toLocaleString("pt-BR",{maximumFractionDigits:2});
 const date=(s:string)=>new Date(s).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"});
 const label=(r:Review)=>r.decision==="rejected"?"Rejeitado":r.closedAt?"Encerrado":r.confirmedAt?"Confirmação simulada":"Decidido";
 const historyTabs:Record<string,HistoricalTab>={"Visão geral":"Visão geral","Histórico":"Histórico","Linhas":"Linhas e sentidos","Qualidade":"Qualidade dos dados","Relatórios":"Relatórios"};
 
 export function CcoWorkspace({initialTab="Operação",initialPreview=""}:{initialTab?:string;initialPreview?:string}){
- const [tab,setTab]=useState(validTab(initialTab)?initialTab:"Operação"),[day,setDay]=useState(""),[line,setLine]=useState(""),[direction,setDirection]=useState(""),[dual,setDual]=useState(false),[offset,setOffset]=useState(0),[data,setData]=useState<CandidatePage|null>(null),[selected,setSelected]=useState<Candidate|null>(null),[status,setStatus]=useState("Carregando…"),[retry,setRetry]=useState(0),[order,setOrder]=useState("review"),[profile,setProfile]=useState(""),[queueMode,setQueueMode]=useState<"episodes"|"observations">("episodes");
+ const [tab,setTabState]=useState(validTab(initialTab)?initialTab:"Operação"),[day,setDay]=useState(""),[line,setLine]=useState(""),[direction,setDirection]=useState(""),[dual,setDual]=useState(false),[offset,setOffset]=useState(0),[data,setData]=useState<CandidatePage|null>(null),[selected,setSelected]=useState<Candidate|null>(null),[status,setStatus]=useState("Carregando…"),[retry,setRetry]=useState(0),[order,setOrder]=useState("review"),[profile,setProfile]=useState(""),[queueMode,setQueueMode]=useState<"episodes"|"observations">("episodes");
+ function setTab(next:string){setTabState(next);const u=new URL(window.location.href);if(u.searchParams.get("tab")===slugForTab(next))return;u.searchParams.set("tab",slugForTab(next));window.history.pushState(null,"",u);}
+ useEffect(()=>{const onPop=()=>setTabState(tabFromSlug(new URLSearchParams(window.location.search).get("tab")));window.addEventListener("popstate",onPop);return()=>window.removeEventListener("popstate",onPop);},[]);
  const [chatEpisode,setChatEpisode]=useState<Episode|null>(null);
  const [episodeTarget,setEpisodeTarget]=useState<HTMLDivElement|null>(null),[episodeTotal,setEpisodeTotal]=useState<number|null>(null);
  const [preview,setPreview]=useState(initialPreview==="passageiro"||initialPreview==="whatsapp"?initialPreview:"");
