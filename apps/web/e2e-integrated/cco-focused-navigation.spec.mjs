@@ -1,7 +1,7 @@
 import {test,expect} from "@playwright/test";
 test("five primary areas, contextual tools, and historical investigation review",async({page,request})=>{
  await page.goto("/");
- await expect(page.getByText("Histórico · não ao vivo",{exact:true})).toBeVisible();
+ await expect(page.getByText("Histórico · não ao vivo",{exact:true})).toHaveCount(0);
  await expect(page.getByRole("radiogroup",{name:"Modo da fila"}).getByRole("radio",{name:"Episódios agrupados"})).toHaveAttribute("aria-checked","true");
  const main=page.getByRole("navigation",{name:"Seções do CCO"});
  await expect(main.getByRole("button")).toHaveText(["Operação","Investigações","Linhas","Operadoras","Qualidade"]);

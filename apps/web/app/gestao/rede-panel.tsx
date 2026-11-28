@@ -85,7 +85,7 @@ export function RedePanel(){
  },[retry]);
  const t=data?redeTotals(data.days):null;
  return <section className={styles.root} data-testid="rede-panel">
-  <div className={styles.head}><div><span className={styles.eyebrow}>Rede de ônibus · 3 janelas históricas</span><h1>Rede em números</h1><p>O que os dados de GPS permitem medir sobre a rede, quão confiáveis são essas medidas e onde estão os limites do que pode ser afirmado.</p></div><span className={styles.badge}>Histórico · não ao vivo</span></div>
+  <div className={styles.head}><div><span className={styles.eyebrow}>Rede de ônibus · 3 janelas históricas</span><h1>Rede em números</h1><p>O que os dados de GPS permitem medir sobre a rede, quão confiáveis são essas medidas e onde estão os limites do que pode ser afirmado.</p></div></div>
   {error&&<div className={styles.error} role="alert"><p>Indicadores indisponíveis; nenhum valor foi presumido.</p><button onClick={()=>setRetry(x=>x+1)}>Tentar novamente</button></div>}
   {!data&&!error&&<Skeleton/>}
   {data&&t&&<>
