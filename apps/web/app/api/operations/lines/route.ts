@@ -1,7 +1,7 @@
 import {backendBase} from "../../../lib/backend-url.ts";
 export const dynamic="force-dynamic";
 export async function GET(request:Request){
- const send=(body:unknown,status:number)=>Response.json(body,{status,headers:{"Cache-Control":"no-store"}});
+ const send=(body:unknown,status:number)=>Response.json(body,{status,headers:{"Cache-Control":status===200?"public, max-age=60, s-maxage=300":"no-store"}});
  const raw=new URL(request.url).searchParams.get("offset")??"0";
  if(!/^\d{1,6}$/.test(raw)||Number(raw)>100000)return send({state:"invalid_offset"},400);
  try{

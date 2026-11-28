@@ -4,3 +4,7 @@ __pycache__/
 .env
 .env.*
 reports/
+
+apps/web/public/maplibre/
+apps/web/audit-results/
+apps/api/line-catalog.json
