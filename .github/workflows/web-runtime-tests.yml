@@ -1,0 +1,26 @@
+name: Web runtime tests
+on:
+  pull_request:
+    paths: ['apps/web/**','.github/workflows/web-runtime-tests.yml']
+  push:
+    branches: [main]
+    paths: ['apps/web/**','.github/workflows/web-runtime-tests.yml']
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run test:bridge
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
