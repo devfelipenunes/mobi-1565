@@ -1,0 +1,26 @@
+name: GTFS shadow association evidence
+on:
+  pull_request:
+    paths:
+      - 'apps/api/mobility/gtfs_association_audit.py'
+      - 'apps/api/scripts/probe_gtfs_shadow.py'
+      - 'apps/api/tests/test_gtfs_association_audit.py'
+      - '.github/workflows/gtfs-shadow-association.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  shadow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_gtfs_association_audit.py -v
+      - run: PYTHONPATH=. python scripts/probe_gtfs_shadow.py
