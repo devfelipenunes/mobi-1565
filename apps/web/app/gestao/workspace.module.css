@@ -119,3 +119,5 @@
 .account .program{width:auto;height:32px;background:none;border-radius:0;display:grid!important;place-items:initial;align-content:center;font-weight:400;color:#ffffffd9}
 .account .program b{font-size:12px;font-weight:700;color:white}
 .account .program small{font-size:10.5px;font-weight:400;color:#ffffffb3}
+.frameControl{pointer-events:auto;display:inline-flex!important;align-items:center;gap:8px;background:#ffffffeb;border:1px solid #E3E7EC;border-radius:10px;padding:4px 10px 4px 4px!important;font-size:12px;font-weight:600;box-shadow:0 2px 8px #0A2E5C14}
+.play{width:26px;height:26px;display:grid;place-items:center;border:0!important;border-radius:7px!important;background:var(--rio)!important;color:white!important;font-size:10px;padding:0!important;cursor:pointer}
