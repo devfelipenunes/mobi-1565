@@ -1,0 +1,27 @@
+name: demand_schema
+on:
+  pull_request:
+    paths:
+      - 'research/demand_schema.py'
+      - 'tests/test_demand_schema.py'
+      - '.github/workflows/demand_schema.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-research.txt openpyxl==3.1.5
+      - run: python -m unittest discover -s tests -p 'test_demand_schema.py' -v
+      - run: mkdir -p reports && python research/demand_schema.py > reports/demand_schema.json
+      - run: cat reports/demand_schema.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demand_schema-evidence
+          path: reports/demand_schema.json
