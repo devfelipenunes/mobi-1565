@@ -1,0 +1,12 @@
+# V1 final quality — frozen F01–F06
+Baseline ca6bc8c. No new product features; historical demo remains independent of live feeds.
+| Gate | Evidence / boundary |
+|---|---|
+| F01 | #91, #92, #93 merged; #90 pilot merged independently, no scheduler. Select #89 map contrast, segmented queue and header styling only; keep #92 information architecture. Do not merge competing chat #85 until separately authorized and cost/timeout/security addressed; existing scoped episode agent is sufficient. #83/#84 incorporated in #93. Preserve original branches. |
+| F02 | Historical badge, consistent segmented controls, calmer basemap, neutral count markers rather than severity color; financial references only mount on explicit expansion. Existing tests preserve navigation and review. Visual audit still required. |
+| F03 | Builders Day source-status sheet, 28 Nov 14:56 BRT: bus GTFS RT and static available, ITS 500/empty, legacy SPPO 404. At 15:44 BRT CI 46177427765 received 1,503 valid positions, 613 exact trip matches; at 15:46 CI 46177652471 received 1,505, 604 exact, 855 shadow candidates, 584 agreement within exact-trip subset. Shadow geometry remains experimental, no automatic promotion or fusion. CI 46177931534 received 1,484 positions, 603 exact matches, 528 geometry eligible; one sample only. Retain source/time/scope boundaries; no fleet-completeness claim. |
+| F04 | Current authorized episode analysis uses three bounded read-only tools. Mock protocol verified; real model execution requires configured authorized credentials. No second agent, no public paid invocation. |
+| F05 | Existing integrated acceptance, Web runtime and source pilot tests; add repeatable hosted smoke against existing read routes, not upstream polling. No manual deploy or extra builds. |
+| F06 | Verify published SHA and public URL, rerun 3 demo scenarios, review visual artifact, confirm README. Remain open until actual hosted validation. |
+Source evidence: https://github.com/devfelipenunes/mobi-1565/actions/runs/46177427765 ; https://github.com/devfelipenunes/mobi-1565/actions/runs/46177652471 ; https://github.com/devfelipenunes/mobi-1565/actions/runs/46177931534 .
+The event sheet recommends >=30s between upstream polls and notes shared 5 req/s IP budget; existing GTFS pilot uses >=60s. No additional polling enabled. ArcGIS is secondary validation only; BRT, GBFS, rain and old JSON sources out of V1.
