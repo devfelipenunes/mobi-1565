@@ -1,0 +1,21 @@
+name: Local storage
+on:
+  pull_request:
+    paths: ['apps/api/mobility/storage.py','apps/api/mobility/catalog.py','apps/api/tests/test_storage.py','apps/api/requirements-storage.txt','.github/workflows/local-storage.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  storage:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-storage.txt
+      - run: python -c "import duckdb"
+      - run: python -m unittest discover -s tests -p 'test_storage.py' -v
