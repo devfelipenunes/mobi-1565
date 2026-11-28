@@ -83,7 +83,8 @@
 .modeSeg button[aria-pressed=true]{background:white;color:var(--rio);box-shadow:0 1px 3px #0A2E5C24}
 .queueCard .filters .refresh{grid-column:1/-1;background:var(--rio);color:white;border-color:var(--rio)}
 .queueCard .filters .refresh:hover{background:#0C3A73}
-@media (max-width:900px){.scenarioViz{display:grid;gap:14px;margin:6px 0 16px}
+@media (max-width:900px){.toolbar{flex-direction:column;align-items:stretch}}
+.scenarioViz{display:grid;gap:14px;margin:6px 0 16px}
 .scenarioTotals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .scenarioTotals article{background:#F7F8FA;border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:4px}
 .scenarioTotals span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -105,3 +106,16 @@
 .program b{font-size:12px;font-weight:700;letter-spacing:.01em;color:white}
 .program small{font-size:10.5px;color:#ffffffb3}
 @media (max-width:900px){.program{display:none}}
+
+.program{padding:0 14px 0 0;margin:0 4px 0 0;border-left:0;border-right:1px solid #ffffff33;text-align:right}
+.levelSeg{display:flex;gap:2px;padding:3px;background:#ffffffeb;border:1px solid #E3E7EC;border-radius:10px;box-shadow:0 2px 8px #0A2E5C14;pointer-events:auto;margin-right:auto;margin-left:6px}
+.levelSeg button{border:0!important;background:transparent!important;height:24px;padding:0 9px!important;border-radius:7px!important;font-size:11.5px;font-weight:600;color:var(--muted)!important;cursor:pointer}
+.levelSeg button[aria-pressed=true]{background:var(--rio)!important;color:white!important}
+.levelLegend{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--fg)}
+.levelLegend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px}
+.sideCase{max-height:720px;overflow:auto;position:relative;border-top:3px solid var(--rio)}
+.sideCase h2{margin-top:6px}
+.back{border:0!important;background:transparent!important;padding:0!important;color:var(--rio)!important;font-weight:600;font-size:12.5px;cursor:pointer}
+.account .program{width:auto;height:32px;background:none;border-radius:0;display:grid!important;place-items:initial;align-content:center;font-weight:400;color:#ffffffd9}
+.account .program b{font-size:12px;font-weight:700;color:white}
+.account .program small{font-size:10.5px;font-weight:400;color:#ffffffb3}
