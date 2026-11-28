@@ -62,3 +62,15 @@ def episode_guidance(id:str=Query(min_length=24,max_length=24,pattern="^[a-f0-9]
     dates=sorted({x["date"] for x in d["items"] if x["line"]==e["line"] and x["direction_id"]==e["direction_id"]})
     hypotheses=[{"code":"shared_corridor","level":"investigate" if len(nearby)>=2 else "insufficient","evidence":f"{len(nearby)} outras linhas com candidatos até 1,5 km e 20 min dos intervalos do episódio.","action":"Conferir ocorrências viárias em fonte independente; proximidade não demonstra causa comum."},{"code":"recurrence","level":"investigate" if len(dates)==3 else "insufficient","evidence":f"Candidatos na linha e sentido em {len(dates)}/3 dias observados.","action":"Revisar programação e cobertura com a operadora; recorrência não prova causa."},{"code":"fleet_bunching_travel","level":"unavailable","evidence":"Os quadros GPS não preservam trajetórias individuais nem frota planejada comparável.","action":"Solicitar sequência de veículos, quadro de horários e tempo de ciclo antes de sugerir intervenção."}]
     return {"kind":"episode_hypotheses","historical_only":True,"id":id,"snapshot_sha256":RAW_SHA256,"source_run":SOURCE_RUN,"date":e["date"],"line":e["line"],"direction":e["direction_id"],"observations":len(members),"nearby_lines":sorted(nearby),"recurrence_days":dates,"hypotheses":hypotheses,"points":[{"id":k,"longitude":coords[k][0],"latitude":coords[k][1],"observation_count":n} for k,n in sorted(Counter(x["stop_id"] for x in members).items())],"analysis_mode":"deterministic","conclusion":"human_review_required"}
+
+from statistics import median
+@router.get("/planning-profile")
+def planning_profile(line:str=Query(min_length=1,max_length=32),day:str=Query(pattern="^2026-11-(07|14|21)$"),direction:str=Query(pattern="^[01]$")):
+    d,_,_=_catalog()
+    rank=next((r for r in d["rankings"] if r["line"]==line and r["date"]==day and r["direction_id"]==direction),None)
+    if rank is None:raise HTTPException(404,"Ranking not found")
+    rows=[x for x in d["items"] if x["line"]==line and x["date"]==day and x["direction_id"]==direction]
+    observed=median([x["interval_s"] for x in rows]) if rows else None
+    nominal=median([x["nominal_s"] for x in rows]) if rows else None
+    dates=sorted({x["date"] for x in d["items"] if x["line"]==line and x["direction_id"]==direction})
+    return {"kind":"historical_planning_profile","historical_only":True,"line":line,"day":day,"direction":direction,"snapshot_sha256":RAW_SHA256,"source_run":SOURCE_RUN,"eligible_intervals":rank["eligible_intervals"],"nominal_long":rank["nominal_long"],"candidate_count":len(rows),"median_candidate_interval_s":observed,"median_candidate_nominal_s":nominal,"recurrence_days":dates,"intervention_verified":False,"steps":["Conferir cobertura de GPS e programação no período.","Validar os episódios com a operadora e fonte independente.","Somente depois, avaliar regularização ou revisão do quadro."]}
