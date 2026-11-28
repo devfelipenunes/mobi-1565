@@ -25,7 +25,8 @@ class Msg(BaseModel):
     role:Literal["user","assistant"]
     content:str=Field(min_length=1,max_length=2000)
 class Ctx(BaseModel):
-    line:Optional[str]=Field(default=None,max_length=32)
+    # Goes into the system prompt: line codes only (all 494 GTFS short names are alphanumeric, <=7 chars).
+    line:Optional[str]=Field(default=None,pattern="^[A-Za-z0-9]{1,12}$")
     day:Optional[Literal["2026-11-07","2026-11-14","2026-11-21"]]=None
     direction:Optional[Literal["0","1"]]=None
     episode_id:Optional[str]=Field(default=None,pattern="^[a-f0-9]{24}$")

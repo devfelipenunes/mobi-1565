@@ -12,7 +12,8 @@ export async function POST(req:Request){
  for(const m of b.messages){if(!isObj(m)||(m.role!=="user"&&m.role!=="assistant")||typeof m.content!=="string"||!m.content.trim()||m.content.length>2000)return send({state:"invalid_filter"},400);messages.push({role:m.role,content:m.content});}
  if(messages[messages.length-1].role!=="user")return send({state:"invalid_filter"},400);
  const c=isObj(b.context)?b.context:{};const context:Record<string,string>={};
- if(typeof c.line==="string"&&c.line.trim()&&c.line.length<=32)context.line=c.line.trim();
+ // Screen filter text goes into the model prompt: forward only a line code, drop anything else.
+ if(typeof c.line==="string"&&/^[A-Za-z0-9]{1,12}$/.test(c.line.trim()))context.line=c.line.trim();
  if(typeof c.day==="string"&&DAYS.includes(c.day))context.day=c.day;
  if(c.direction==="0"||c.direction==="1")context.direction=c.direction;
  if(typeof c.episode_id==="string"&&/^[a-f0-9]{24}$/.test(c.episode_id))context.episode_id=c.episode_id;
