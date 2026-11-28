@@ -9,6 +9,8 @@ logger = logging.getLogger("mobility")
 app = FastAPI(title="Mobi 1565 — Mobility foundation", version="0.1.0")
 app.include_router(router)
 app.include_router(network_router)
+from mobility.static_routes import router as static_router
+app.include_router(static_router)
 
 @app.middleware("http")
 async def observe(request: Request, call_next):
