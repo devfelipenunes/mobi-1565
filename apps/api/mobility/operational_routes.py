@@ -22,8 +22,8 @@ def investigation_overview():
     return overview()
 
 @router.get("/investigations/candidates")
-def investigation_candidates(offset:int=Query(0,ge=0,le=100000),limit:int=Query(25,ge=1,le=100),day:date|None=None,line:str|None=Query(None,min_length=1,max_length=32),direction:Literal["0","1"]|None=None,dual_only:bool=False,order:Literal["review"]|None=None):
-    return page("items",offset,limit,day.isoformat() if day else None,line,direction,dual_only=dual_only,order=order)
+def investigation_candidates(offset:int=Query(0,ge=0,le=100000),limit:int=Query(25,ge=1,le=100),day:date|None=None,line:str|None=Query(None,min_length=1,max_length=32),direction:Literal["0","1"]|None=None,dual_only:bool=False,order:Literal["review"]|None=None,stop_id:str|None=Query(None,min_length=1,max_length=128)):
+    return page("items",offset,limit,day.isoformat() if day else None,line,direction,dual_only=dual_only,order=order,stop_id=stop_id)
 
 @router.get("/investigations/candidates/{identifier}")
 def investigation_candidate(identifier:str):

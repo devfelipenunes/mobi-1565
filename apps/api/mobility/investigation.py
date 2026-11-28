@@ -51,14 +51,14 @@ def overview():
     d,_,_=_catalog()
     return {**_meta(d),"days":deepcopy(d["days"]),"observations":len(d["items"]),"rankings":len(d["rankings"]),"components":dict(Counter(x["kind"] for x in d["episodes"]))}
 
-def page(collection,offset=0,limit=25,day=None,line=None,direction=None,kind=None,dual_only=False,episode_id=None,order=None):
+def page(collection,offset=0,limit=25,day=None,line=None,direction=None,kind=None,dual_only=False,episode_id=None,order=None,stop_id=None):
     if collection not in ("items","episodes","rankings") or not 0<=offset<=100000 or not 1<=limit<=100:raise ValueError("invalid page")
     d,_,episodes=_catalog()
     if episode_id is not None:
         if collection!="items" or episode_id not in episodes:return None
         members=set(episodes[episode_id]["member_ids"])
     else:members=None
-    rows=[x for x in d[collection] if (day is None or x["date"]==day) and (line is None or x["line"]==line) and (direction is None or x["direction_id"]==direction) and (kind is None or x.get("kind")==kind) and (not dual_only or x.get("dual_reference") is True) and (members is None or x["id"] in members)]
+    rows=[x for x in d[collection] if (day is None or x["date"]==day) and (line is None or x["line"]==line) and (direction is None or x["direction_id"]==direction) and (kind is None or x.get("kind")==kind) and (not dual_only or x.get("dual_reference") is True) and (members is None or x["id"] in members) and (stop_id is None or x.get("stop_id")==stop_id)]
     if collection=="episodes" and kind=="nominal_long":
         order={"dual_multistop_review":0,"dual_limited_review":1,"nominal_review":2,"indeterminate":3}
         rows.sort(key=lambda x:order[x["support"]])

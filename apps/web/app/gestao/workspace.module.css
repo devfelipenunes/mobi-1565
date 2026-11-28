@@ -41,3 +41,5 @@
 @media(max-width:850px){.nav{gap:0}.nav button{padding:0 10px}.secondaryNav{padding-top:8px}.mapTools{top:8px;left:8px;right:8px;padding-right:30px}.layerControls{gap:4px 8px;padding:5px 7px;font-size:11px}.queueCard{min-height:0;max-height:580px}.mapCard:fullscreen .mapBody :global([data-testid="mobility-map"])>div{height:calc(100dvh - 180px)!important}}
 
 .operatorTrack{height:6px;border-radius:8px;background:#E6E8EB;margin:5px 0;width:100%;min-width:60px;overflow:hidden}.operatorTrack i{display:block;height:100%;background:var(--rio);border-radius:8px}
+
+.stopDetail{padding:14px;border-top:1px solid var(--line);background:white}.stopDetail h3{margin:0 0 8px}.stopDetail .queue{max-height:200px}.mapFooter label{display:flex;gap:6px;align-items:center}.mapFooter select{max-width:220px;border:1px solid var(--line);background:white;border-radius:6px;padding:5px}.queueCard h2{font-size:14px}.queueCard section>p{font-size:12px;color:var(--muted)}

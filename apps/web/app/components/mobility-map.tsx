@@ -15,7 +15,7 @@ function Coordinates({points,lines}:{points:readonly MapPoint[];lines:readonly D
  return <svg viewBox="0 0 640 300" role="img" aria-label="Distribuição aproximada das coordenadas, sem mapa-base" style={{width:"100%",height:"100%",background:"#e6ece8"}}>{[60,120,180,240].map(y=><path key={y} d={`M 0 ${y} H 640`} stroke="#c2ceca"/>)}{[128,256,384,512].map(x=><path key={x} d={`M ${x} 0 V 300`} stroke="#c2ceca"/>)}{lines.map(l=><polyline key={l.id} points={l.coordinates.map(([x,y])=>[20+(x-minX)/(maxX-minX)*600,280-(y-minY)/(maxY-minY)*260].join(",")).join(" ")} fill="none" stroke="#527591" strokeWidth="0.7" opacity=".6"/>)}{valid.map(p=><circle key={p.id} cx={20+(p.longitude-minX)/(maxX-minX)*600} cy={280-(p.latitude-minY)/(maxY-minY)*260} r={p.observation_count?Math.min(10,2+Math.sqrt(p.observation_count)):5} fill={p.observation_count?"#bd641e":colors[p.mode??"fixture"]} stroke="white"/>)}</svg>;
 }
 const EMPTY_LINES:readonly DisplayLine[]=[];
-export function MobilityMap({points,description="Demonstração técnica de coordenadas.",height=320,fitPoints=false,lines=EMPTY_LINES,onPointSelect}:{points:readonly MapPoint[];description?:string;height?:number;fitPoints?:boolean;lines?:readonly DisplayLine[];onPointSelect?:(id:string)=>void}){
+export function MobilityMap({points,description="Demonstração técnica de coordenadas.",height=320,fitPoints=false,lines=EMPTY_LINES,onPointSelect,focusPoint}:{points:readonly MapPoint[];description?:string;height?:number;fitPoints?:boolean;lines?:readonly DisplayLine[];onPointSelect?:(id:string)=>void;focusPoint?:MapPoint}){
  const container=useRef<HTMLDivElement>(null),map=useRef<MapInstance|null>(null),latest=useRef(points),latestLines=useRef(lines),firstFit=useRef(false);
  const selectRef=useRef(onPointSelect);selectRef.current=onPointSelect;
  const [state,setState]=useState<"loading"|"ready"|"fallback">("loading"),[baseError,setBaseError]=useState(false),[rendered,setRendered]=useState(0);
@@ -37,7 +37,8 @@ export function MobilityMap({points,description="Demonstração técnica de coor
     const valid=validPoints(latest.current);if(fitPoints&&!firstFit.current&&(valid.length||latestLines.current.length)){firstFit.current=true;const xs=valid.map(p=>p.longitude),ys=valid.map(p=>p.latitude);for(const l of latestLines.current)for(const [x,y] of l.coordinates){xs.push(x);ys.push(y);}instance.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:45,maxZoom:14,duration:0});}
    };
    instance.on("style.load",add);instance.on("load",add);
-   instance.on("click",e=>{if(!instance?.getLayer("observations"))return;const f=instance.queryRenderedFeatures(e.point,{layers:["observations"]})[0];if(typeof f?.id==="string")selectRef.current?.(f.id);});
+   instance.on("click","observations",e=>{const id=e.features?.[0]?.id;if(id!==undefined)selectRef.current?.(String(id));});
+   instance.on("mouseenter","observations",()=>{if(selectRef.current&&instance)instance.getCanvas().style.cursor="pointer";});instance.on("mouseleave","observations",()=>{if(instance)instance.getCanvas().style.cursor="";});
    instance.on("idle",()=>{if(!active||failed||!instance?.getLayer("observations"))return;const count=instance.queryRenderedFeatures({layers:["observations"]}).length;setRendered(count);if(count>0||!latest.current.length){clearTimeout(timeout);setState("ready");}});
    let recovered=false;
    instance.on("error",(e)=>{if(!active||failed||!instance)return;if(/worker|webgl/i.test(String(e.error))){fail();return;}if(!recovered){recovered=true;setBaseError(true);instance.setStyle(neutral);}});
@@ -46,6 +47,7 @@ export function MobilityMap({points,description="Demonstração técnica de coor
  },[fitPoints]);
  useEffect(()=>{const source=map.current?.getSource("observations") as GeoJSONSource|undefined;source?.setData(geo(points));},[points]);
  useEffect(()=>{const source=map.current?.getSource("network") as GeoJSONSource|undefined;source?.setData(lineGeo(lines));},[lines]);
+ useEffect(()=>{if(state==="ready"&&focusPoint)map.current?.easeTo({center:[focusPoint.longitude,focusPoint.latitude],zoom:14,duration:0});},[state,focusPoint?.longitude,focusPoint?.latitude]);
  return <div data-testid="mobility-map" data-map-state={state} data-rendered-points={rendered} data-network-lines={lines.length}>
   <div style={{height,borderRadius:12,position:"relative",overflow:"hidden"}}><div ref={container} style={{position:"absolute",inset:0,visibility:state==="ready"?"visible":"hidden"}} role="region" aria-label="Mapa técnico de coordenadas" />{state!=="ready"&&<Coordinates points={points} lines={lines}/>}</div>
   <p>{state==="fallback"?"Mapa interativo indisponível. Coordenadas em representação simplificada, sem mapa-base.":state==="loading"?"Carregando mapa interativo; coordenadas já disponíveis.":baseError?"Mapa-base indisponível. Pontos exibidos sem cartografia.":description}</p>
