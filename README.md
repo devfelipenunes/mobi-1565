@@ -21,3 +21,6 @@ Next.js + FastAPI privado por Vercel Services. Snapshots derivados de arquivos p
 IA auxiliou pesquisa, implementação, testes e revisão. O motor analítico é determinístico; esta versão não comprova agente de IA em execução. Bibliotecas e dados públicos preexistentes incluem Next.js, React, MapLibre, FastAPI, Python, GTFS e arquivos do desafio. Histórico de commits e escopo do laboratório permanecem disponíveis. Não declarar elegibilidade para o hackathon ou substituir o README da equipe sem verificar as regras e o histórico.
 
 [Desafio](https://github.com/jucmaluco/builders-day-rio/blob/main/mobilidade/README.md) · [Regras](https://github.com/jucmaluco/builders-day-rio/blob/main/README.md) · [Fechamento V1](docs/architecture/v1-closure.md)
+
+## Revisão de encerramento
+O ranking nominal abre componentes nominais e preserva data, linha e sentido. Categorias de suporte R19 organizam a revisão, sem estimar probabilidades; cobertura refere-se aos intervalos elegíveis dos dias selecionados, não à frota. As exportações de página incluem contexto e proveniência. A revisão humana local permanece sem autenticação e sem persistência no servidor. Apuração oficial agrupada não preserva faixas horárias; resumo territorial não localiza células individuais. A versão hospedada deve ser conferida pelo commit e pelo fluxo funcional, não apenas pelo status Ready.
