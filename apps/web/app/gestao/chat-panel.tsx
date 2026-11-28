@@ -30,11 +30,12 @@ export function ChatPanel({context,onOpenLine}:{context:Ctx;onOpenLine:(line:str
  useEffect(()=>{bottom.current?.scrollIntoView({block:"end"});},[msgs,busy,open]);
  useEffect(()=>{if(open)field.current?.focus();},[open]);
  useEffect(()=>()=>ctrl.current?.abort(),[]);
+ // The BFF rejects messages over 2000 characters; a long earlier answer must not block the next question.
  async function ask(text:string){
   const q=text.trim();if(!q||busy)return;
   const history=[...msgs,{role:"user" as const,content:q}];setMsgs(history);setInput("");setBusy(true);
   const c=new AbortController();ctrl.current=c;const id=conv.current;
-  const payload={messages:history.slice(-12).map(m=>({role:m.role,content:m.content})),context:{line:context.line||undefined,day:context.day||undefined,direction:context.direction||undefined,episode_id:context.episode_id||undefined}};
+  const payload={messages:history.slice(-12).map(m=>({role:m.role,content:m.content.slice(0,2000)})),context:{line:context.line||undefined,day:context.day||undefined,direction:context.direction||undefined,episode_id:context.episode_id||undefined}};
   try{
    const r=await fetch("/api/cco/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:AbortSignal.any([c.signal,AbortSignal.timeout(58000)])});
    if(!r.ok)throw Error("chat");
