@@ -24,14 +24,14 @@ test("opt-in sample shows real-data state and failure distinctly",async({page})=
   await page.goto("/");
   await page.getByText("Amostra de mobilidade real (consulta à fonte)").click();
   await page.getByRole("button",{name:"Consultar amostra real"}).click();
-  await expect(page.getByRole("status")).toContainText("1 posições");
+  await expect(page.locator(".live-panel").getByRole("status")).toContainText("1 posições");
   await page.getByLabel("Modal").selectOption("brt");
   await page.route("**/api/vehicles?mode=brt",r=>r.fulfill({status:502,json:{state:"unavailable"}}));
   await page.getByRole("button",{name:"Consultar amostra real"}).click();
-  await expect(page.getByRole("status")).toContainText("Nenhuma posição exibida");
+  await expect(page.locator(".live-panel").getByRole("status")).toContainText("Nenhuma posição exibida");
 });
 
-test("bicycle sample is a station layer",async({page})=>{await page.route("**/api/vehicles?mode=bicycle",r=>r.fulfill({status:200,json:{state:"data",points:[{id:"bike",longitude:-43.2,latitude:-22.9,mode:"bicycle"}],received_at:null}}));await page.goto("/");await page.getByText("Amostra de mobilidade real (consulta à fonte)").click();await page.getByLabel("Modal").selectOption("bicycle");await page.getByRole("button",{name:"Consultar amostra real"}).click();await expect(page.getByRole("status")).toContainText("1 posições");await expect(page.getByTestId("mobility-map").last()).toHaveAttribute("data-map-state","ready",{timeout:15000});
+test("bicycle sample is a station layer",async({page})=>{await page.route("**/api/vehicles?mode=bicycle",r=>r.fulfill({status:200,json:{state:"data",points:[{id:"bike",longitude:-43.2,latitude:-22.9,mode:"bicycle"}],received_at:null}}));await page.goto("/");await page.getByText("Amostra de mobilidade real (consulta à fonte)").click();await page.getByLabel("Modal").selectOption("bicycle");await page.getByRole("button",{name:"Consultar amostra real"}).click();await expect(page.locator(".live-panel").getByRole("status")).toContainText("1 posições");await expect(page.getByTestId("mobility-map").last()).toHaveAttribute("data-map-state","ready",{timeout:15000});
 await expect(page.getByText(/pontos de bicicletas representam estações/)).toBeVisible();});
 
 test("historical evidence, navigation, filters and CSV",async({page})=>{await page.goto("/");await expect(page.getByText("123.111",{exact:true})).toBeVisible();await page.getByRole("button",{name:"Histórico",exact:true}).click();await page.getByLabel("Período histórico").selectOption("2026-11-14");await expect(page.locator(".kpi strong").filter({hasText:"43.050"})).toBeVisible();await page.getByRole("button",{name:"Qualidade dos dados",exact:true}).click();await expect(page.getByText("8.884",{exact:true})).toBeVisible();await page.getByRole("button",{name:"Relatórios",exact:true}).click();const d=page.waitForEvent("download");await page.getByRole("button",{name:"Baixar CSV"}).click();expect((await d).suggestedFilename()).toBe("mobi-1565-evidencia-historica.csv");});
