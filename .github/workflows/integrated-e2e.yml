@@ -1,10 +1,6 @@
 name: Integrated mobility E2E
+# Optional integration/visual audit; not an automatic merge gate.
 on:
-  pull_request:
-    paths: ['apps/**','vercel.json','.github/workflows/integrated-e2e.yml']
-  push:
-    branches: [main]
-    paths: ['apps/**','vercel.json','.github/workflows/integrated-e2e.yml']
   workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}

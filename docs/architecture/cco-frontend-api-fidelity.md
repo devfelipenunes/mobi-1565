@@ -30,3 +30,6 @@ FE01 partial scoped style consolidation; FE02 primary five tabs + secondary tool
 
 ## Integration round 2
 Ported PR #74 coverage, support policy, episode membership and export, grouped queue, scope continuity and historical fixes. Corrected its type and test syntax errors. Added optional bounded stop_id filter at FastAPI and validated BFF; independent stop page checks total against full GTFS summary, snapshot and scope; can select observations outside current queue page. A selected episode member can focus its verified stop. Grouped episodes are not independent incident coordinates. CI and rendered parity pending. No financial, LLM or intervention claims.
+
+## CI policy — V1 closure
+At the user's direction, Integrated mobility E2E is manual-only (`workflow_dispatch`). All test source and the visual audit remain available; the existing backend, build and web runtime workflows remain unchanged. At commit `91f00a1`, six automatic workflows passed and the integration suite passed 19/20 scenarios; the only failure was the reference prototype onboarding visibility assertion, not a product/API failure. The reference audit now initializes the prototype's documented onboarding preference before navigation; this correction is not yet rerun. The reduced automatic coverage is an explicit release trade-off, not a claim that E2E passed.
