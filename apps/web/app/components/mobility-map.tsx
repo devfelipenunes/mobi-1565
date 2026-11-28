@@ -14,7 +14,8 @@ function Coordinates({points,lines}:{points:readonly MapPoint[];lines:readonly D
  const minX=Math.min(-43.72,...xs),maxX=Math.max(-43.15,...xs),minY=Math.min(-23.02,...ys),maxY=Math.max(-22.77,...ys);
  return <svg viewBox="0 0 640 300" role="img" aria-label="Distribuição aproximada das coordenadas, sem mapa-base" style={{width:"100%",height:"100%",background:"#e6ece8"}}>{[60,120,180,240].map(y=><path key={y} d={`M 0 ${y} H 640`} stroke="#c2ceca"/>)}{[128,256,384,512].map(x=><path key={x} d={`M ${x} 0 V 300`} stroke="#c2ceca"/>)}{lines.map(l=><polyline key={l.id} points={l.coordinates.map(([x,y])=>[20+(x-minX)/(maxX-minX)*600,280-(y-minY)/(maxY-minY)*260].join(",")).join(" ")} fill="none" stroke="#527591" strokeWidth="0.7" opacity=".6"/>)}{valid.map(p=><circle key={p.id} cx={20+(p.longitude-minX)/(maxX-minX)*600} cy={280-(p.latitude-minY)/(maxY-minY)*260} r={p.observation_count?Math.min(10,2+Math.sqrt(p.observation_count)):5} fill={colors[p.mode??"fixture"]} stroke="white"/>)}</svg>;
 }
-export function MobilityMap({points,description="Demonstração técnica de coordenadas.",height=320,fitPoints=false,lines=[]}:{points:readonly MapPoint[];description?:string;height?:number;fitPoints?:boolean;lines?:readonly DisplayLine[]}){
+const EMPTY_LINES:readonly DisplayLine[]=[];
+export function MobilityMap({points,description="Demonstração técnica de coordenadas.",height=320,fitPoints=false,lines=EMPTY_LINES}:{points:readonly MapPoint[];description?:string;height?:number;fitPoints?:boolean;lines?:readonly DisplayLine[]}){
  const container=useRef<HTMLDivElement>(null),map=useRef<MapInstance|null>(null),latest=useRef(points),latestLines=useRef(lines),firstFit=useRef(false);
  const [state,setState]=useState<"loading"|"ready"|"fallback">("loading"),[baseError,setBaseError]=useState(false),[rendered,setRendered]=useState(0);
  latest.current=points;latestLines.current=lines;
