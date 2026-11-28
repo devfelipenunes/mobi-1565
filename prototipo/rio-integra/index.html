@@ -493,6 +493,37 @@ a{color:var(--pri)}
 @media (max-width:760px){.top-in{height:auto;flex-wrap:wrap;padding-block:10px;gap:8px 16px}.tabs{order:3;width:100%;overflow-x:auto;height:40px}.who span:first-child{display:none}.mapcard{height:460px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(2){border-right:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts > div:nth-child(2){border-right:0}.facts > div:nth-child(n+3){border-top:1px solid var(--line)}.ops{grid-template-columns:minmax(0,1fr)}.drawer{right:12px;width:calc(100% - 24px)}.mo.bl,.hintmap{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+.demob{height:30px;border-radius:99px;border:0;background:#00AECF;color:#071D41;font:700 12.5px var(--f);padding:0 12px;cursor:pointer;margin-right:8px;white-space:nowrap}
+.demob:hover{background:#3FC6DE}
+body.demo-on .demob{background:#fff}
+.brief{display:grid;grid-template-columns:1.25fr 1fr 1fr 1.35fr;gap:0;margin:0 0 14px;overflow:hidden;border-left:4px solid var(--pri)}
+.brief>div{padding:14px 16px;border-right:1px solid var(--line-2);min-width:0}.brief>div:last-child{border-right:0}
+.brief .eyebrow{display:block;margin-bottom:4px}
+.brief b.big{display:block;font:700 20px var(--h);color:var(--rio);line-height:1.2}
+.brief b.big.r{color:var(--crit)}
+.brief small{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.4}
+.brief .go{background:var(--rio-soft)}
+.brief .go p{margin:0 0 8px;font-size:13.5px;line-height:1.4}
+.brief .lb{font-size:11px}
+.brief .enc{color:var(--ok);font-weight:700}
+@media (max-width:900px){.brief{grid-template-columns:1fr 1fr}.brief>div{border-bottom:1px solid var(--line-2)}}
+@media (max-width:520px){.brief{grid-template-columns:1fr}}
+.cons{margin-top:10px;border-radius:10px;background:#EAF6F0;border:1px solid #CBE8D9;padding:10px 12px;font-size:13px;line-height:1.45}
+.cons b{color:#13734a}
+.flash{animation:flash 1.2s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(46,158,107,.55)}100%{box-shadow:0 0 0 14px rgba(46,158,107,0)}}
+.demo{position:fixed;z-index:303;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(760px,calc(100vw - 32px));background:var(--rio);color:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(7,29,65,.45);padding:16px 18px;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+.demo[hidden]{display:none}
+.demo .n{width:40px;height:40px;border-radius:50%;background:#00AECF;color:#071D41;display:grid;place-items:center;font:800 15px var(--h)}
+.demo .k{font:700 11px var(--f);letter-spacing:.07em;text-transform:uppercase;color:#7FD6E8}
+.demo h3{margin:2px 0 3px;font:700 17px var(--h)}
+.demo p{margin:0;color:#C9D6EA;font-size:13.5px;line-height:1.45}
+.demo .bt{display:flex;gap:8px;align-items:center}
+.demo button{border:0;border-radius:10px;padding:9px 14px;font:600 13px var(--f);cursor:pointer}
+.demo .nx{background:#fff;color:var(--rio)}.demo .nx:hover{background:#DBE8FB}
+.demo .ex{background:transparent;color:#C9D6EA}.demo .ex:hover{color:#fff}
+.demo .bar{grid-column:1/-1;height:3px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden}.demo .bar i{display:block;height:100%;background:#00AECF;transition:width .3s}
+@media (max-width:640px){.demo{grid-template-columns:auto 1fr}.demo .bt{grid-column:1/-1;justify-content:flex-end}}
 .tourb{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:700 14px var(--f);cursor:pointer;margin-right:10px}
 .tourb:hover{background:rgba(255,255,255,.12)}
 .onb-w{position:fixed;inset:0;z-index:300;background:rgba(7,29,65,.55);display:grid;place-items:center;padding:16px;animation:onbIn .2s ease-out}
@@ -539,7 +570,7 @@ a{color:var(--pri)}
       <a class="tab" href="#planejamento" data-v="planejamento">Planejamento</a>
       <a class="tab" href="#avisos" data-v="avisos">Avisos</a>
     </nav>
-    <div class="who"><button class="tourb" id="tourb" aria-label="Ver o tour de boas-vindas" title="Ver o tour de boas-vindas">?</button><span class="av" title="Gestor do contrato (demo)">GC</span></div>
+    <div class="who"><button class="demob" id="demob" title="Modo apresentação: conta a história do produto passo a passo">▶ Apresentar</button><button class="tourb" id="tourb" aria-label="Ver o tour de boas-vindas" title="Ver o tour de boas-vindas">?</button><span class="av" title="Gestor do contrato (demo)">GC</span></div>
   </div>
 </header>
 
@@ -550,6 +581,7 @@ a{color:var(--pri)}
     <p>As regras detectam no GPS, o agente investiga com evidência e o gestor decide. Clique numa linha do mapa para ver o desempenho dela.</p></div>
     <span class="badge">Protótipo · replay com dados reais do sábado A</span>
   </div>
+  <div class="card brief" id="brief" aria-live="polite"></div>
   <div class="stats">
     <div class="stat"><div class="eyebrow">Ônibus com GPS</div><div class="v" id="k-bus">0</div><div class="s">neste minuto do replay</div></div>
     <div class="stat crit"><div class="eyebrow">Críticos abertos</div><div class="v" id="k-crit">0</div><div class="s">pedem decisão</div></div>
@@ -718,6 +750,7 @@ a{color:var(--pri)}
   </div>
 </div>
 <div class="onb-s" id="onb-s" hidden></div>
+<div class="demo" id="demo" role="region" aria-label="Modo apresentação" aria-live="polite" hidden></div>
 <div class="onb-t" id="onb-t" role="dialog" aria-live="polite" hidden></div>
 <button class="fab" id="fab" aria-label="Abrir o assistente de IA"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3 0-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="#fff"/><path d="M12 6.2l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z" fill="#00AECF"/></svg><span class="dot2"></span></button>
 <section class="chat" id="chat" aria-label="Assistente Rio Integra" role="dialog">
@@ -745,6 +778,122 @@ const toast = m => { const el = $("#toast"); el.textContent = m; el.classList.ad
 const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 const VIEWS = ["operacao", "linhas", "operadoras", "planejamento", "avisos"];
+/* ---------- consequência financeira, resumo do dia, dossiê e modo apresentação ---------- */
+const FATOR_MES = 16 * 30 / (70 / 60);
+const brl = v => "R$ " + Math.round(v).toLocaleString("pt-BR");
+const brlMil = v => v >= 1e6 ? "R$ " + (v / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mi" : v >= 1e3 ? "R$ " + (v / 1e3).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mil" : brl(v);
+function srLinha(n) { const l = CT && CT.linhas && CT.linhas[n]; return l && l.sr != null ? l.sr : null; }
+function encaminhados() {
+  const out = { n: 0, v: 0, ops: {} };
+  for (const [id, d] of Object.entries(S.decisoes)) {
+    if (d === "rejeitou") continue; const e = D.eventos.find(x => x.id_evento === id); if (!e) continue;
+    out.n++; const v = srLinha(e.servico) || 0; out.v += v; (out.ops[e.operadora] = out.ops[e.operadora] || []).push({ e, v, d });
+  }
+  return out;
+}
+function consHTML(e) {
+  const v = srLinha(e.servico), op = esc(e.operadora || "operadora");
+  return `<div class="cons">Encaminhado à <b>${op}</b>${v ? `: <b>${brl(v)}</b> de subsídio por km não comprovado na linha ${esc(e.servico)} nesta janela, cerca de <b>${brlMil(v * FATOR_MES)} por mês</b> se o ritmo se repetir` : ""}. Entra no dossiê da operadora. <span style="color:var(--muted)">Estimativa para conversa, não é multa.</span></div>`;
+}
+function topCritico() { return visiveis().filter(e => e.gravidade === "crítica" && e.tipo !== "duplicado" && !S.decisoes[e.id_evento]).sort((a, b) => (srLinha(b.servico) || 0) - (srLinha(a.servico) || 0) || ts(a.detectado_em) - ts(b.detectado_em))[0]; }
+function renderBrief() {
+  const el = $("#brief"); if (!el || !D) return;
+  const crit = visiveis().filter(e => e.gravidade === "crítica" && e.tipo !== "duplicado" && !S.decisoes[e.id_evento]);
+  const ops = ["Internorte", "Transcarioca", "Santa Cruz", "Intersul"].map(n => vjOp(n)).filter(Boolean);
+  const tm = ops.reduce((a, o) => a + o.max, 0), ta = ops.reduce((a, o) => a + o.adj, 0);
+  const rec = HI ? Object.entries(HI.linhas).filter(([, h]) => h.dias.length === 3).sort((a, b) => b[1].n - a[1].n)[0] : null;
+  const pior = rec ? rec[0] : (D.piores[0] || {}).servico, ph = rec ? rec[1] : null, pL = D.linhas[pior] || {};
+  const c = topCritico(), en = encaminhados();
+  const key = [crit.length, c && c.id_evento, en.n, Math.round(en.v)].join("|"); if (el.dataset.k === key) return; el.dataset.k = key;
+  el.innerHTML = `<div><span class="eyebrow">Resumo do turno · ${hm(S.t)}</span><b class="big ${crit.length ? "r" : ""}">${crit.length} caso${crit.length === 1 ? "" : "s"} crítico${crit.length === 1 ? "" : "s"}</b><small>${en.n ? `<span class="enc">${en.n} decidido${en.n > 1 ? "s" : ""} · ${brl(en.v)} encaminhados</span>` : "nenhuma decisão ainda neste turno"}</small></div>
+    <div><span class="eyebrow">Em jogo na janela</span><b class="big">${brlMil(ta)} a ${brlMil(tm)}</b><small>subsídio por km não comprovado · cerca de ${brlMil(ta * FATOR_MES)} a ${brlMil(tm * FATOR_MES)} por mês</small></div>
+    <div><span class="eyebrow">Linha que mais preocupa</span><b class="big"><span class="lb">${esc(pior || "")}</span> ${esc((pL.nome || "").split(" - ")[0])}</b><small>${ph ? `intervalos longos em 3 de 3 sábados (${ph.n} registros na API)` : `espera +${fmt(pL.ewt || 0)} min além do planejado`} · ${esc(pL.operadora || "")}</small></div>
+    <div class="go"><span class="eyebrow">Comece por aqui</span>${c ? `<p><b>${esc(c.servico)}</b> · ${esc(c.rotulo)}, sentido ${esc(c.sentido)}. ${esc(causaTop(c))}.</p><button class="btn sm pri" data-brief="${esc(c.id_evento)}">Abrir o caso</button>` : `<p>Nenhum caso crítico aberto. Bom momento para olhar o Planejamento.</p><a class="btn sm" href="#planejamento">Ir para Planejamento</a>`}</div>`;
+}
+$("#brief").addEventListener("click", ev => { const b = ev.target.closest("[data-brief]"); if (!b) return; openCase(b.dataset.brief, true); $("#case").closest(".card").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); });
+
+function dossieDoc(n) {
+  const o = D.operadoras[n], c = CT && CT.operadoras[n], v = vjOp(n), h = HI && HI.operadoras[n], en = encaminhados().ops[n] || [];
+  const linhas = Object.entries(D.linhas).filter(([, L]) => L.operadora === n && (L.ewt || 0) > 3).sort((a, b) => b[1].ewt - a[1].ewt).slice(0, 8);
+  const e = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const hoje = new Date().toLocaleDateString("pt-BR");
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Dossiê ${e(n)} · Rio Integra</title><style>
+body{font-family:Raleway,Inter,Arial,sans-serif;color:#0E1116;max-width:780px;margin:32px auto;padding:0 24px;line-height:1.5}
+header{border-bottom:3px solid #1351B4;padding-bottom:12px;margin-bottom:18px}small,.m{color:#5b6472}h1{margin:4px 0;font-size:26px;color:#071D41}h2{font-size:16px;margin:22px 0 8px;color:#071D41}
+.k{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.k div{background:#DBE8FB;border-radius:10px;padding:10px 12px}.k b{display:block;font-size:19px;color:#071D41}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;font-size:11px;text-transform:uppercase;color:#5b6472;border-bottom:1px solid #ccd3dd;padding:6px}td{padding:7px 6px;border-bottom:1px solid #eef1f5}
+.w{background:#FFF7E6;border:1px solid #F6E2B3;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#6b4a00}ol li{margin:4px 0}@media print{body{margin:0}}</style></head><body>
+<header><small>Rio Integra · Dossiê para reunião com a concessionária · gerado em ${hoje}</small><h1>${e(n)}</h1><span class="m">Base: GPS do sábado A do desafio (03/01, 10h às 11h10), GTFS de sábado e histórico de novembro (API do produto)</span></header>
+<div class="k"><div><small>Em jogo na janela</small><b>${v ? brl(v.adj) + " a " + brl(v.max) : "sem dado"}</b><small>${v ? "cerca de " + brlMil(v.adj * FATOR_MES) + " a " + brlMil(v.max * FATOR_MES) + " por mês" : ""}</small></div>
+<div><small>Km cumprido</small><b>${c ? Math.round(c.km_cumprimento * 100) + "%" : "sem dado"}</b><small>do km programado, no traçado</small></div>
+<div><small>Cobertura do GPS</small><b>${c ? Math.round(c.cobertura_min * 100) + "%" : "sem dado"}</b><small>${c ? c.gate + " (apto a partir de 90%)" : ""}</small></div></div>
+<h2>Regularidade</h2><p>IR mediano das linhas <b>${fmt(o.ir_cv_mediano, 3)}</b>, contra 0,085 da rede. Espera a mais mediana <b>${o.ewt_mediano_min > 0 ? "+" : ""}${fmt(o.ewt_mediano_min)} min</b>. ${o.eventos} eventos na janela.${h ? ` Nos sábados 07, 14 e 21/11, <b>${h.linhas_3dias} linhas</b> tiveram intervalos longos nos três dias.` : ""}</p>
+<h2>Linhas a tratar</h2><table><thead><tr><th>Linha</th><th>Nome</th><th>Espera a mais</th><th>Recorrência (nov.)</th><th>Em jogo na janela</th></tr></thead><tbody>
+${linhas.map(([k, L]) => { const hh = HI && HI.linhas[k]; const sr = srLinha(k); return `<tr><td><b>${e(k)}</b></td><td>${e(L.nome)}</td><td>+${fmt(L.ewt)} min</td><td>${hh ? hh.dias.length + " de 3 sábados" : "sem registro"}</td><td>${sr ? brl(sr) : "sem dado"}</td></tr>`; }).join("") || '<tr><td colspan="5">Nenhuma linha com espera a mais acima de 3 min.</td></tr>'}</tbody></table>
+${en.length ? `<h2>Casos decididos pelo CCO neste turno</h2><table><thead><tr><th>Linha</th><th>Caso</th><th>Decisão</th><th>Em jogo</th></tr></thead><tbody>${en.map(x => `<tr><td><b>${e(x.e.servico)}</b></td><td>${e(x.e.rotulo)}, sentido ${e(x.e.sentido)}</td><td>${e(x.d)}</td><td>${x.v ? brl(x.v) : "sem dado"}</td></tr>`).join("")}</tbody></table>` : ""}
+<h2>Pedidos à operadora</h2><ol>
+<li>Confirmar a frota em rua nas linhas acima, na faixa das 10h às 11h, e explicar a diferença para o quadro de horários.</li>
+<li>Para as linhas com problema nos 3 sábados, apresentar plano de regularidade (saídas espaçadas e retenção nos pontos de controle).</li>
+<li>Corrigir a transmissão do GPS dos veículos sem registro: hoje a cobertura de ${c ? Math.round(c.cobertura_min * 100) + "%" : "?"} impede usar o dado para cobrança.</li></ol>
+<p class="w"><b>Limites.</b> Prévia calculada a partir do GPS, sem dado de demanda e sem conciliação com a apuração oficial da SMTR. Valores em faixa, para orientar a conversa. Não é multa, glosa nem laudo.</p>
+</body></html>`;
+}
+async function baixarDossie(n) {
+  const html = dossieDoc(n), nome = "dossie-" + n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-") + ".html";
+  try { if (CH.dl === undefined) CH.dl = await claude.use("downloads"); } catch (_) { CH.dl = null; }
+  if (CH.dl) { try { await CH.dl.save({ filename: nome, data: html }); toast(`Dossiê da ${n} salvo. Abra no navegador e imprima em PDF.`); return; } catch (err) { if (err && /declin|cancel|abort/i.test(err.code || err.message || "")) return; } }
+  try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([html], { type: "text/html" })); a.download = nome; document.body.appendChild(a); a.click(); a.remove(); toast(`Dossiê da ${n} baixado.`); }
+  catch (_) { toast("Não foi possível baixar nesta visualização."); }
+}
+
+/* modo apresentação */
+const DM = { i: -1 };
+function dmEv721() { return D.eventos.find(e => e.servico === "721" && e.sentido === "Vila Cruzeiro" && e.gravidade === "crítica") || topCritico(); }
+const DEMO = [
+  { v: "operacao", sel: "#brief", k: "1 · O turno começa", t: "O Rio Integra já leu o GPS da rede inteira", d: () => { const n = visiveis().filter(e => e.gravidade === "crítica" && !S.decisoes[e.id_evento]).length; return `${n} casos críticos abertos e dinheiro em jogo nesta janela. O resumo já diz por onde começar.`; } },
+  { v: "operacao", sel: ".mapcard", k: "2 · Detectar", t: "Cada ponto vermelho é um caso", d: "As regras olham o intervalo entre ônibus, ponto a ponto, a cada minuto. Ninguém precisou olhar planilha." , run: () => { const e = dmEv721(); if (e) { S.sel = e.id_evento; } } },
+  { v: "operacao", sel: ".lower .card", k: "3 · Investigar", t: "Linha 721: 32 minutos sem ônibus", d: () => { const e = dmEv721(); return e ? `No ponto Palmital, sentido Vila Cruzeiro, o planejado é um ônibus a cada 10 min. O agente cruzou GPS, histórico e contrato: ${causaTop(e).toLowerCase()}.` : "O agente cruzou GPS, histórico e contrato."; }, run: () => { const e = dmEv721(); if (e) openCase(e.id_evento, true); } },
+  { v: "operacao", sel: "#dz", k: "4 · Decidir", t: "O gestor aprova em um clique", d: () => { const e = dmEv721(), v = e && srLinha(e.servico); return `O aviso sai para quem usa a linha agora e o caso vai para a ${e ? e.operadora : "operadora"}${v ? ` com ${brl(v)} em jogo na janela, cerca de ${brlMil(v * FATOR_MES)} por mês` : ""}.`; }, run: () => { const e = dmEv721(); if (e && !S.decisoes[e.id_evento]) { const b = $('#dz [data-d="aceitou"]'); if (b) b.click(); } } },
+  { v: "avisos", sel: ".phones", k: "5 · O passageiro", t: "O aviso chega sem ele procurar", d: "O app aprendeu a rotina da pessoa: linha, sentido e horário. Recebe só o que importa para ela." },
+  { v: "operadoras", sel: "#dossie", k: "6 · A conversa com o consórcio", t: "Dossiê pronto para a reunião", d: () => { const v = vjOp("Internorte"); return `Internorte: ${v ? brlMil(v.adj) + " a " + brlMil(v.max) : ""} em jogo na janela, linhas que falham nos 3 sábados e os pedidos à operadora. Baixa em um clique.`; }, run: () => dossie("Internorte") },
+  { v: "planejamento", sel: "#plx", k: "7 · Do caso para a rede", t: () => { const x = plRank()[0]; return x ? `Linha ${x.n}: ${fmt(x.ganho)} min a menos por viagem` : "Onde mudar a rede"; }, d: () => { const x = plRank()[0]; return x ? `${x.mov ? `Remanejando ${x.mov.n} ônibus da ${x.mov.de}` : "Regularizando as saídas"}, com zero ônibus novos: ${fmt(x.ganho * 2 * 250 / 60)} horas por ano devolvidas a quem usa a linha todo dia.` : "Ganho em minutos, com zero ônibus novos."; } },
+  { v: "operacao", sel: "#brief", k: "Rio Integra", t: "Detectar, investigar, decidir", d: () => { const en = encaminhados(); return `Em minutos: ${en.n} caso${en.n === 1 ? "" : "s"} decidido${en.n === 1 ? "" : "s"}, passageiros avisados e ${brl(en.v)} encaminhados à operadora com evidência.`; } },
+];
+const val = x => typeof x === "function" ? x() : x;
+function dmStart() { onbEnd(false); closePop(); DM.i = -1; document.body.classList.add("demo-on"); $("#demob").textContent = "■ Sair"; dmGo(0); }
+function dmEnd() { DM.i = -1; $("#demo").hidden = true; $("#onb-s").hidden = true; document.body.classList.remove("demo-on"); $("#demob").textContent = "▶ Apresentar"; }
+function dmGo(i) {
+  DM.i = i; const st = DEMO[i];
+  if (location.hash.slice(1) !== st.v) { location.hash = st.v; return setTimeout(() => DM.i === i && dmGo(i), 320); }
+  if (st.run) { try { st.run(); } catch (_) {} }
+  setTimeout(() => { if (DM.i !== i) return; dmBar(st, i); dmSpot(); }, st.run ? 260 : 40);
+}
+function dmBar(st, i) {
+  const el = $("#demo"), last = i === DEMO.length - 1;
+  el.innerHTML = `<div class="n">${last ? "✓" : i + 1}</div><div><div class="k">${val(st.k)}</div><h3>${val(st.t)}</h3><p>${val(st.d)}</p></div>
+    <div class="bt"><button class="ex" data-dm="x">${last ? "Fechar" : "Sair"}</button>${last ? '<button class="nx" data-dm="r">Recomeçar</button>' : '<button class="nx" data-dm="n">Próximo →</button>'}</div>
+    <div class="bar"><i style="width:${(i + 1) / DEMO.length * 100}%"></i></div>`;
+  el.hidden = false; el.querySelector(".nx").focus({ preventScroll: true });
+}
+function dmSpot() {
+  if (DM.i < 0) return; const el = $(DEMO[DM.i].sel), s = $("#onb-s");
+  if (!el || !el.getClientRects().length) { s.hidden = true; return; }
+  const hb = onbHead(), barH = $("#demo").offsetHeight + 30, room = innerHeight - hb - barH - 16;
+  let r = el.getBoundingClientRect();
+  if (r.top < hb + 8 || r.bottom > innerHeight - barH) { scrollBy({ top: r.height > room ? r.top - hb - 12 : r.top - hb - (room - r.height) / 2, behavior: "instant" }); r = el.getBoundingClientRect(); }
+  const pad = 6, top = Math.max(hb + 4, r.top - pad), bottom = Math.min(innerHeight - barH + 8, r.bottom + pad);
+  Object.assign(s.style, { left: r.left - pad + "px", top: top + "px", width: r.width + pad * 2 + "px", height: Math.max(0, bottom - top) + "px" }); s.hidden = false;
+}
+addEventListener("resize", () => DM.i >= 0 && dmSpot());
+$("#demob").addEventListener("click", () => DM.i >= 0 ? dmEnd() : dmStart());
+$("#demo").addEventListener("click", ev => { const b = ev.target.closest("[data-dm]"); if (!b) return; const a = b.dataset.dm; if (a === "x") dmEnd(); else if (a === "r") location.reload(); else if (DM.i + 1 < DEMO.length) dmGo(DM.i + 1); });
+document.addEventListener("keydown", ev => {
+  if (DM.i < 0) return;
+  if (ev.key === "Escape") { ev.stopImmediatePropagation(); dmEnd(); }
+  else if (ev.key === "ArrowRight" || ev.key === " " || ev.key === "PageDown") { ev.preventDefault(); if (DM.i + 1 < DEMO.length) dmGo(DM.i + 1); }
+  else if (ev.key === "ArrowLeft" || ev.key === "PageUp") { ev.preventDefault(); if (DM.i > 0) dmGo(DM.i - 1); }
+}, true);
+
 /* ---------- onboarding no primeiro acesso ---------- */
 const ONB_KEY = "ri_onboarding_v1";
 const ONB = [
@@ -820,7 +969,7 @@ document.addEventListener("keydown", ev => {
   else if (ev.key === "ArrowRight" || ev.key === "Enter") { ev.preventDefault(); onbI + 1 < ONB.length ? onbShow(onbI + 1) : onbEnd(true); }
   else if (ev.key === "ArrowLeft") { ev.preventDefault(); onbShow(Math.max(0, onbI - 1)); }
 }, true);
-function onbAuto() { if (!onbGet()) setTimeout(onbWelcome, 700); }
+function onbAuto() { if (!onbGet()) setTimeout(() => { if (DM.i < 0) onbWelcome(); }, 700); }
 
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "operacao";
@@ -1501,6 +1650,7 @@ $("#drawer").addEventListener("click", ev => { const b = ev.target.closest("[dat
 const ORD = { "crítica": 0, "alta": 1, "média": 2, "baixa": 3 };
 function visiveis() { return D.eventos.filter(e => ts(e.detectado_em) <= S.t); }
 function renderQueue() {
+  renderBrief();
   const vis = visiveis(), op = vis.filter(e => e.tipo !== "duplicado"), abertos = op.filter(e => !S.decisoes[e.id_evento]);
   const crit = abertos.filter(e => e.gravidade === "crítica").length;
   $("#k-ev").textContent = op.length; $("#k-crit").textContent = crit; $("#tab-n").textContent = crit;
@@ -1607,8 +1757,8 @@ function renderDz(e, p) {
   const st = S.decisoes[e.id_evento], x = S.estado[e.id_evento] || {};
   if (!st) { dz.innerHTML = `<div class="decide"><button class="btn pri" data-d="aceitou">${p.reco === "avisar" ? "Aprovar e avisar" : "Aprovar recomendação"}</button><button class="btn" data-d="ajustou">Ajustar e aprovar</button><button class="btn" data-d="rejeitou">Rejeitar</button></div>`; return; }
   if (st === "rejeitou") { dz.innerHTML = `<div class="decided rej">Rejeitado. Nenhum aviso enviado e nenhuma ação registrada.</div>`; return; }
-  if (!x.conf) { dz.innerHTML = `<div class="decided"><span>Aprovado. ${p.reco === "avisar" ? "Aviso publicado. " : ""}Aguardando a operadora confirmar a ação.</span><button class="btn sm" data-step="conf">Registrar confirmação</button></div>`; return; }
-  if (!x.fim) { dz.innerHTML = `<div class="decided"><span>Operadora confirmou às ${hm(x.conf)}. Acompanhe a recuperação do intervalo.</span><button class="btn sm" data-step="fim">${p.reco === "avisar" ? "Encerrar aviso" : "Encerrar caso"}</button></div>`; return; }
+  if (!x.conf) { dz.innerHTML = `<div class="decided"><span>Aprovado. ${p.reco === "avisar" ? "Aviso publicado. " : ""}Aguardando a operadora confirmar a ação.</span><button class="btn sm" data-step="conf">Registrar confirmação</button></div>${consHTML(e)}`; return; }
+  if (!x.fim) { dz.innerHTML = `<div class="decided"><span>Operadora confirmou às ${hm(x.conf)}. Acompanhe a recuperação do intervalo.</span><button class="btn sm" data-step="fim">${p.reco === "avisar" ? "Encerrar aviso" : "Encerrar caso"}</button></div>${consHTML(e)}`; return; }
   dz.innerHTML = `<div class="decided rej">Encerrado às ${hm(x.fim)}. Melhora observada não prova que a ação causou a melhora.</div>`;
 }
 function decide(e, p, d) {
@@ -1618,9 +1768,9 @@ function decide(e, p, d) {
     S.avisos.unshift({ id: e.id_evento, servico: e.servico, sentido: e.sentido, texto: txt, t: S.t });
     S.linhaP = e.servico;
     S.wa.push({ me: false, t: S.t, txt: `Aviso publicado.\nLinha ${e.servico} · sentido ${e.sentido}\n"${txt}"` });
-    toast(`Aviso enviado sozinho a quem usa a linha ${e.servico}, sentido ${e.sentido}, neste horário`);
-  } else toast(d === "rejeitou" ? "Rejeitado. Nada foi enviado." : "Decisão registrada");
-  updDec(); renderDz(e, p); renderLife(e); $("#queue").dataset.k = ""; renderQueue();
+    toast(`Aviso enviado a quem usa a linha ${e.servico} agora${srLinha(e.servico) ? `. ${brl(srLinha(e.servico))} em jogo encaminhados à ${e.operadora}` : ""}`);
+  } else toast(d === "rejeitou" ? "Rejeitado. Nada foi enviado." : `Decisão registrada${srLinha(e.servico) ? `. ${brl(srLinha(e.servico))} em jogo encaminhados à ${e.operadora}` : ""}`);
+  updDec(); { const k = $("#k-dec"); if (k) { const c = k.closest(".stat"); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); } } renderDz(e, p); renderLife(e); $("#queue").dataset.k = ""; renderQueue();
 }
 function step(e, p, s) {
   const x = (S.estado[e.id_evento] = S.estado[e.id_evento] || {});
@@ -1628,7 +1778,7 @@ function step(e, p, s) {
   if (s === "fim") { x.fim = S.t; const a = S.avisos.find(a => a.id === e.id_evento); if (a) { a.fim = S.t; S.wa.push({ me: false, t: S.t, txt: `Aviso da linha ${e.servico} encerrado.` }); } toast("Caso encerrado"); }
   renderDz(e, p); renderLife(e);
 }
-function updDec() { const n = Object.values(S.decisoes); $("#k-dec").textContent = n.length; $("#k-dec-s").textContent = n.length ? `${n.filter(x => x !== "rejeitou").length} aprovadas · ${n.filter(x => x === "rejeitou").length} rejeitadas` : "nenhuma ainda"; }
+function updDec() { const n = Object.values(S.decisoes), en = encaminhados(); $("#k-dec").textContent = n.length; $("#k-dec-s").textContent = n.length ? `${en.n} aprovada${en.n === 1 ? "" : "s"} · ${brl(en.v)} encaminhados` : "nenhuma ainda"; renderBrief(); }
 
 /* escada 721 */
 function renderLadder() {
@@ -1754,8 +1904,8 @@ function dossie(n) {
     ${(() => { const v = vjOp(n), c = CT && CT.operadoras[n]; return v && c ? `<li>Km cumprido <b>${Math.round(c.km_cumprimento * 100)}%</b>; <b>R$ ${Math.round(v.adj).toLocaleString("pt-BR")} a R$ ${Math.round(v.max).toLocaleString("pt-BR")}</b> de subsídio por km não comprovado na janela. GPS com ${Math.round(c.cobertura_min * 100)}% de cobertura: dado para conversa, não para desconto.</li>` : ""; })()}
     <li>Linhas a verificar: ${linhas.map(l => `<b>${l.servico}</b> (EWT +${fmt(l.ewt_min)} min)`).join(", ") || "nenhuma entre as piores"}.</li>
     <li>Limites: passagens reconstruídas do GPS, sem dado de demanda; não reconciliado com a apuração SMTR.</li></ul>
-    <div class="chips"><span class="chip" style="color:#8A5A00">Para conversa com a concessionária. Não é apuração nem laudo.</span><button class="btn sm" id="dx">Fechar</button></div>`;
-  $("#dx").onclick = () => el.hidden = true;
+    <div class="chips"><span class="chip" style="color:#8A5A00">Para conversa com a concessionária. Não é apuração nem laudo.</span><button class="btn sm pri" id="dxb">Baixar dossiê</button><button class="btn sm" id="dx">Fechar</button></div>`;
+  $("#dx").onclick = () => el.hidden = true; $("#dxb").onclick = () => baixarDossie(n);
   el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
 }
 
