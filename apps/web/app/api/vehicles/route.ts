@@ -2,9 +2,11 @@ import { backendBase } from "../../lib/backend-url.ts";
 import {isMode,fromVehicleGeoJSON} from "../../lib/mobility-contract.ts";
 export const dynamic="force-dynamic";
 export async function GET(request:Request){
-  const send=(body:unknown,status:number)=>Response.json(body,{status,headers:{"Cache-Control":"no-store"}});
-  const mode=new URL(request.url).searchParams.get("mode")??"bus";
+  const send=(body:unknown,status:number)=>Response.json(body,{status,headers:status===200&&process.env.MOBILITY_LIVE_CACHE_ENABLED==="1"?{"Cache-Control":"public, max-age=0, must-revalidate","Vercel-CDN-Cache-Control":"public, s-maxage=30"}:{"Cache-Control":"no-store"}});
+  const requestUrl=new URL(request.url);
+  const mode=requestUrl.searchParams.get("mode")??"bus";
   if(!isMode(mode))return send({state:"invalid_mode"},400);
+  if(requestUrl.search!==""&&requestUrl.search!==("?mode="+mode))return send({state:"invalid_query"},400);
   if(process.env.MOBILITY_LIVE_SAMPLE_ENABLED!=="1")return send({state:"not_configured"},503);
   let base:URL|null;
   try{base=backendBase();}catch{return send({state:"invalid_configuration"},503);}

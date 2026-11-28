@@ -1,0 +1,2 @@
+# Bounded live demo
+Enable MOBILITY_LIVE_CACHE_ENABLED=1 together with MOBILITY_LIVE_SAMPLE_ENABLED=1 only in authorized demo environment. Default remains disabled. Cache normalized responses for 30 seconds per process preserving source timestamps; CDN cache success only with canonical query keys. No cache of error states. No automatic polling. Per-process locks and CDN are not a global quota; do not claim distributed rate limiting. Confirm source use for demo, monitor upstream and keep full operational monitoring out of scope. Distinguish observation and receipt timestamps.

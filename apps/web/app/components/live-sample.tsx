@@ -22,6 +22,7 @@ export function LiveSample(){
     <label>Modal <select value={mode} disabled={state==="loading"} onChange={e=>{if(!isMode(e.target.value))return;setMode(e.target.value);setPoints([]);setState("idle");setTimestamp("");}}><option value="bus">Ônibus</option><option value="brt">BRT</option><option value="tram">VLT</option><option value="bicycle">Bicicletas</option></select></label>{" "}
     <button disabled={state==="loading"} onClick={load}>Consultar amostra real</button>
     <p role="status">{messages[state]} {state==="data"&&points.length+" posições."} {timestamp&&"Recebido em "+timestamp}</p>
+    {points.length>0&&<p className="muted">Horário de observação: {points.some(p=>p.observed_at)?points.filter(p=>p.observed_at).map(p=>new Date(p.observed_at!).toLocaleTimeString("pt-BR",{timeZone:"America/Sao_Paulo"})).join(", ")+" (Brasília)":"não informado pela fonte"}. Recebimento não comprova atualidade da posição; amostra pode estar em cache por até 30 segundos.</p>}
     {points.length>0&&<MobilityMap points={points} fitPoints description="Consulta técnica por modal; pontos de bicicletas representam estações, não veículos." />}
   </div>;
 }
