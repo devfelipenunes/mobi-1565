@@ -16,7 +16,8 @@ test("reject produces no simulated notice and API failure is explicit",async({pa
  await page.route("**/api/operations/investigations?*",route=>route.fulfill({json:response}));
  await page.goto("/gestao");await page.getByRole("radio",{name:"Observações individuais",exact:true}).click();await page.getByRole("button",{name:/Linha 483/}).click();await page.getByLabel("Justificativa da revisão").fill("Insuficiente");await page.getByLabel("Texto opcional do aviso simulado").fill("Não publicar");await page.getByRole("button",{name:"Rejeitar",exact:true}).click();
  await page.getByRole("button",{name:"Investigações",exact:true}).click();await page.getByRole("button",{name:"Avisos",exact:true}).click();await expect(page.getByText("Não publicar",{exact:true})).toHaveCount(0);
- await page.unroute("**/api/operations/investigations?*");await page.route("**/api/operations/investigations?*",r=>r.fulfill({status:503,json:{state:"unavailable"}}));await page.reload();await expect(page.getByTestId("cco-operation-grid").getByText("Capacidade indisponível ou não configurada. Nenhum resultado presumido.",{exact:true})).toBeVisible();
+ await expect(page).toHaveURL(/\?tab=notices$/);await page.reload();await expect(page.getByRole("button",{name:"Avisos",exact:true})).toHaveAttribute("aria-current","page");await expect(page.getByText("Não publicar",{exact:true})).toHaveCount(0);
+ await page.unroute("**/api/operations/investigations?*");await page.route("**/api/operations/investigations?*",r=>r.fulfill({status:503,json:{state:"unavailable"}}));await page.getByRole("navigation",{name:"Seções do CCO"}).getByRole("button",{name:"Operação",exact:true}).click();await expect(page).toHaveURL(/\?tab=operation$/);await page.reload();await expect(page.getByTestId("cco-operation-grid").getByText("Capacidade indisponível ou não configurada. Nenhum resultado presumido.",{exact:true})).toBeVisible();
 });
 test("small viewport and keyboard navigation",async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.route("**/api/operations/investigations?*",route=>route.fulfill({json:response}));await page.goto("/gestao");await page.getByRole("radio",{name:"Observações individuais",exact:true}).click();await page.getByRole("button",{name:/Linha 483/}).focus();await page.keyboard.press("Enter");await expect(page.getByRole("heading",{name:"Linha 483 · sentido 1"})).toBeVisible();
@@ -37,4 +38,19 @@ test("quality readiness displays degraded historical capabilities without live c
  await expect(page.getByRole("heading",{name:"Disponibilidade do backend · histórico"})).toBeVisible();
  await expect(page.getByText("Capacidades históricas parcialmente indisponíveis.")).toBeVisible();
  await expect(page.getByText("Piloto: não configurado.",{exact:false})).toBeVisible();
+});
+
+test("URL tab survives reload and browser history",async({page})=>{
+ await page.goto("/?tab=planning");
+ await expect(page.getByRole("button",{name:"Planejamento",exact:true})).toHaveAttribute("aria-current","page");
+ await page.getByRole("navigation",{name:"Seções do CCO"}).getByRole("button",{name:"Operação",exact:true}).click();
+ await page.getByRole("button",{name:"Replay",exact:true}).click();
+ await expect(page).toHaveURL(/\?tab=replay$/);
+ await page.reload();
+ await expect(page.getByRole("button",{name:"Replay",exact:true})).toHaveAttribute("aria-current","page");
+ await page.goBack();
+ await expect(page).toHaveURL(/\?tab=operation$/);
+ await expect(page.getByRole("navigation",{name:"Seções de Operação"}).getByRole("button",{name:"Investigação",exact:true})).toHaveAttribute("aria-current","page");
+ await page.goForward();
+ await expect(page.getByRole("button",{name:"Replay",exact:true})).toHaveAttribute("aria-current","page");
 });
