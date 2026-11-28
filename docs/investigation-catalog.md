@@ -1,0 +1,2 @@
+# Round 07 — reviewable evidence catalog
+Bridge research and product without new live claims. Reproduce all 4,274 nominal-long observations, including 1,560 dual-reference candidates, with stable IDs, service/direction, stop, exact source hash, observed and nominal interval, prior median and count. Export line/direction rates only with at least 20 eligible intervals. All observations are historical and not episodes, violations, or passenger impact. No raw vehicle IDs exported. Artifact for backend ingestion after validation; no public API or frontend changed in this PR.
