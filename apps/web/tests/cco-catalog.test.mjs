@@ -1,0 +1,9 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {catalogQuery,parseCatalogPage} from "../app/lib/cco-catalog.ts";
+const q=catalogQuery(new URLSearchParams("view=episodes&kind=dual_long&limit=1"));
+const row={id:"a".repeat(24),kind:"dual_long",date:"2026-11-21",line:"483",direction_id:"1",observations:4,max_ratio:3,start_utc:"2026-11-21T13:00:00Z",end_utc:"2026-11-21T13:20:00Z",state:"retrospective_component",member_ids:["internal"]};
+const envelope={schema_version:2,kind:"historical_investigation_catalog",historical_only:true,collection:"episodes",total:1,offset:0,limit:1,has_more:false,source_run:"https://github.com/devfelipenunes/mobi-1565/actions/runs/46163264208",snapshot_sha256:"b".repeat(64),items:[row]};
+test("strict allowlist and bounded params",()=>{assert.equal(q.path,"episodes");for(const s of ["view=../../secret","view=rankings&kind=dual_long","view=episodes&limit=51","view=episodes&offset=0&offset=1","view=members&episode=../bad","view=members&episode="+"a".repeat(24)+"&day=2026-11-21","unexpected=1"])assert.throws(()=>catalogQuery(new URLSearchParams(s)));});
+test("episode projection strips unrelated fields and validates context",()=>{const d=parseCatalogPage(envelope,q);assert.equal(d.items[0].observations,4);assert.equal("member_ids" in d.items[0],false);assert.throws(()=>parseCatalogPage({...envelope,items:[{...row,kind:"nominal_long"}]},q));assert.throws(()=>parseCatalogPage({...envelope,limit:2},q));});
+test("ranking validates denominator",()=>{const r=catalogQuery(new URLSearchParams("view=rankings&limit=1"));const x={...envelope,collection:"rankings",items:[{date:"2026-11-21",line:"483",direction_id:"1",eligible_intervals:20,nominal_long:4,dual_long:2,nominal_long_rate:.2}]};assert.equal(parseCatalogPage(x,r).items[0].nominal_long_rate,.2);assert.throws(()=>parseCatalogPage({...x,items:[{...x.items[0],nominal_long_rate:.9}]},r));});

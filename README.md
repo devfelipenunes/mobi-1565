@@ -24,3 +24,6 @@ IA auxiliou pesquisa, implementação, testes e revisão. O motor analítico é 
 
 ## Revisão de encerramento
 O ranking nominal abre componentes nominais e preserva data, linha e sentido. Categorias de suporte R19 organizam a revisão, sem estimar probabilidades; cobertura refere-se aos intervalos elegíveis dos dias selecionados, não à frota. As exportações de página incluem contexto e proveniência. A revisão humana local permanece sem autenticação e sem persistência no servidor. Apuração oficial agrupada não preserva faixas horárias; resumo territorial não localiza células individuais. A versão hospedada deve ser conferida pelo commit e pelo fluxo funcional, não apenas pelo status Ready.
+
+### Interface única de gestão
+A entrada `/` concentra a operação. `/gestao`, `/historico`, `/passageiro` e `/whatsapp` são aliases que redirecionam para a gestão. As prévias de avisos são internas e simuladas.
