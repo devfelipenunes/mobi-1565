@@ -1,0 +1,41 @@
+name: Data validation cycles
+on:
+  pull_request:
+    paths: ['research/data_cycles.py','tests/test_data_cycles.py','.github/workflows/data-validation-cycles.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cycles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cycle: gps
+            day: '07'
+          - cycle: gps
+            day: '14'
+          - cycle: gps
+            day: '21'
+          - cycle: arrivals
+            day: 'all'
+          - cycle: planned
+            day: 'all'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_data_cycles.py -v
+      - run: |
+          if [ "${{ matrix.cycle }}" = gps ]; then
+            python research/data_cycles.py gps --day "${{ matrix.day }}"
+          else
+            python research/data_cycles.py "${{ matrix.cycle }}"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data-cycle-${{ matrix.cycle }}-${{ matrix.day }}
+          path: data-cycle.json
