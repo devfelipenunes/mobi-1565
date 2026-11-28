@@ -1,0 +1,2 @@
+# Static network API
+Set MOBILITY_GTFS_PATH to a trusted local GTFS ZIP (32 MiB compressed limit). No archive downloads per HTTP request and no persistence assumption on Vercel. Stops and lines are bounded pages; shapes are bounded by points. Static geometry does not imply current service or accessibility. The live evidence job runs FastAPI in-process against public feeds; it is not an internet-deployed end-to-end test. Without a configured snapshot routes return 503. A future durable object store and ingestion pipeline remain separate decisions.
