@@ -3,6 +3,8 @@ import base64,gzip,hashlib,io,json
 from collections import Counter
 from copy import deepcopy
 from functools import lru_cache
+from .evidence_policy import classify, episode_review
+from .capability_evidence import capability_evidence
 from .investigation_snapshot import RAW_SHA256,GZIP_SHA256,RAW_BYTES,SOURCE_RUN,PACKED
 
 @lru_cache(maxsize=1)
@@ -27,10 +29,23 @@ def _catalog():
                 if any(x[k]!=e[k] for k in ("date","line","shape_id","direction_id")):raise ValueError("episode context mismatch")
                 members.append(i)
         if len(members)!=len(expected) or set(members)!=expected:raise ValueError("partition")
+    # Derived support labels do not change the packed source or its SHA.
+    for row in ids.values():
+        row["support"]=classify(row)
+    for episode in episodes.values():
+        episode["support"]=episode_review(episode,[ids[i] for i in episode["member_ids"]])
     return d,ids,episodes
 
 def _meta(d):
     return {"schema_version":2,"kind":d["kind"],"source_run":SOURCE_RUN,"snapshot_sha256":RAW_SHA256,"limitations":deepcopy(d["limitations"]),"historical_only":True}
+
+def reference_coverage(day=None):
+    evidence=capability_evidence()
+    days=[d for d in evidence["days"] if day is None or d["date"]==day]
+    return {"scope":"all_eligible_intervals_in_selected_days_not_line_filter","days":[d["date"] for d in days],
+            "intervals":sum(d["intervals"] for d in days),
+            "nominal_reference":sum(d["nominal_reference"]["valid"] for d in days),
+            "source_run":evidence["source_runs"][0]}
 
 def overview():
     d,_,_=_catalog()
@@ -44,11 +59,14 @@ def page(collection,offset=0,limit=25,day=None,line=None,direction=None,kind=Non
         members=set(episodes[episode_id]["member_ids"])
     else:members=None
     rows=[x for x in d[collection] if (day is None or x["date"]==day) and (line is None or x["line"]==line) and (direction is None or x["direction_id"]==direction) and (kind is None or x.get("kind")==kind) and (not dual_only or x.get("dual_reference") is True) and (members is None or x["id"] in members)]
+    if collection=="episodes" and kind=="nominal_long":
+        order={"dual_multistop_review":0,"dual_limited_review":1,"nominal_review":2,"indeterminate":3}
+        rows.sort(key=lambda x:order[x["support"]])
     # Summary pages do not include potentially large member arrays; dedicated endpoint pages members.
     data=deepcopy(rows[offset:offset+limit])
     if collection=="episodes":
         for x in data:x.pop("member_ids")
-    return {**_meta(d),"collection":collection,"total":len(rows),"offset":offset,"limit":limit,"has_more":offset+limit<len(rows),"items":data}
+    return {**_meta(d),"support_policy":"R19-history3-stops3","reference_coverage":reference_coverage(day),"episode_id":episode_id,"collection":collection,"total":len(rows),"offset":offset,"limit":limit,"has_more":offset+limit<len(rows),"items":data}
 
 def detail(collection,identifier):
     d,items,episodes=_catalog()

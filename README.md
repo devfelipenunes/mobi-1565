@@ -1,6 +1,6 @@
 # Mobi 1565 — Mobility discovery lab
 
-Builders Day Rio, 28/11/2026. Repositório de investigação técnica para avaliar oportunidades de mobilidade. Nenhum produto, nome comercial ou trilha foi escolhido.
+Builders Day Rio, 28/11/2026. Repositório de investigação técnica para avaliar oportunidades de mobilidade. O demonstrador histórico de inteligência operacional é o escopo técnico congelado da v1; não constitui certificação ou submissão integral do hackathon.
 
 ## Objetivos
 
@@ -19,14 +19,14 @@ A `main` é a base estável. Cada frente utiliza branch e pull request. Não pub
 
 ## Transparência
 
-Pesquisa de contexto e documentação orientam o trabalho; código experimental será produzido durante o evento. Este README não é uma entrega final. Integrantes, trilha, produto e deploy serão registrados após decisão explícita. IA utilizada para auxiliar pesquisa, código, testes e revisão.
+Pesquisa de contexto e documentação orientam o trabalho; código experimental será produzido durante o evento. Este README descreve a versão de código e seus limites. Integrantes, trilha, produto e deploy serão registrados após decisão explícita. IA utilizada para auxiliar pesquisa, código, testes e revisão.
 
 ## Mobility foundation
 
 - Backend: `apps/api` (Python 3.12, FastAPI).
 - Frontend: `apps/web` (Node 22+, Next.js).
 - Architecture and operational gates: [release checklist](docs/architecture/release-checklist.md).
-- Production: https://mobi-1565.vercel.app and https://mobi-1565-api.vercel.app. Check deployed commit before declaring release readiness.
+- Legacy deployment addresses: https://mobi-1565.vercel.app and https://mobi-1565-api.vercel.app. Availability is not confirmed; check the deployed commit and health before use.
 - Research remains separate in `research/`.
 
 ## Proposed Vercel Services deployment
@@ -35,3 +35,5 @@ The root `vercel.json` defines the web and private API services with a runtime s
 
 ## v1.0 — historical operational intelligence (release candidate)
 Read-only demonstration of the public November historical replay and the separate August official RIO departures. Five existing screens. Investigations include ranking by line/day/direction, candidate components and members, page-level CSV/JSON evidence, source quality and territorial aggregate recurrence. The official extraction is not temporally compatible with the GPS replay. No automatic public alerts, official compliance, passenger counts, causal attribution or financial estimates. See [closure scope and API](docs/architecture/v1-closure.md). This lab does not claim fulfillment of the full hackathon submission.
+
+The v1 is a historical read-only investigation demonstrator, not real-time operations or official enforcement. Support categories guide human review; no independent accuracy or commercial validation claimed. Official departures are fixed daily aggregates from August; they cannot be reconciled against November GPS.

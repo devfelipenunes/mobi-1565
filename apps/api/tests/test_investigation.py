@@ -22,6 +22,25 @@ class InvestigationTests(unittest.TestCase):
         self.assertEqual(detail("items",first["id"])["item"],first)
         first["line"]="modified"
         self.assertNotEqual(detail("items",first["id"])["item"]["line"],"modified")
+    def test_audit_policy_and_coverage(self):
+        from collections import Counter
+        all_rows=[]
+        for offset in range(0,891,100):
+            p=page("episodes",offset=offset,limit=100,kind="nominal_long")
+            all_rows.extend(p["items"])
+        self.assertEqual(Counter(r["support"] for r in all_rows),{"dual_multistop_review":118,"dual_limited_review":148,"nominal_review":625})
+        self.assertTrue(all(r["support"]=="dual_multistop_review" for r in all_rows[:118]))
+        self.assertEqual(len({r["id"] for r in all_rows}),891)
+        d=page("rankings",day="2026-11-07")
+        self.assertEqual(d["reference_coverage"]["intervals"],39969)
+        self.assertEqual(d["reference_coverage"]["nominal_reference"],33337)
+        r=next(x for x in d["items"] if x["nominal_long"]>0)
+        e=page("episodes",day=r["date"],line=r["line"],direction=r["direction_id"],kind="nominal_long")
+        self.assertGreater(e["total"],0)
+        self.assertEqual(page("episodes",day=r["date"],line=r["line"],direction=r["direction_id"],kind="dual_long")["total"],0)
+        x=page("items",episode_id=e["items"][0]["id"])
+        self.assertEqual(x["episode_id"],e["items"][0]["id"])
+        self.assertTrue(all(i["support"]=="nominal_only_no_history" for i in x["items"]))
     def test_episode_members(self):
         e=page("episodes",kind="dual_long")["items"][0]
         self.assertNotIn("member_ids",e)
