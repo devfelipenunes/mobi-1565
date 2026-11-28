@@ -14,7 +14,9 @@ export function MobilityMap({ points, description = "Demonstração técnica: po
     let instance: MapInstance | null = null;
     import("maplibre-gl").then(({ Map, NavigationControl }) => {
       if (!active || !container.current) return;
-      instance = new Map({container:container.current,center:[-43.25,-22.92],zoom:10,style:{version:8,sources:{},layers:[{id:"background",type:"background",paint:{"background-color":"#24363a"}}]}, attributionControl:false});
+      const configured=process.env.NEXT_PUBLIC_MOBILITY_BASEMAP_STYLE;
+      const baseStyle=configured?.startsWith("https://")?configured:undefined;
+      instance = new Map({container:container.current,center:[-43.25,-22.92],zoom:10,style:baseStyle??{version:8,sources:{},layers:[{id:"background",type:"background",paint:{"background-color":"#24363a"}}]}, attributionControl:baseStyle?undefined:false});
       map.current=instance;
       instance.addControl(new NavigationControl({showCompass:false}),"top-right");
       instance.on("load",()=>{

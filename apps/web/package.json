@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test:bridge": "node --experimental-strip-types --test tests/backend-health.test.mjs",
+    "test:bridge": "node --experimental-strip-types --test tests/*.test.mjs",
     "test:e2e": "playwright test"
   },
   "engines": {

@@ -1,9 +1,10 @@
 "use client";
 import {useState} from "react";
 import {MobilityMap, type MapPoint} from "./mobility-map";
+import {parseSample,isMode,type VehicleMode} from "../lib/mobility-contract";
 
 export function LiveSample(){
-  const [mode,setMode]=useState("bus");
+  const [mode,setMode]=useState<VehicleMode>("bus");
   const [state,setState]=useState("idle");
   const [points,setPoints]=useState<MapPoint[]>([]);
   const [timestamp,setTimestamp]=useState("");
@@ -12,16 +13,15 @@ export function LiveSample(){
     try{
       const r=await fetch("/api/vehicles?mode="+encodeURIComponent(mode),{cache:"no-store",signal:AbortSignal.timeout(8000)});
       if(!r.ok){setState(r.status===503?"not_configured":"error");return;}
-      const body=await r.json();
-      if(!Array.isArray(body.points)){setState("error");return;}
+      const body=parseSample(await r.json());
       setPoints(body.points);setTimestamp(body.received_at??"");setState(body.points.length?"data":"empty");
     }catch{setState("error");}
   }
   const messages:Record<string,string>={idle:"Nenhuma fonte consultada.",loading:"Consultando amostra...",not_configured:"Conexão ao backend ou amostra real não habilitada.",error:"Dados indisponíveis. Nenhuma posição exibida.",empty:"Fonte respondeu sem posições.",data:"Amostra limitada, não representa toda a frota."};
   return <div>
-    <label>Modal <select value={mode} disabled={state==="loading"} onChange={e=>{setMode(e.target.value);setPoints([]);setState("idle");setTimestamp("");}}><option value="bus">Ônibus</option><option value="brt">BRT</option><option value="tram">VLT</option></select></label>{" "}
+    <label>Modal <select value={mode} disabled={state==="loading"} onChange={e=>{if(!isMode(e.target.value))return;setMode(e.target.value);setPoints([]);setState("idle");setTimestamp("");}}><option value="bus">Ônibus</option><option value="brt">BRT</option><option value="tram">VLT</option></select></label>{" "}
     <button disabled={state==="loading"} onClick={load}>Consultar amostra real</button>
     <p role="status">{messages[state]} {state==="data"&&points.length+" posições."} {timestamp&&"Recebido em "+timestamp}</p>
-    <MobilityMap points={points} description="Consulta técnica ITS; sem mapa-base, sem estimativas de chegada." />
+    <MobilityMap points={points} description="Consulta técnica ITS; sem estimativas de chegada." />
   </div>;
 }
