@@ -84,6 +84,11 @@ class Tests(unittest.TestCase):
         self.assertTrue(cco_chat.grounded_numbers("Não há dado para 28/11.",ev,"Como foi a linha 483 no sábado 28/11?"))
         self.assertTrue(cco_chat.grounded_numbers("Não encontrei a linha 99999.",ev,"Como está a linha 99999?"))
         self.assertFalse(cco_chat.grounded_numbers("A linha 99999 teve 40%.",ev,"Como está a linha 99999?"))
+    def test_unknown_line_is_reported_as_not_found(self):
+        r,_=cco_chat.run_tool(cco_chat.Api(app),"investigate_line",{"line":"99999"},[])
+        self.assertIn("não encontrada",r["error"])
+        r,_=cco_chat.run_tool(cco_chat.Api(app),"data_quality",{},[])
+        self.assertIn("não linhas de ônibus",r["note"]);self.assertEqual(r["official"]["rows"],2442)
     def test_ungrounded_answer_gets_one_rewrite(self):
         replies=[{"content":"","tool_calls":[tool_call(1,"operator_summary")]},{"content":"A GTU realizou 70,5% das viagens."},{"content":"A GTU realizou 6.914 de 11.136 viagens planejadas em agosto."}]
         seen=[]
