@@ -1,7 +1,31 @@
-from fastapi import FastAPI
+import logging
+import time
+from uuid import uuid4
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
+logger = logging.getLogger("mobility")
 app = FastAPI(title="Mobi 1565 — Mobility foundation", version="0.1.0")
+
+@app.middleware("http")
+async def observe(request: Request, call_next):
+    started = time.monotonic()
+    request_id = uuid4().hex
+    try:
+        response = await call_next(request)
+    except Exception:
+        logger.error("request_id=%s method=%s status=500 elapsed_ms=%d",request_id,request.method,int((time.monotonic()-started)*1000))
+        raise
+    response.headers["X-Request-ID"] = request_id
+    route = request.scope.get("route")
+    template = getattr(route,"path","unmatched")
+    logger.info("request_id=%s method=%s route=%s status=%d elapsed_ms=%d",request_id,request.method,template,response.status_code,int((time.monotonic()-started)*1000))
+    return response
 
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "mobility-api", "scope": "foundation", "upstream_checked": False}
+
+@app.get("/version")
+def version():
+    return {"service":"mobility-api","api_version":app.version}
