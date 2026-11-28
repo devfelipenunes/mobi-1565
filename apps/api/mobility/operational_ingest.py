@@ -153,3 +153,11 @@ def source_name(db):
     if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='pilot_source'").fetchone():return "its"
     row=db.execute("SELECT source FROM pilot_source WHERE id=1").fetchone()
     return row[0] if row else "its"
+
+def bind_schedule(db,digest):
+    if len(digest)!=64 or any(c not in "0123456789abcdef" for c in digest):raise ValueError("schedule hash")
+    with db:
+        db.execute("CREATE TABLE IF NOT EXISTS pilot_schedule (id INTEGER PRIMARY KEY CHECK(id=1), digest TEXT NOT NULL)")
+        row=db.execute("SELECT digest FROM pilot_schedule WHERE id=1").fetchone()
+        if row is None:db.execute("INSERT INTO pilot_schedule VALUES (1,?)",(digest,))
+        elif row[0]!=digest:raise ValueError("schedule changed; start a separate pilot")

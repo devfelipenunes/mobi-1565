@@ -1,9 +1,10 @@
 """Explicit opt-in, single-source GTFS worker. No scheduler automatically enabled."""
 import argparse,json,os,time
-from datetime import datetime,timezone
+from datetime import datetime,timezone,timedelta
 from pathlib import Path
 from urllib.error import HTTPError
-from mobility.operational_ingest import open_store,bind_source,prune,persist,stamp,minute_of
+from mobility.operational_ingest import open_store,bind_source,prune,persist,stamp,minute_of,bind_schedule
+from mobility.adapters.feeds import parse_time
 from mobility.operational_gtfs import download,RT_URL,trip_index,collect
 from mobility.operational_metrics import geometry
 from mobility.operational_checkpoint import advance
@@ -24,14 +25,21 @@ def main():
     db=open_store(a.db)
     try:
         bind_source(db,"gtfs.bus")
+        bind_schedule(db,digest)
         while True:
             start=time.monotonic();delay=a.interval
+            limited_at=db.execute("SELECT MAX(collected) FROM attempts WHERE state='rate_limited'").fetchone()[0]
+            if limited_at:
+                remaining=(parse_time(limited_at)+timedelta(minutes=5)-datetime.now(timezone.utc)).total_seconds()
+                if remaining>0:
+                    if a.once:break
+                    time.sleep(remaining)
+            result=None
             try:
                 raw=download(RT_URL,16*1024*1024)
                 now=datetime.now(timezone.utc)
                 result=collect(db,raw,trips,key,now)
                 print(json.dumps({**result,"gtfs_sha256":digest}),flush=True)
-                if analytics:advance(db,"bus",now,*analytics)
             except (OSError,ValueError,OverflowError) as exc:
                 now=datetime.now(timezone.utc)
                 limited=isinstance(exc,HTTPError) and exc.code==429
@@ -39,6 +47,9 @@ def main():
                 persist(db,dict(mode="bus",minute=stamp(minute_of(now)),collected=stamp(now),
                     state="rate_limited" if limited else "unavailable",pages=0,received=0,rejected=0,providers={},rows={}))
                 print(json.dumps({"source":"gtfs.bus","state":"rate_limited" if limited else "unavailable"}),flush=True)
+            if analytics and result is not None:
+                try:advance(db,"bus",datetime.now(timezone.utc),*analytics)
+                except (ValueError,OverflowError):print("pilot analytics unavailable; source collection preserved",flush=True)
             prune(db,datetime.now(timezone.utc),a.retention_days)
             if a.once:break
             time.sleep(max(1,delay-(time.monotonic()-start)))
