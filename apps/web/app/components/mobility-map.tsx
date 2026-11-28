@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import type { Map as MapInstance, GeoJSONSource } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
-export type MapPoint = { id: string; longitude: number; latitude: number };
+import type {MapPoint} from "../lib/mobility-contract";
+export type {MapPoint} from "../lib/mobility-contract";
 export function MobilityMap({ points, description = "Demonstração técnica: pontos sintéticos, sem mapa-base ou dados ao vivo." }: {points: readonly MapPoint[]; description?: string}) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapInstance | null>(null);
@@ -15,14 +16,15 @@ export function MobilityMap({ points, description = "Demonstração técnica: po
     import("maplibre-gl").then(({ Map, NavigationControl }) => {
       if (!active || !container.current) return;
       const configured=process.env.NEXT_PUBLIC_MOBILITY_BASEMAP_STYLE;
+      const osm=process.env.NEXT_PUBLIC_MOBILITY_OSM_DEMO==="1";
       const baseStyle=configured?.startsWith("https://")?configured:undefined;
-      instance = new Map({container:container.current,center:[-43.25,-22.92],zoom:10,style:baseStyle??{version:8,sources:{},layers:[{id:"background",type:"background",paint:{"background-color":"#24363a"}}]}, attributionControl:baseStyle?undefined:false});
+      instance = new Map({container:container.current,center:[-43.25,-22.92],zoom:10,style:baseStyle??(osm?{version:8,sources:{osm:{type:"raster",tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,maxzoom:19,attribution:"© <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap contributors</a>"}},layers:[{id:"osm",type:"raster",source:"osm"}]}:{version:8,sources:{},layers:[{id:"background",type:"background",paint:{"background-color":"#24363a"}}]}), attributionControl:baseStyle||osm?undefined:false});
       map.current=instance;
       instance.addControl(new NavigationControl({showCompass:false}),"top-right");
       instance.on("load",()=>{
         if (!active || !instance) return;
         instance.addSource("observations",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
-        instance.addLayer({id:"observations",type:"circle",source:"observations",paint:{"circle-radius":7,"circle-color":"#81d8b9","circle-stroke-color":"#102020","circle-stroke-width":2}});
+        instance.addLayer({id:"observations",type:"circle",source:"observations",paint:{"circle-radius":7,"circle-color":["match",["get","mode"],"bus","#81d8b9","brt","#f4b860","tram","#b0a5ff","bicycle","#69b7ff","#81d8b9"],"circle-stroke-color":"#102020","circle-stroke-width":2}});
         setReady(true);
       });
       instance.on("error",()=>{if(active)setError(true);});
@@ -33,7 +35,7 @@ export function MobilityMap({ points, description = "Demonstração técnica: po
     if (!ready) return;
     const source=map.current?.getSource("observations") as GeoJSONSource|undefined;
     const valid=points.filter(p=>Number.isFinite(p.longitude)&&Math.abs(p.longitude)<=180&&Number.isFinite(p.latitude)&&Math.abs(p.latitude)<=90);
-    source?.setData({type:"FeatureCollection",features:valid.map(p=>({type:"Feature",id:p.id,properties:{},geometry:{type:"Point",coordinates:[p.longitude,p.latitude]}}))});
+    source?.setData({type:"FeatureCollection",features:valid.map(p=>({type:"Feature",id:p.id,properties:{mode:p.mode??"fixture"},geometry:{type:"Point",coordinates:[p.longitude,p.latitude]}}))});
   },[ready,points]);
   return <div><div ref={container} style={{height:320,borderRadius:12}} role="region" aria-label="Mapa técnico de coordenadas" />
     <p>{error?"Mapa indisponível neste navegador.":description}</p></div>;

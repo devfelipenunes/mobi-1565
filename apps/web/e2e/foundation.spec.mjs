@@ -23,3 +23,5 @@ test("opt-in sample shows real-data state and failure distinctly",async({page})=
   await page.getByRole("button",{name:"Consultar amostra real"}).click();
   await expect(page.getByRole("status")).toContainText("Nenhuma posição exibida");
 });
+
+test("bicycle sample is a station layer",async({page})=>{await page.route("**/api/vehicles?mode=bicycle",r=>r.fulfill({status:200,json:{state:"data",points:[{id:"bike",longitude:-43.2,latitude:-22.9,mode:"bicycle"}],received_at:null}}));await page.goto("/");await page.getByRole("combobox").selectOption("bicycle");await page.getByRole("button",{name:"Consultar amostra real"}).click();await expect(page.getByRole("status")).toContainText("1 posições");await expect(page.getByText(/pontos de bicicletas representam estações/)).toBeVisible();});

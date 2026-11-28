@@ -1,6 +1,6 @@
-export const modes = ["bus","brt","tram"] as const;
+export const modes = ["bus","brt","tram","bicycle"] as const;
 export type VehicleMode = typeof modes[number];
-export type MapPoint = {id:string;longitude:number;latitude:number};
+export type MapPoint = {id:string;longitude:number;latitude:number;mode?:VehicleMode};
 export type Sample = {state:"data"|"empty";points:MapPoint[];received_at:string|null};
 export function isMode(value:unknown):value is VehicleMode {
   return typeof value==="string" && (modes as readonly string[]).includes(value);
@@ -31,7 +31,7 @@ export function fromVehicleGeoJSON(value:unknown,mode:VehicleMode):Sample{
     if(f.type!=="Feature"||g.type!=="Point"||!Array.isArray(c)||c.length!==2||p.mode!==mode)throw new Error("invalid feature");
     const stamp=timestamp(p.received_at);
     if(stamp&&(!received_at||Date.parse(stamp)>Date.parse(received_at)))received_at=stamp;
-    return {id:"sample-"+index,longitude:coordinate(c[0],180),latitude:coordinate(c[1],90)};
+    return {id:"sample-"+index,longitude:coordinate(c[0],180),latitude:coordinate(c[1],90),mode};
   });
   return {state:validateState(body.state,points.length),points,received_at};
 }
@@ -41,7 +41,8 @@ export function parseSample(value:unknown):Sample{
   const points=body.points.map(raw=>{
     const p=object(raw);
     if(typeof p.id!=="string"||!p.id)throw new Error("invalid id");
-    return {id:p.id,longitude:coordinate(p.longitude,180),latitude:coordinate(p.latitude,90)};
+    if(p.mode!==undefined&&!isMode(p.mode))throw new Error("invalid mode");
+    return {id:p.id,longitude:coordinate(p.longitude,180),latitude:coordinate(p.latitude,90),...(isMode(p.mode)?{mode:p.mode}:{})};
   });
   return {state:validateState(body.state,points.length),points,received_at:timestamp(body.received_at)};
 }

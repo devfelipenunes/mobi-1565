@@ -9,8 +9,8 @@ export async function GET(request:Request){
   try{
     const base=new URL(origin);
     if(base.protocol!=="https:" || base.username || base.password || base.pathname!=="/" || base.search || base.hash)return send({state:"invalid_configuration"},503);
-    const url=new URL("/v1/vehicles/sample",base);
-    url.searchParams.set("mode",mode);url.searchParams.set("limit","5");
+    const url=new URL(mode==="bicycle"?"/v1/bicycles/sample":"/v1/vehicles/sample",base);
+    if(mode!=="bicycle")url.searchParams.set("mode",mode);url.searchParams.set("limit","5");
     const r=await fetch(url,{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(6000)});
     if(!r.ok)return send({state:"unavailable"},r.status===503?503:502);
     try{return send(fromVehicleGeoJSON(await r.json(),mode),200);}

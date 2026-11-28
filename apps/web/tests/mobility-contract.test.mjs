@@ -10,3 +10,5 @@ test("typed GeoJSON boundary",()=>{
   assert.throws(()=>parseSample({...value,points:[{id:"a",longitude:181,latitude:0}]}));
   assert.equal(isMode("metro"),false);
 });
+
+test("bicycle station geometry",()=>{const raw={type:"FeatureCollection",state:"data",features:[{type:"Feature",geometry:{type:"Point",coordinates:[-43.2,-22.9]},properties:{mode:"bicycle",station_id:"s",bikes:0}}]};const s=fromVehicleGeoJSON(raw,"bicycle");assert.equal(s.points[0].mode,"bicycle");assert.equal(s.received_at,null);});
