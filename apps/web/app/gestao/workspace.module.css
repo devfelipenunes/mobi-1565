@@ -283,3 +283,10 @@
 .kpiBar b{display:block;height:100%;border-radius:99px;background:var(--pri)}
 .kpis article[data-tone=ok] .kpiBar b{background:#2E9E6B}.kpis article[data-tone=warn] .kpiBar b{background:#D4A017}.kpis article[data-tone=bad] .kpiBar b{background:#E5484D}
 .banner{display:none!important}
+
+/* linhas da fila de episódios: selo da linha ao lado do texto */
+.queue button:has(.epBadge){display:grid!important;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:12px;text-align:left}
+.epBadge{display:grid;place-items:center;height:38px;border-radius:10px;background:#071D41;color:#fff;font:700 14px Raleway,Inter,sans-serif;letter-spacing:-.01em}
+.queue button[aria-pressed=true] .epBadge{background:var(--pri)}
+.epText{display:grid;gap:2px;min-width:0}.epText strong{font:700 14.5px Raleway,Inter,sans-serif;color:var(--fg)}
+.epText span{font-size:13px;color:#2C313A}.epText small{font-size:11.5px;color:var(--muted)}

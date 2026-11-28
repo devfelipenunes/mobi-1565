@@ -50,8 +50,8 @@ export function ChatPanel({context,onOpenLine}:{context:Ctx;onOpenLine:(line:str
  }
  return <div className={styles.root}>
   <button type="button" className={styles.fab} aria-label="Abrir o assistente de IA" aria-expanded={open} onClick={()=>setOpen(o=>!o)} data-testid="chat-fab">
-   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3 0-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="#fff"/><path d="M12 6.2l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z" fill="#00AECF"/></svg>
-   <span className={styles.dot} aria-hidden="true"/></button>
+   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3 0-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="#fff"/><path d="M12 6.2l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z" fill="#00AECF"/></svg>
+   <span className={styles.fabLabel}>Perguntar ao assistente</span></button>
   <section className={`${styles.panel} ${open?styles.on:""} ${big?styles.big:""}`} role="dialog" aria-label="Assistente Rio Integra" aria-hidden={!open} inert={!open} data-testid="chat-panel">
    <header className={styles.head}><span className={styles.spark}><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z" fill="#fff"/></svg></span>
     <div><b>Assistente Rio Integra</b><small>pergunte sobre linhas, episódios e operadoras</small></div>
