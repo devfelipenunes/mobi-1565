@@ -67,7 +67,10 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .warnline{font-size:12.5px;color:#8A5A00;background:#FFF7E6;border:1px solid #F6E2B3;border-radius:8px;padding:8px 10px}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px}
 .mapcard{position:relative;overflow:hidden;height:620px;background:var(--water)}
-.ctr{margin-bottom:18px}.ctr b.bad{color:var(--crit)}
+.ctr{margin-bottom:18px}
+.vjk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:4px 16px 12px}.vjk div{background:var(--rio-soft);border-radius:10px;padding:10px 12px}.vjk small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.vjk b{font-family:var(--h);font-size:19px;color:var(--rio)}
+.vj tr.tot td{border-top:2px solid var(--line);background:var(--bg)}
+@media(max-width:700px){.vjk{grid-template-columns:1fr}}.ctr b.bad{color:var(--crit)}
 .mapcard.full{position:fixed;inset:0;z-index:60;height:100vh;height:100dvh;width:100vw;border-radius:0;border:0;margin:0}
 .mapcard:fullscreen{height:100vh;width:100vw;border-radius:0}
 body.mapfull{overflow:hidden}
@@ -519,6 +522,10 @@ a{color:var(--pri)}
   <div class="regime"><span class="chip">Regime atual: <b style="color:var(--fg);margin-left:4px">IQT · SPPO (Nota Técnica 001/2025)</b></span><span class="chip">Contrato novo, por lote: <b style="color:var(--fg);margin-left:4px">IDT · Sistema RIO (Anexo I.7)</b></span></div>
   <div class="ops" id="ops"></div>
   <div class="card dossie" id="dossie" hidden></div>
+  <div class="card ctr vj"><div class="ch"><h2>Valor em jogo: subsídio por km não comprovado</h2><span class="c">R$ 3,06 por km · sábado A, 10h às 11h10 · estimativa para conversa, não é glosa</span></div>
+    <div class="vjk" id="vjk"></div>
+    <div class="tbl"><table><thead><tr><th>Operadora</th><th class="n">Km não comprovado no GPS</th><th class="n">Na janela (máximo)</th><th class="n">Ajustado pela cobertura do GPS</th><th class="n">Mês, ilustrativo</th></tr></thead><tbody id="vj"></tbody></table></div>
+    <div class="src" style="padding:10px 14px"><b>Máximo:</b> todo o km programado que não aparece no traçado, linha a linha, vezes R$ 3,06. <b>Ajustado:</b> desconta o km que pode ser só GPS que não transmitiu (km medido dividido pela cobertura de minutos da operadora). <b>Mês ilustrativo:</b> se o ritmo da janela se repetisse 16 h por dia, 30 dias; serve só para dar ordem de grandeza. Antes de virar desconto, precisa de cobertura acima de 90% e da apuração oficial.</div></div>
   <div class="card ctr"><div class="ch"><h2>Indicadores do contrato que já dá para medir</h2><span class="c">GPS e GTFS abertos · sábado A, 10h às 11h10 · prévia, não é apuração</span></div>
     <div class="tbl"><table><thead><tr><th>Operadora</th><th class="n" title="Km percorrido no traçado contra o programado">Km cumprido (IA)</th><th class="n">Linhas abaixo de 60% (IFPA)</th><th class="n" title="Linhas com menos de 80% da frota mínima planejada em rua">Linhas com frota abaixo de 80%</th><th class="n">Fora do traçado (T4)</th><th>Qualidade do dado</th></tr></thead><tbody id="ctr"></tbody></table></div>
     <div class="src" style="padding:10px 14px">Qualidade do dado: minutos com registro no período ativo do ônibus e registros sem traçado. Com cobertura abaixo de 90%, a medida serve para conversar com a operadora, não para impugnar. Frota em rua abaixo do planejado é indício a confirmar com a operadora (o GPS pode faltar), não prova de frota faltante.</div></div>
@@ -1366,7 +1373,23 @@ $("#ldp").addEventListener("click", ev => {
 });
 
 /* operadoras */
+function renderVJ() {
+  const el = $("#vj"); if (!el || !CT) return;
+  const R = v => "R$ " + Math.round(v).toLocaleString("pt-BR"), Rk = v => v >= 1e6 ? "R$ " + (v / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mi" : "R$ " + Math.round(v / 1e3).toLocaleString("pt-BR") + " mil";
+  const MES = 16 * 30 / (70 / 60);
+  let tm = 0, ta = 0, tk = 0;
+  const rows = ["Internorte", "Santa Cruz", "Transcarioca", "Intersul"].map(n => {
+    const o = D.operadoras[n], c = CT.operadoras[n]; if (!o || !c) return "";
+    const gap = Math.max(0, o.km_planejado - o.km_gps), gapA = Math.max(0, o.km_planejado - o.km_gps / (c.cobertura_min || 1));
+    const max = o.subsidio_em_risco, adj = gap ? max * gapA / gap : 0;
+    tm += max; ta += adj; tk += gap;
+    return `<tr><td><b>${n}</b></td><td class="n">${Math.round(gap).toLocaleString("pt-BR")} km</td><td class="n"><b>${R(max)}</b></td><td class="n">${R(adj)}</td><td class="n">${Rk(adj * MES)} a ${Rk(max * MES)}</td></tr>`;
+  });
+  el.innerHTML = rows.join("") + `<tr class="tot"><td><b>Quatro consórcios</b></td><td class="n">${Math.round(tk).toLocaleString("pt-BR")} km</td><td class="n"><b>${R(tm)}</b></td><td class="n">${R(ta)}</td><td class="n">${Rk(ta * MES)} a ${Rk(tm * MES)}</td></tr>`;
+  $("#vjk").innerHTML = `<div><small>Em jogo na janela de 1h10</small><b>${R(ta)} a ${R(tm)}</b></div><div><small>Por hora de operação</small><b>${R(ta / (70 / 60))} a ${R(tm / (70 / 60))}</b></div><div><small>Mês, se o ritmo se repetisse</small><b>${Rk(ta * MES)} a ${Rk(tm * MES)}</b></div>`;
+}
 function renderCtr() {
+  renderVJ();
   const el = $("#ctr"); if (!el) return;
   if (!CT) { el.innerHTML = '<tr><td colspan="6">Sem dados de contrato.</td></tr>'; return; }
   const pc = (v, d = 0) => v == null ? "—" : (v * 100).toLocaleString("pt-BR", { maximumFractionDigits: d }) + "%";
