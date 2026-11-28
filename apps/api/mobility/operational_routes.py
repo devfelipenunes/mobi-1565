@@ -50,3 +50,8 @@ def investigation_episode_observations(identifier:str,offset:int=Query(0,ge=0,le
 @router.get("/investigations/rankings")
 def investigation_rankings(offset:int=Query(0,ge=0,le=100000),limit:int=Query(25,ge=1,le=100),day:date|None=None,line:str|None=Query(None,min_length=1,max_length=32),direction:Literal["0","1"]|None=None):
     return page("rankings",offset,limit,day.isoformat() if day else None,line,direction)
+
+from .source_evidence import source_evidence
+@router.get("/source-evidence")
+def historical_source_evidence():
+    return source_evidence()
