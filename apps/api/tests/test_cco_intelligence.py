@@ -20,7 +20,13 @@ class Tests(unittest.TestCase):
         self.assertEqual(d["id"],ep["id"]);self.assertEqual(sum(p["observation_count"] for p in d["points"]),ep["observations"])
         self.assertEqual(d["analysis_mode"],"deterministic");self.assertNotIn(ep["line"],d["nearby_lines"])
         self.assertEqual(d["hypotheses"][0]["level"],"investigate" if len(d["nearby_lines"])>=2 else "insufficient")
-        self.assertEqual(d["hypotheses"][2]["level"],"unavailable")
+        short=d["related_short"]
+        self.assertEqual(d["hypotheses"][2]["level"],"investigate" if short["distinct_stops"]>=2 else "insufficient" if short["matched_short_observations"] else "unavailable")
+        self.assertLessEqual(short["matched_long_observations"],ep["observations"])
+        self.assertLessEqual(len(short["items"]),25)
+        self.assertTrue(all(0<=x["gap_s"]<=300 for x in short["items"]))
+        self.assertEqual(len({x["id"] for x in short["items"]}),len(short["items"]))
+        self.assertIn("no confirmed bunching",short["limitations"])
 
     def test_planning_profile(self):
         r=page("rankings")["items"][0];p=planning_profile(r["line"],r["date"],r["direction_id"])
