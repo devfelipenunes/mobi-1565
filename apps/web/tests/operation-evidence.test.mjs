@@ -1,0 +1,3 @@
+import {test} from "node:test";import assert from "node:assert/strict";import {evidenceFallback,parseEvidence,totals} from "../app/lib/operation-evidence.ts";
+test("verified historical totals",()=>{assert.deepEqual(totals(evidenceFallback.days),{rows:222870,intervals:123111,over_20_min:31074,under_2_min:11619});assert.equal(parseEvidence(evidenceFallback).kind,"historical");});
+test("reject invented or invalid evidence",()=>{const x=structuredClone(evidenceFallback);x.totals.rows++;assert.throws(()=>parseEvidence(x));x.totals.rows--;x.days[0].over_20_min=999999;assert.throws(()=>parseEvidence(x));});
