@@ -1,9 +1,11 @@
-# PRD: Rio Integra · v11 (para codar)
+# PRD: Rio Integra · v11.1 (para codar)
 ### Inteligência operacional que transforma ocorrências do transporte em decisões e avisos úteis
 
-**Builders Day Rio** (1565 + Taicor) · Trilha Prefeitura do Rio (Desafio 10, SMTR) · 28/11/2026 · **v11 (tarde)**
+**Builders Day Rio** (1565 + Taicor) · Trilha Prefeitura do Rio (Desafio 10, SMTR) · 28/11/2026 · **v11.1 (tarde)**
 **Entregas:** parcial nº 1 **13h45** · parcial nº 2 **16h15** · **final 17h30** (repo público + deploy). Pitch: 18h30, 6 min.
 
+> **v11.1:** a aba Operadoras ganha os **indicadores do contrato que já dá para medir com dados abertos** (km cumprido, faixas abaixo de 60%, frota em rua, desvio de traçado e qualidade do dado) e o **valor em jogo**: o subsídio por km que o GPS não comprova fica **entre R$ 20 mil e R$ 40 mil em 1h10 de sábado** nos quatro consórcios (seção 9C). Na operação, o pop-up do evento ganha o **ícone de análise da IA** e o mapa abre em **tela cheia**. Código do protótipo: **PR #72** (sobre a `main` atual).
+>
 > **v11:** entram **causa provável e o que fazer** em cada caso (seção 6C) e **sugestões de replanejamento** com impacto estimado nos indicadores (seção 6D, aba Planejamento). O acesso ao ônibus nas favelas entra como **contexto e possível causa**, não como foco. Números grandes: **espera a mais nas linhas críticas cai de 4,0 para 2,0 min (−50%), cerca de 2 min a menos por viagem (≈ 16 h por ano para quem usa a linha todo dia), sem nenhum ônibus novo** (seção 6D). O texto se alinha ao **catálogo de capacidades v1** do dev (seção 18): nada de afirmar acidente, pane, infração de velocidade, frota faltante ou população afetada. O passageiro **não configura nada**: o app aprende a rotina. Protótipo: [Rio Integra CCO](https://claude.ai/artifact/RQj3mQaCiEzvFwdKXPSkVc) (abas Operação, Linhas, Operadoras, Planejamento e Avisos; pop-up no mapa; assistente de IA). Código do protótipo: PR #62 em `devfelipenunes/mobi-1565`, pasta `prototipo/rio-integra/`.
 >
 > **v10:** incorpora as críticas das rodadas 5 e 6 (seção 17). Muda o tom de três afirmações: o COM Rio não é tratado como "só visualiza alarmes"; a prévia do contrato é **aproximação**, nunca "mesma fórmula"; e nenhuma nota 0 a 20 é exibida. Entram no P0: **detector de intervalo em aberto**, **cobertura do dado** ao lado de cada número, **ciclo de vida do caso** (decidido → operadora confirmou → encerrado) e **fila de qualidade do dado** separada. Protótipo navegável: [Rio Integra CCO](https://claude.ai/artifact/RQj3mQaCiEzvFwdKXPSkVc) (abas Operação, Linhas, Operadoras e Avisos; clicar numa linha do mapa abre o detalhe dela).
@@ -344,13 +346,14 @@ Estados do caso: **candidato → triado → decidido → aviso publicado**. A a�
 
 ## 8. Telas
 
-**Referência visual:** [protótipo navegável](https://claude.ai/artifact/RQj3mQaCiEzvFwdKXPSkVc) (código no PR #62, `prototipo/rio-integra/`). Abas: **Operação · Linhas · Operadoras · Planejamento · Avisos**. Visual inspirado no gov.br Design System (azul #071D41 e #1351B4, botões em pílula, foco tracejado), sem logo oficial. Visual claro, mapa com cores de mapa (água, áreas verdes, vias) e a rede GTFS por cima.
+**Referência visual:** [protótipo navegável](https://claude.ai/artifact/RQj3mQaCiEzvFwdKXPSkVc) (código no PR #72, `prototipo/rio-integra/`). Abas: **Operação · Linhas · Operadoras · Planejamento · Avisos**. Visual inspirado no gov.br Design System (azul #071D41 e #1351B4, botões em pílula, foco tracejado), sem logo oficial. Visual claro, mapa com cores de mapa (água, áreas verdes, vias) e a rede GTFS por cima.
 
 **`/gestao` (aba Operação, P0)**
 - Cabeçalho: abas, contador de críticos abertos na aba Operação, perfil do gestor. O replay roda sozinho, sem relógio sobre o mapa.
 - Mapa (MapLibre): veículos do replay, eventos por gravidade (crítico pulsa) e camadas liga/desliga (Linhas, Ônibus, Eventos, Favelas). Legenda por **gravidade** (crítica, alta, média, baixa).
 - **Filtros no canto superior esquerdo do mapa:** camadas (Linhas, Ônibus, Eventos, Favelas), linha (com autocompletar), operadora e gravidade, com o contador "N ônibus · M eventos" e "Limpar filtros". Filtrar uma linha enquadra o traçado e mostra só os ônibus e eventos dela.
-- **Clicar num evento** (no mapa ou na fila) abre um **pop-up no próprio mapa**: linha, gravidade, o que aconteceu, horário, alertas, espera a mais, causa provável e primeira ação, com os botões Decidir e Ver linha.
+- Botão **⤢ abre o mapa em tela cheia** (Esc sai); **⌂ enquadra a cidade**.
+- **Clicar num evento** (no mapa ou na fila) abre um **pop-up no próprio mapa**: linha, gravidade, o que aconteceu, horário, alertas, espera a mais, causa provável e primeira ação, com os botões Decidir e Ver linha e, no canto inferior direito, o **ícone de IA** (só o ícone): ao clicar, a análise aparece no próprio pop-up com motivo mais provável, outras possibilidades, recomendação e o que confirmar antes. Sem IA, a resposta é montada pelas regras da seção 6C. O mesmo ícone fica no caso e no detalhe da linha.
 - **Clicar numa linha do mapa** abre um painel com: EWT, IR, ônibus agora, espera real × planejada por sentido, P95 do intervalo, **pontos medidos (cobertura)** e os eventos da linha.
 - Fila de eventos com busca por linha, filtro por operadora e filtros Operação / Crítica / Alta / **Qualidade do dado** (duplicados e sem traçado ficam fora da fila operacional).
 - Detalhe do caso:
@@ -365,7 +368,7 @@ Estados do caso: **candidato → triado → decidido → aviso publicado**. A a�
 
 **`/gestao/linhas` (P0):** tabela de todas as linhas ordenada por EWT, com busca, filtro por operadora e marca de **cobertura baixa**; o painel ao lado é o mesmo do clique no mapa.
 
-**`/gestao/operadoras` (P1):** IR e EWT medianos por operadora, linhas com maior espera e botão "Gerar dossiê". Mostra o **regime** de cada número (IQT do SPPO hoje; IDT do Sistema RIO no contrato novo). **Sem nota 0 a 20**: faltam componentes essenciais (climatização, ocupação, sinistros, infrações). Tudo marcado como **"prévia, não é apuração oficial"**.
+**`/gestao/operadoras` (P1):** IR e EWT medianos por operadora, linhas com maior espera e botão "Gerar dossiê". Abaixo, dois cards da seção 9C: **Valor em jogo** (faixa em R$ por operadora) e **Indicadores do contrato que já dá para medir** (km cumprido, faixas abaixo de 60%, frota, desvio e qualidade do dado com o gate). Mostra o **regime** de cada número (IQT do SPPO hoje; IDT do Sistema RIO no contrato novo). **Sem nota 0 a 20**: faltam componentes essenciais (climatização, ocupação, sinistros, infrações). Tudo marcado como **"prévia, não é apuração oficial"**.
 
 **`/gestao/planejamento` (P1):** três visões.
 - **Sugestões de replanejamento** (padrão): um card por linha com causa provável, sugestão, impacto estimado (espera antes e depois, efeito na linha doadora, frota nova) e contexto de acesso quando houver.
@@ -499,6 +502,55 @@ Cumprimento 89,4% · 46 de 315 linhas abaixo de 80% · 24 linhas planejadas sem 
 
 ---
 
+## 9C. Indicadores medíveis hoje e valor em jogo (aba Operadoras)
+
+**Sugestão do grupo:** acrescentar os indicadores do contrato que dá para calcular com os dados que já temos. Gerados por `prototipo/rio-integra/scripts/metricas_contrato.py` (GPS do sábado A, 10h às 11h10, e GTFS de sábado).
+
+| Métrica | Contrato | Como medimos | Status |
+| --- | --- | --- | --- |
+| **Quilometragem (IA)** e **faixas abaixo de 60% (IFPA)** | IQT | Km no traçado (até 60 m dele) contra km programado do GTFS | Prévia na tela |
+| **Frota em rua x planejada (T2)** | base do ICV | Ônibus distintos por minuto contra a frota mínima (duração da viagem ÷ intervalo) | Prévia na tela |
+| **Desvio de traçado (T4)** | afeta IA | Registros a mais de 60 m do traçado informado | Prévia na tela |
+| **Qualidade do dado (gate)** | antes de impugnar | Minutos com registro no período ativo do ônibus e registros sem traçado | Prévia na tela |
+| **Pontualidade de partida (IPP)** | IDT, peso 0,5 | Reconstruir a partida de cada viagem no GPS contra as frequências do GTFS | Próximo (falta a tolerância oficial) |
+| **Cumprimento de viagens (ICV)** | IDT | Viagens detectadas no GPS contra as programadas | Próximo (a regra de "conforme" não é pública) |
+| IOV, IVC, IST, IIT, IRR, IPQ, IVE, IQF | IDT | Sem dado aberto | Marcados como "sem dado" |
+
+**Números do sábado A:**
+
+| | Internorte | Transcarioca | Santa Cruz | Intersul |
+| --- | --- | --- | --- | --- |
+| Km cumprido (IA) | 68% | 74% | 67% | 50% |
+| Linhas abaixo de 60% (IFPA) | 30 de 96 | 9 de 66 | 23 de 100 | 23 de 53 |
+| Linhas com frota abaixo de 80% (T2) | 10 de 92 | 2 de 59 | 11 de 95 | 8 de 42 |
+| Fora do traçado (T4) | 14,2% | 13,5% | 11,7% | 15,1% |
+| Cobertura do GPS (minutos) | 85% | 80% | 85% | 80% |
+| Gate da qualidade do dado | atenção | atenção | atenção | atenção |
+
+**Leitura:** nenhuma operadora passa no gate de 90% de cobertura. Por isso todas as medidas servem para **conversa com a concessionária, não para impugnação**. A frota planejada é a mínima, sem tempo de terminal, então a frota em rua costuma passar de 100%; só as linhas abaixo de 80% importam, e isso é **indício a confirmar** (o GPS pode faltar), nunca "frota faltante". O desvio de 12% a 15% inclui garagem, terminal e ruído do GPS.
+
+### Valor em jogo: subsídio por km não comprovado
+
+A remuneração é por km (R$ 3,06). O card mostra uma **faixa**, porque parte do km que "falta" pode ser GPS que não transmitiu.
+
+- **Máximo:** km programado que não aparece no traçado, linha a linha, × R$ 3,06.
+- **Ajustado pela cobertura:** desconta o km que pode ser só falha de GPS (km medido ÷ cobertura de minutos da operadora).
+- **Mês, ilustrativo:** o ritmo da janela repetido 16 h por dia, 30 dias. Só ordem de grandeza.
+
+| Operadora | Km não comprovado | Na janela (máximo) | Ajustado pela cobertura | Mês, ilustrativo |
+| --- | --- | --- | --- | --- |
+| Internorte | 4.149 km | R$ 13.374 | R$ 8.046 | R$ 3,3 a 5,5 mi |
+| Santa Cruz | 3.387 km | R$ 13.173 | R$ 6.813 | R$ 2,8 a 5,4 mi |
+| Transcarioca | 2.096 km | R$ 7.427 | R$ 1.018 | R$ 0,4 a 3,1 mi |
+| Intersul | 1.922 km | R$ 6.280 | R$ 4.548 | R$ 1,9 a 2,6 mi |
+| **Quatro consórcios** | **11.553 km** | **R$ 40.254** | **R$ 20.425** | **R$ 8,4 a 16,6 mi** |
+
+**Grandes números:** **R$ 20 mil a R$ 40 mil em jogo em 1h10 de sábado** (R$ 17,5 mil a R$ 34,5 mil por hora de operação). Na Transcarioca, o valor cai de R$ 7,4 mil para R$ 1,0 mil depois do ajuste: quase todo o km "faltando" pode ser GPS, e não ônibus parado. É por isso que o produto mostra a qualidade do dado **antes** de cobrar.
+
+**Guardas:** o card diz "estimativa para conversa, não é glosa". Antes de virar desconto, exige cobertura acima de 90% e a apuração oficial da SMTR. Não usar a projeção mensal como número de contrato: há só um sábado de base e nenhum dia útil.
+
+---
+
 ## 10. Arquitetura
 
 ```
@@ -586,9 +638,10 @@ Precisa ter:
 2. **O que já existe:** o COM Rio monitora. **O Rio Integra soma investigação com evidência, prévia do contrato e aviso só para quem é afetado.**
 3. **Demo ao vivo:** evento na 483 → pop-up no mapa → **por que aconteceu** → decisão → passageiro avisado sem configurar nada → export. Depois, o caso duplicado que o agente **não** deixa virar alarme.
 4. **Do caso à rede:** aba Planejamento: nas linhas críticas, a espera a mais cai **de 4 para 2 min (−50%)**, cerca de **2 min por viagem** e **≈ 16 h por ano** para quem usa a linha todo dia, **sem ônibus novo**. Exemplo: remanejar 1 ônibus da 324 para a 721, mostrando o efeito na doadora.
-5. **Prova técnica:** EWT das piores linhas; previsão +26 a +41 p.p. sobre a linha de base nos exemplos; CSVs completos.
-6. **Escala:** mesma arquitetura para BRT, VLT e relatos. Com Jaé e câmeras (P3), entram demanda, lotação e ar-condicionado.
-7. **Modelo:** B2G/B2B. Licença para prefeitura e operadoras, sem cobrar o passageiro. Ainda sem cliente: o pedido é um piloto com o CCO.
+5. **Dinheiro na mesa:** aba Operadoras: **R$ 20 mil a R$ 40 mil de subsídio por km que o GPS não comprova, em 1h10 de sábado**. Mostrar a Transcarioca, onde o valor cai de R$ 7,4 mil para R$ 1 mil quando descontamos a falha de GPS: o produto não cobra sem dado confiável.
+6. **Prova técnica:** EWT das piores linhas; previsão +26 a +41 p.p. sobre a linha de base nos exemplos; CSVs completos.
+7. **Escala:** mesma arquitetura para BRT, VLT e relatos. Com Jaé e câmeras (P3), entram demanda, lotação e ar-condicionado.
+8. **Modelo:** B2G/B2B. Licença para prefeitura e operadoras, sem cobrar o passageiro. Ainda sem cliente: o pedido é um piloto com o CCO.
 
 ---
 
