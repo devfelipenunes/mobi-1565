@@ -1,0 +1,44 @@
+name: Ranking and causal gap evidence
+on:
+  pull_request:
+    paths: ['research/ranking_stability.py','research/gap_replay.py','tests/test_ranking_stability.py','.github/workflows/ranking-gap.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: ranking
+            command: python -m research.ranking_stability
+            artifact: ranking.json
+          - name: gap-483
+            command: python -m research.gap_replay 483
+            artifact: gap.json
+          - name: gap-557
+            command: python -m research.gap_replay 557
+            artifact: gap.json
+          - name: gap-629
+            command: python -m research.gap_replay 629
+            artifact: gap.json
+          - name: gap-863
+            command: python -m research.gap_replay 863
+            artifact: gap.json
+          - name: gap-867
+            command: python -m research.gap_replay 867
+            artifact: gap.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_ranking_stability.py -v
+      - run: ${{ matrix.command }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ranking-gap-${{ matrix.name }}
+          path: ${{ matrix.artifact }}
