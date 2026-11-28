@@ -143,6 +143,17 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .prop b.t{font-family:var(--h);font-size:15px;color:var(--rio)}
 .prop .nums{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--m);font-size:12.5px;color:var(--fg)}
 .src{font-size:11.5px;color:var(--muted);line-height:1.45}
+.aibox{display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin-top:12px}
+.aibtn{width:42px;height:42px;border-radius:50%;background:var(--rio);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 18px -6px rgba(7,29,65,.55),0 0 0 3px rgba(0,174,207,.22);overflow:hidden;white-space:nowrap;transition:width .2s,padding .2s;padding:0}
+.aibtn span{display:none;font-size:13px;font-weight:600}
+.aibtn:hover,.aibtn:focus-visible{width:auto;padding:0 16px 0 12px}
+.aibtn:hover span,.aibtn:focus-visible span{display:inline}
+.aibtn[disabled]{opacity:.6}
+.ai-out{align-self:stretch;border:1px solid var(--line);border-left:3px solid var(--ciano);border-radius:12px;padding:12px 14px;background:var(--surface);font-size:13.5px;line-height:1.5}
+.ai-out .ah2{display:flex;align-items:center;gap:6px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--pri);font-weight:700;margin-bottom:6px}
+.ai-out p{margin:0 0 6px}.ai-out p:last-child{margin:0}
+.ai-out ul{margin:4px 0 8px;padding-left:18px}.ai-out li{margin:3px 0}
+.ai-out .nt{font-size:11.5px;color:var(--muted);margin-top:8px}
 .pop{position:absolute;z-index:6;width:min(320px,calc(100% - 24px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -14px rgba(7,29,65,.45);padding:14px 14px 12px;display:none;font-size:13px}
 .pop.on{display:block;animation:popin .16s ease-out}
 @keyframes popin{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
@@ -1036,6 +1047,61 @@ function renderConduta() {
   $("#ctab").innerHTML = r.map(e => { const c = causa(e); return `<tr data-e="${e.id_evento}"><td class="n">${hm(ts(e.detectado_em))}</td><td><span class="lb">${esc(e.servico)}</span></td><td>${esc(e.operadora)}</td><td style="font-size:12.5px">${esc(e.descricao.split(". ")[0])}</td><td style="font-size:12.5px">${esc(c.H[0].t)} <span class="sit ${c.H[0].n === "provável" ? "sem" : "fraco"}">${c.H[0].n}</span></td><td style="font-size:12.5px;color:var(--fg-2)">${esc(c.faz[0])}</td></tr>`; }).join("");
 }
 
+/* ---------- análise da IA no detalhe ---------- */
+const SPARK = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z" fill="#fff"/><circle cx="19" cy="4.5" r="1.8" fill="#00AECF"/></svg>';
+function aiBox(kind, id) { return `<div class="aibox"><div class="ai-out" hidden></div><button class="aibtn" data-ai="${kind}" data-id="${esc(id)}" title="Pedir à IA uma análise dos motivos e uma recomendação" aria-label="Analisar com IA: motivos e recomendação">${SPARK}<span>Analisar com IA</span></button></div>`; }
+function ctxEvento(e) {
+  const c = causa(e), L = D.linhas[e.servico] || {}, sg = sugestoesPlan().find(x => x.n === e.servico);
+  const viz = D.eventos.filter(x => x !== e && x.lat != null && e.lat != null && x.servico !== e.servico && Math.abs(ts(x.detectado_em) - ts(e.detectado_em)) <= 1200 && dkm(x, e) <= 1.5).slice(0, 6);
+  return `Caso: linha ${e.servico} (${L.nome || ""}, ${e.operadora}), ${e.rotulo}, sentido ${e.sentido || "?"}, gravidade ${e.gravidade}, detectado ${hm(ts(e.detectado_em))}, ${e.n_alertas} alertas, ${e.veiculos.length} veículos.
+Descrição: ${e.descricao}
+Evidência: ${e.evidencia}
+Diagnóstico das regras: ${plano(e).diag}
+Hipóteses das regras: ${c.H.map(h => `${h.t} [${h.n}]: ${h.ev}`).join(" | ")}
+Ações sugeridas pelas regras: ${c.faz.join("; ")}
+Linha na janela: espera a mais ${fmt(L.ewt)} min, IR ${fmt(L.ir, 2)}, sentidos: ${(L.sentidos || []).map(s => `${s.sentido} ${fmt(s.espera_real_min)} contra ${fmt(s.espera_planejada_min)} min, ${s.pontos} pontos`).join("; ")}
+Outras linhas com problema perto no mesmo horário: ${viz.map(x => `${x.servico} ${x.rotulo}`).join(", ") || "nenhuma"}
+${sg ? `Sugestão de replanejamento da linha: ${sg.mov ? `remanejar ${sg.mov.n} ônibus da ${sg.mov.de}` : sg.acao}.` : ""}
+Decisão atual do gestor: ${S.decisoes[e.id_evento] || "pendente"}.`;
+}
+function ctxLinha(n) {
+  const L = D.linhas[n] || {}, sg = sugestoesPlan().find(x => x.n === n), evs = D.eventos.filter(e => e.servico === n && ts(e.detectado_em) <= S.t);
+  return `Linha ${n} (${L.nome || ""}, ${L.operadora || ""}): espera a mais ${fmt(L.ewt)} min, IR ${fmt(L.ir, 2)}, ${L.veic ?? "?"} veículos na janela, ${fmt(L.viagens_plan, 0)} viagens planejadas.
+Sentidos: ${(L.sentidos || []).map(s => `${s.sentido}: espera ${fmt(s.espera_real_min)} contra ${fmt(s.espera_planejada_min)} min, P95 ${fmt(s.p95_intervalo_min, 0)} min, ${s.pontos} pontos medidos`).join("; ")}
+Eventos até agora: ${evs.map(e => `${hm(ts(e.detectado_em))} ${e.rotulo} sentido ${e.sentido} (${e.gravidade}); causa provável pelas regras: ${causaTop(e)}`).join(" | ") || "nenhum"}
+${sg ? `Sugestão de replanejamento: causa ${sg.causa}; ${sg.mov ? `remanejar ${sg.mov.n} ônibus da ${sg.mov.de} (espera a mais ${fmt(sg.m.r - sg.m.p)} para ${fmt(Math.max(0, sg.depois))} min)` : sg.acao}${sg.fav.n ? `; ${sg.fav.n} favelas com acesso fraco perto (${sg.fav.pop} moradores)` : ""}.` : "Sem sugestão de replanejamento (espera a mais abaixo de 3 min)."}`;
+}
+function analiseLocal(kind, id) {
+  if (kind === "ev") {
+    const e = D.eventos.find(x => x.id_evento === id), c = causa(e), top = c.H[0];
+    return `**Motivo mais provável:** ${top.t}. ${top.ev}\n**Outras possibilidades:**\n${c.H.slice(1).map(h => `- ${h.t} (${h.n})`).join("\n")}\n**Recomendação agora:**\n${c.faz.map(f => "- " + f).join("\n")}\n**O que confirmar antes:** o relato da operadora${top.t.startsWith("Problema na via") ? " e as ocorrências do COR no trecho" : ""}.`;
+  }
+  const L = D.linhas[id] || {}, sg = sugestoesPlan().find(x => x.n === id);
+  return sg ? `**Motivo mais provável:** ${sg.causa}.\n**Recomendação:**\n- ${sg.mov ? `Remanejar ${sg.mov.n} ônibus da linha ${sg.mov.de}` : sg.acao}\n- Repetir a medição em outros dias antes de decidir` : `**Leitura:** a linha ${id} está com espera a mais de ${fmt(L.ewt)} min, dentro do aceitável nesta janela.\n**Recomendação:** acompanhar; nada a mudar agora.`;
+}
+async function analisarIA(btn) {
+  const kind = btn.dataset.ai, id = btn.dataset.id, out = btn.parentElement.querySelector(".ai-out");
+  btn.disabled = true; out.hidden = false;
+  const head = `<div class="ah2">${SPARK.replace('fill="#fff"', 'fill="var(--pri)"')} Análise da IA</div>`;
+  out.innerHTML = head + '<div class="typing"><span></span><span></span><span></span></div>';
+  if (CH.ai === undefined) { try { CH.ai = await claude.use("sample"); } catch (_) { CH.ai = null; } }
+  const dados = kind === "ev" ? ctxEvento(D.eventos.find(x => x.id_evento === id)) : ctxLinha(id);
+  const tarefa = kind === "ev" ? "Analise este caso: explique os motivos mais prováveis e recomende o que o gestor deve fazer agora." : `Analise o desempenho da linha ${id}: por que a espera está assim e o que mudar (operação ou planejamento).`;
+  const prompt = `${REGRAS}\n\n${tarefa}\nResponda exatamente neste formato, curto:\n**Motivo mais provável:** uma frase com a evidência.\n**Outras possibilidades:**\n- até 2 itens\n**Recomendação agora:**\n- 2 ou 3 ações concretas, na ordem\n**O que confirmar antes:** uma frase.\n\nDados:\n${dados}`;
+  try {
+    if (!CH.ai) throw { code: "local" };
+    const r = await CH.ai(prompt, { cache: false, modelTier: "default", tools: TOOLS, onText: ({ text }) => { if (text) out.innerHTML = head + md(text); } });
+    out.innerHTML = head + md(r.text || analiseLocal(kind, id)) + '<div class="nt">Gerado por IA a partir dos dados do replay. Quem decide é o gestor.</div>';
+  } catch (err) {
+    out.innerHTML = head + md(analiseLocal(kind, id)) + `<div class="nt">${err && err.code === "rate_limited" ? "IA ocupada agora" : "IA indisponível nesta visualização"}: análise montada pelas regras do Rio Integra.</div>`;
+  }
+  btn.disabled = false; btn.title = "Refazer a análise da IA";
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-ai]"); if (b) { ev.stopPropagation(); analisarIA(b); return; }
+  const l = ev.target.closest(".ai-out .lk"); if (l) irLinha(l.dataset.l);
+}, true);
+
 /* detalhe de linha */
 const TIPO = { buraco: "intervalo anormal", comboio: "comboio", atraso: "atraso", parado: "parado", velocidade: "velocidade", duplicado: "duplicado", frota_abaixo: "baixa oferta" };
 function linhaHTML(serv, where) {
@@ -1069,7 +1135,7 @@ function linhaHead(serv) { const L = D.linhas[serv] || {}; return `<div class="l
 function openLinha(serv) {
   S.linha = serv; baseKey = ""; $("#hintmap").style.display = "none";
   $("#dr-h").innerHTML = linhaHead(serv);
-  $("#dr-b").innerHTML = linhaHTML(serv, "d") + `<a class="btn sm" href="#linhas" data-goto="${esc(serv)}">Abrir na aba Linhas</a>`;
+  $("#dr-b").innerHTML = linhaHTML(serv, "d") + `<a class="btn sm" href="#linhas" data-goto="${esc(serv)}">Abrir na aba Linhas</a>` + aiBox("linha", serv);
   closePop(); $("#drawer").classList.add("on"); focusLine(serv); renderLadder();
 }
 function closeDrawer() { $("#drawer").classList.remove("on"); S.linha = null; baseKey = ""; }
@@ -1161,6 +1227,7 @@ function openCase(id, pan, stay) {
         </div>
       </div>
       ${whyHTML(e)}
+      ${aiBox("ev", e.id_evento)}
     </div>`;
   renderDz(e, p); renderLife(e);
   const lis = $$("#steps li"), fast = !!dec || reduce;
