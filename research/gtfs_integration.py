@@ -8,6 +8,8 @@ def get(url, max_bytes=32*1024*1024):
     return body
 
 import csv, io, zipfile, time
+from datetime import datetime, timezone, timedelta
+from urllib.parse import urlencode
 from google.transit import gtfs_realtime_pb2
 def static_index(body):
     with zipfile.ZipFile(io.BytesIO(body)) as z:
@@ -32,9 +34,16 @@ def main():
     for mode,itsmode in (("onibus","onibus"),("brt","brt")):
         try:
             data,ids=rt_report(get("https://dados.mobilidade.rio/gtfs/realtime/"+mode+"/vehicle-positions"),index,time.time())
-            p=json.loads(get("https://its.mobilidade.rio/v1/geolocalizacao/veiculos?modo="+itsmode+"&limit=500"))
+            attempts=[]
+            now=datetime.now(timezone.utc).replace(second=0,microsecond=0)
+            for offset in (0,1,2):
+                minute=(now-timedelta(minutes=offset)).isoformat().replace("+00:00","Z")
+                p=json.loads(get("https://its.mobilidade.rio/v1/geolocalizacao/veiculos?"+urlencode({"modo":itsmode,"limit":500,"minuto_utc":minute})))
+                attempts.append({"minute":minute,"rows":len(p["data"]),"providers":p.get("providers_status")})
+                if p["data"]: break
+                time.sleep(.35)
             rows=p["data"]; iid={str(r["id_veiculo"]) for r in rows if r.get("id_veiculo")}
-            data["its_sample"]={"rows":len(rows),"truncated":bool(p.get("next_cursor")),"unique_ids":len(iid),"exact_vehicle_overlap":len(iid&ids),
+            data["its_sample"]={"attempts":attempts,"rows":len(rows),"truncated":bool(p.get("next_cursor")),"unique_ids":len(iid),"exact_vehicle_overlap":len(iid&ids) if iid else None,
                                 **{k:match((r.get(k+"_id") for r in rows),index[k]) for k in index}}
             report["feeds"][mode]=data
         except Exception as e: report["feeds"][mode]={"error":type(e).__name__}
