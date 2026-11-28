@@ -21,6 +21,7 @@ O item 1, **valor em jogo por consórcio**, já está no PR #75.
 | 4 | Análise da IA no episódio | Episódios | baixo | Uma rota de API e um botão. Usa a saída dos itens 2 e 3 como contexto. |
 | 5 | Indicadores do contrato | Qualidade, Operadoras | médio | Os scripts já existem no protótipo; falta virar rota da API. |
 | 1b | Valor em jogo vindo da API | Operadoras | baixo | Troca a base fixa do PR #75 por `/api/cco/financeiro`, para qualquer dia. |
+| 6 | Onboarding no primeiro acesso | todas | baixo | Quem chega pela primeira vez entende o produto em menos de um minuto. |
 
 ---
 
@@ -135,6 +136,42 @@ O PR #75 traz a base do sábado A fixa no código. O próximo passo:
 - Rota `/api/cco/financeiro?dia=&janela=` calculada pelo pipeline: km programado (GTFS do dia), km no traçado (GPS), cobertura e `R$ 3,06/km`.
 - O painel passa a ler a rota e mostra o dia e a janela na fonte.
 - Mesmos testes do PR #75, agora contra a resposta da rota.
+
+## 6. Onboarding no primeiro acesso
+
+**História.** Como gestor que abre o CCO pela primeira vez, quero entender em menos de um minuto o que a tela faz e por onde começar, sem precisar de treinamento.
+
+**Referência.** Protótipo no PR #72: botão `?` no topo e funções `onbWelcome`, `onbShow` e `ONB` em `prototipo/rio-integra/index.html`.
+
+**Como funciona.**
+1. **Boas-vindas** (modal): o fluxo em três passos, Detectar, Investigar e Decidir, com "Fazer o tour" e "Agora não".
+2. **Tour guiado** de 8 passos, com destaque na área e um balão ao lado. O tour troca de aba sozinho:
+
+| # | Aba | Destaque | Mensagem |
+|---|---|---|---|
+| 1 | Operação | Mapa | Ônibus azuis, casos coloridos, vermelho é crítico, clique para ver o detalhe |
+| 2 | Operação | Filtros do mapa | Linha, operadora, gravidade e camada de favelas |
+| 3 | Operação | Fila | Casos do mais grave ao menos grave, comece pelo topo |
+| 4 | Operação | Detalhe do caso (abre o 1º da fila) | Evidência, causa provável, decidir, ícone de IA |
+| 5 | Operadoras | Números do topo | Valor em jogo em faixa, dado bom para cobrar, estimativa e não multa |
+| 6 | Operadoras | Cartões por consórcio | Km, regularidade, frota, recorrência, gerar dossiê |
+| 7 | Planejamento | Ranking e mapa da sugestão | Minutos a menos por viagem com zero ônibus novos |
+| 8 | Qualquer | Assistente | Exemplo de pergunta; o `?` no topo reabre o tour |
+
+3. Ao terminar, volta para a Operação.
+
+**Regras.**
+- Aparece só no **primeiro acesso**. Hoje o protótipo guarda em `localStorage`; no app, guardar no perfil do usuário quando houver login, para valer em qualquer computador.
+- Sempre dá para pular (botão, × ou Esc) e rever pelo `?`.
+- Teclado: setas avançam e voltam, Enter avança, Esc fecha.
+- Respeitar `prefers-reduced-motion`. No celular, o balão fica fixo embaixo.
+- Um passo cujo alvo não existe na tela é pulado, sem quebrar o tour.
+
+**Pronto quando.**
+- [ ] Primeiro acesso mostra as boas-vindas; o segundo não.
+- [ ] Os 8 passos funcionam em 1366×768 e em 390 px de largura.
+- [ ] O destaque nunca fica escondido atrás do cabeçalho fixo.
+- [ ] Teste E2E: abrir, avançar até o fim, recarregar e confirmar que não aparece de novo.
 
 ## Fora de escopo
 
