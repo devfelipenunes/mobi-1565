@@ -1,0 +1,3 @@
+import test from "node:test";import assert from "node:assert/strict";import {currentRequest,validRelatedSnapshot} from "../app/lib/request-scope.ts";
+test("scope changes hide previously loaded data and errors",()=>{const a={key:"line=A",data:{count:5},error:false};assert.deepEqual(currentRequest(a,"line=B"),{key:"line=B",data:null,error:false});assert.equal(currentRequest(a,"line=A"),a);assert.equal(currentRequest({...a,error:true},"line=B").error,false);});
+test("long evidence snapshot must be a SHA-256",()=>{assert.equal(validRelatedSnapshot("a".repeat(64)),true);for(const x of [null,"bad","z".repeat(64),42])assert.equal(validRelatedSnapshot(x),false);});
