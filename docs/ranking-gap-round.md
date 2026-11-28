@@ -1,0 +1,2 @@
+# Recursive round 04
+Ranking stability over common line/direction groups with >=20 intervals per day; predeclared 1.5/2/2.5/3x thresholds and prior-day comparison with day 21. Episode sensitivity across adjacency/time tolerances. Causal open-gap replay on public line examples using arrival availability and weak shape-level coverage proxy; no independent labels. Exclude repeated stop keys and ambiguous bands. No production detector, no live polling, no frontend change. Results must retain denominators and uncertainty.
