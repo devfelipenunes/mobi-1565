@@ -1,7 +1,6 @@
 # Web foundation
+Node 22+. Run npm install and npm run dev. npm run build checks TypeScript and Next compilation. Generate and commit a verified npm lockfile before relying on reproducible builds.
 
-Run npm install and npm run dev in this directory (Node 22+). npm run build validates the initial interface. No live data, tracking or product-specific feature. Generate and commit the npm lockfile after a verified installation.
+Vercel project root: apps/web. Main is production, branches are previews. /api/health is liveness only. /api/backend-health uses server-only MOBILITY_API_ORIGIN and returns 503 when unconfigured, 502 for upstream errors. Protected backend requires an authorized server-to-server access policy; do not remove deployment protection to make checks pass.
 
-Vercel project: root directory apps/web, framework Next.js, production branch main; Git integration should create preview deployments for PRs. Do not store tokens in the repository. /api/health is web liveness only.
-
-Separate API project: apps/api, FastAPI; connect via a server-side environment variable once API deployment and access policy are verified. Avoid cross-origin browser calls and public unrestricted proxies. No database needed for this initial foundation.
+The MapLibre component has a neutral local style and uses explicitly synthetic points, no external tiles or live data. Browser/WebGL testing and a real map provider with suitable terms remain separate tasks.
