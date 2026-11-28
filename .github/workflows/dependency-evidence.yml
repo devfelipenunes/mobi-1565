@@ -1,0 +1,41 @@
+name: Dependency evidence
+on:
+  pull_request:
+    paths: ['apps/web/package.json','apps/web/package-lock.json','apps/api/requirements*.txt','.github/workflows/dependency-evidence.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Resolve and verify web dependency lock
+        working-directory: apps/web
+        run: |
+          if test ! -f package-lock.json; then npm install --package-lock-only --ignore-scripts --no-audit --no-fund; fi
+          npm ci --no-audit --no-fund
+          python -c 'import base64,pathlib; b=base64.b64encode(pathlib.Path("package-lock.json").read_bytes()).decode(); [print("WEBLOCK:"+b[i:i+800]) for i in range(0,len(b),800)]'
+      - name: Resolve and verify Python production dependencies
+        working-directory: apps/api
+        run: |
+          python -m venv /tmp/mobi-release-venv
+          source /tmp/mobi-release-venv/bin/activate
+          python -m pip install -r requirements.txt
+          python -m pip check
+          python -m pip freeze > /tmp/mobi-api-lock.txt
+          python -c 'import pathlib; [print("APILOCK:"+line) for line in pathlib.Path("/tmp/mobi-api-lock.txt").read_text().splitlines()]'
+          if test -f requirements-lock.txt; then diff -u requirements-lock.txt /tmp/mobi-api-lock.txt; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dependency-lock-evidence
+          path: |
+            apps/web/package-lock.json
+            /tmp/mobi-api-lock.txt
