@@ -7,8 +7,9 @@ export function localBasemap(value:unknown):StyleSpecification{
  if(!value||typeof value!=="object")throw Error("base");
  const d=value as Record<string,unknown>;
  let vertices=0;
- const features=fields.flatMap(kind=>{const paths=d[kind];if(!Array.isArray(paths)||paths.length>100000)throw Error("base paths");
- return paths.flatMap((raw:unknown)=>{if(!Array.isArray(raw)||raw.length%2||raw.length>200000)throw Error("base path");const coords:Coordinate[]=[];for(let i=0;i<raw.length;i+=2){const x=raw[i],y=raw[i+1];if(typeof x!=="number"||typeof y!=="number"||!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>180||Math.abs(y)>90)throw Error("base coordinate");coords.push([x,y]);}
+ type BasemapFeature={type:"Feature";properties:{kind:typeof fields[number]};geometry:{type:"LineString";coordinates:Coordinate[]}|{type:"Polygon";coordinates:Coordinate[][]}};
+ const features=fields.flatMap<BasemapFeature>(kind=>{const paths=d[kind];if(!Array.isArray(paths)||paths.length>100000)throw Error("base paths");
+ return paths.flatMap<BasemapFeature>((raw:unknown)=>{if(!Array.isArray(raw)||raw.length%2||raw.length>200000)throw Error("base path");const coords:Coordinate[]=[];for(let i=0;i<raw.length;i+=2){const x=raw[i],y=raw[i+1];if(typeof x!=="number"||typeof y!=="number"||!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>180||Math.abs(y)>90)throw Error("base coordinate");coords.push([x,y]);}
  vertices+=coords.length;if(vertices>250000)throw Error("base size");if(kind==="vias"){return coords.length>=2?[{type:"Feature",properties:{kind},geometry:{type:"LineString",coordinates:coords}}]:[];}
  if(coords.length<3)return [];const first=coords[0],last=coords[coords.length-1];if(first[0]!==last[0]||first[1]!==last[1])coords.push(first);if(coords.length<4)return [];
  return [{type:"Feature",properties:{kind},geometry:{type:"Polygon",coordinates:[coords]}}];
