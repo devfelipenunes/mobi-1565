@@ -1,6 +1,6 @@
 # Chat do gestor — contrato (branch `feature/cco-chat-v2`)
 
-Chat que responde o gestor sobre linhas, episódios e operadoras. O agente lê dados **somente pela API HTTP do backend** (`/v1/...`), nunca por import direto dos módulos de dados. Histórico: replay de 7, 14 e 21/11/2026 (10h–11h30) e registros oficiais de agosto. Sem login e sem persistência no servidor: o histórico da conversa vive no navegador.
+Chat que responde o gestor sobre linhas, episódios e operadoras. O agente lê dados **somente pela API HTTP do backend** (`/v1/...`), nunca por import direto dos módulos de dados. Histórico: replay de 7, 14 e 21/11/2026 (10h–11h30) e registros oficiais de agosto. Protótipo de hackathon, sem login e sem persistência no servidor: o histórico da conversa vive no navegador.
 
 ## Fluxo
 navegador → `POST /api/cco/chat` (Next.js, BFF) → `POST /v1/operations/chat` (FastAPI) → LLM (API compatível com OpenAI; padrão DeepSeek) → ferramentas → **GET `/v1/...` do próprio backend**.
@@ -89,3 +89,6 @@ Português simples e curto; só números das ferramentas; candidatos e episódio
 
 ## Fora do escopo
 Autenticação, histórico persistente, dados ao vivo, streaming, envio de avisos.
+
+## Limites de demonstração
+Sem autenticação nova. Até duas consultas generativas simultâneas por processo, orçamento de ferramentas e prazos curtos; indisponibilidade ativa regras locais. Evidências exibem endpoint, status e proveniência quando disponível. A checagem numérica conservadora recusa valores não encontrados nos resultados, mas não comprova interpretação semântica. Não habilitar uma chave paga em exposição pública irrestrita. Não é monitoramento ao vivo nem apuração oficial.

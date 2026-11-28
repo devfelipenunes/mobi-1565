@@ -21,6 +21,14 @@ from mobility.cco_intelligence import router as cco_intelligence_router
 app.include_router(cco_intelligence_router)
 from mobility.cco_display import router as cco_display_router
 app.include_router(cco_display_router)
+from mobility.cco_analytics import router as cco_analytics_router
+app.include_router(cco_analytics_router)
+from mobility.cco_operational_detail import router as cco_detail_router
+app.include_router(cco_detail_router)
+from mobility.cco_drilldown import router as cco_drilldown_router
+app.include_router(cco_drilldown_router)
+from mobility.operational_live_routes import router as live_sources_router
+app.include_router(live_sources_router)
 from mobility.cco_chat import router as cco_chat_router
 app.include_router(cco_chat_router)
 

@@ -1,0 +1,4 @@
+# R06/R07 — conditional recommendations and episode review
+- Existing FastAPI episode guidance adds three recommendations derived from its hypotheses: operational role, missing evidence, action, source, snapshot and mandatory human review. No cause, automatic intervention or financial inference.
+- Existing shared LocalReview component uses one pure validation and serialization helper. The decision requires episode identity, historical scope, matching member context, support policy, provenance, page cardinality and nonempty justification. Export records exact evidence page IDs and source hashes, not a full dossier. Memory-only; no authentication or server persistence.
+- Tests cover named historical cases and mismatches. No new route, external source, credential or deploy.

@@ -4,7 +4,8 @@ Every tool is one (or a few) GET calls to a documented /v1 endpoint, dispatched 
 ASGI app (same routing, validation and status codes as an external client, no network, no extra deps).
 Read-only, no auth. See docs/chat/CONTRATO.md.
 """
-import asyncio,json,logging,os,re,urllib.request
+import asyncio,json,logging,os,re,time,urllib.request
+from threading import BoundedSemaphore
 from pathlib import Path
 from typing import Literal,Optional
 from urllib.parse import quote,urlencode
@@ -14,7 +15,9 @@ from pydantic import BaseModel,Field,field_validator
 logger=logging.getLogger("mobility.chat")
 router=APIRouter(prefix="/v1/operations")
 DAYS=("2026-11-07","2026-11-14","2026-11-21")
-MAX_TOOL_ROUNDS=5
+MAX_TOOL_ROUNDS=3
+MAX_TOOL_CALLS=8
+LLM_SLOTS=BoundedSemaphore(2)
 MAX_TOOL_CHARS=7000
 ID_RE=re.compile(r"^[a-f0-9]{24}$")
 
@@ -77,13 +80,17 @@ def leaks(text):return any(m.lower() in text.lower() for m in LEAK_MARKERS)
 # ---------- in-process access to this backend's HTTP API ----------
 class Api:
     """GET-only client for the backend app. Records every call (the audit trail returned to the UI)."""
-    def __init__(self,app):self.app=app;self.calls=[]
+    def __init__(self,app,deadline=None):self.app=app;self.calls=[];self.deadline=deadline or time.monotonic()+35
     def get(self,path,**params):
         q={k:("true" if v is True else "false" if v is False else v) for k,v in params.items() if v not in (None,"")}
+        if time.monotonic()>=self.deadline or len(self.calls)>=40:raise TimeoutError("chat query budget")
         status,body=asyncio.run(self._request(path,urlencode(q)))
         self.calls.append({"endpoint":"GET "+path+("?"+urlencode(q) if q else ""),"status":status})
         try:data=json.loads(body)
         except ValueError:data=None
+        if isinstance(data,dict):
+            for k in ("source_run","snapshot_sha256"):
+                if isinstance(data.get(k),str):self.calls[-1][k]=data[k]
         if status!=200:
             detail=data.get("detail") if isinstance(data,dict) else None
             return {"error":detail if isinstance(detail,str) else "request failed","status":status}
@@ -98,7 +105,7 @@ class Api:
             if msg["type"]=="http.response.start":sent["status"]=msg["status"]
             elif msg["type"]=="http.response.body":chunks.append(msg.get("body",b""))
         scope={"type":"http","asgi":{"version":"3.0"},"http_version":"1.1","method":"GET","scheme":"http","path":path,"raw_path":path.encode(),"query_string":qs.encode(),"root_path":"","headers":[(b"host",b"internal"),(b"accept",b"application/json")],"client":("127.0.0.1",0),"server":("internal",80)}
-        await asyncio.wait_for(self.app(scope,receive,send),timeout=20)
+        await asyncio.wait_for(self.app(scope,receive,send),timeout=max(0.1,min(5,self.deadline-time.monotonic())))
         return sent.get("status",500),b"".join(chunks)
 
 DROP={"schema_version","snapshot_sha256","source_run","gtfs_sha256","gps_sha256","geometry_sha256","archive_sha256","source_commits","source_runs"}
@@ -127,6 +134,7 @@ def _all_rankings(api,a):
         rows+=p["items"]
         if not p["has_more"]:break
         off+=100
+    else:return {"error":"ranking incompleto: limite de paginação atingido"}
     return [r for r in rows if r["eligible_intervals"]>=20]
 def t_rankings(api,a):
     rows=_all_rankings(api,a)
@@ -163,7 +171,9 @@ def t_investigate_line(api,a):
     p=api.get("/v1/operations/line-profile",line=line)
     if "error" in p:return p
     eps=api.get("/v1/operations/investigations/episodes",line=line,limit=100)
-    items=eps.get("items",[]) if "error" not in eps else []
+    if "error" in eps:return {"error":"episódios indisponíveis","profile":p}
+    if eps.get("has_more"):return {"error":"lista de episódios incompleta","profile":p}
+    items=eps.get("items",[])
     items.sort(key=lambda e:(-e["max_ratio"],e["id"]))
     return {"line":line,"routes":p["routes"],"groups_by_date_and_direction":p["groups"],"episodes_total":eps.get("total",0) if "error" not in eps else None,
             "top_episodes":[{k:e[k] for k in ("id","date","direction_id","kind","observations","stops","max_ratio","span_s","support")} for e in items[:5]],
@@ -221,8 +231,8 @@ def run_tool(api,name,args,actions):
     try:
         if name=="open_line":
             line=str(args.get("line",""))[:32]
-            if not line:return {"error":"linha ausente"},[]
-            actions.append({"type":"open_line","line":line});return {"ok":True},[]
+            if not line or not _known(api,line):return {"error":"linha não encontrada no catálogo"},[c["endpoint"] for c in api.calls[start:]]
+            actions.append({"type":"open_line","line":line});return {"ok":True,"line":line},[c["endpoint"] for c in api.calls[start:]]
         out=slim(TOOLS[name][0](api,args))
     except (KeyError,ValueError,TypeError):out={"error":"argumentos inválidos"}
     return out,[c["endpoint"] for c in api.calls[start:]]
@@ -247,14 +257,43 @@ def _cfg():
 def _complete(key,base,model,messages):
     body=json.dumps({"model":model,"messages":messages,"tools":_spec(),"temperature":0.2,"max_tokens":900}).encode()
     req=urllib.request.Request(base+"/chat/completions",data=body,headers={"Content-Type":"application/json","Authorization":"Bearer "+key})
-    with urllib.request.urlopen(req,timeout=40) as r:return json.loads(r.read(2_000_000))["choices"][0]["message"]
+    with urllib.request.urlopen(req,timeout=8) as r:return json.loads(r.read(2_000_000))["choices"][0]["message"]
+def grounded_numbers(text,evidence):
+    """Conservative numeric check, not proof of semantic accuracy."""
+    from decimal import Decimal,InvalidOperation
+    allowed=set()
+    def number(v):
+        try:return Decimal(str(v).replace(",","."))
+        except InvalidOperation:return None
+    def walk(v):
+        if isinstance(v,dict):
+            for k,x in v.items():
+                walk(x)
+                if isinstance(x,(int,float)) and not isinstance(x,bool) and 0<=x<=1 and ("rate" in k or "ratio" in k or "coverage" in k):
+                    n=number(x)
+                    if n is not None:
+                        allowed.update((n*100,(n*100).quantize(Decimal("1")),(n*100).quantize(Decimal("0.1"))))
+        elif isinstance(v,list):
+            for x in v:walk(x)
+        elif isinstance(v,(int,float)) and not isinstance(v,bool):
+            n=number(v)
+            if n is not None:allowed.add(n)
+        elif isinstance(v,str):
+            for x in re.findall(r"\d+(?:[.,]\d+)?",v):
+                n=number(x)
+                if n is not None:allowed.add(n)
+    walk(evidence)
+    return all(number(x) in allowed for x in re.findall(r"\d+(?:[.,]\d+)?",text))
+
 def ask_llm(msgs,ctx,api):
     key,base,model=_cfg()
     if not key:raise RuntimeError("no key")
     c={k:v for k,v in ctx.model_dump().items() if v}
     messages=[{"role":"system","content":SYSTEM+(json.dumps(c,ensure_ascii=False) if c else "vazio")}]+[m.model_dump() for m in msgs]
     used,actions,nudged=[],[],False
+    evidence=[]
     for _ in range(MAX_TOOL_ROUNDS+2):
+        if time.monotonic()>=api.deadline:raise TimeoutError("chat deadline")
         m=_complete(key,base,model,messages)
         calls=m.get("tool_calls") or []
         if not calls:
@@ -262,14 +301,19 @@ def ask_llm(msgs,ctx,api):
             if text.upper().startswith("FORA_DO_ESCOPO") or leaks(text):
                 return {"answer":OUT_OF_SCOPE,"mode":"llm","model":model,"tools_used":[],"actions":[],"notice":"Pergunta fora do escopo do assistente."}
             # Grounding guard: a numeric answer with no API consultation gets one forced retry.
-            if not api.calls and re.search(r"\d",text) and not nudged:
+            if not evidence and re.search(r"\d",text) and not nudged:
                 nudged=True
                 messages+=[{"role":"assistant","content":text},{"role":"user","content":"Você respondeu sem consultar a API. Consulte as ferramentas e responda de novo usando apenas o que elas devolverem."}]
                 continue
             out={"answer":text or "Não consegui responder agora.","mode":"llm","model":model,"tools_used":used,"actions":actions}
-            if not api.calls and re.search(r"\d",text):out["notice"]="Resposta sem consulta à API: confira os números antes de usar."
+            if re.search(r"\d",text) and not evidence:
+                out.update(answer="Não consegui verificar os números solicitados nos dados históricos.",notice="Resposta sem consulta válida à API.",actions=[])
+            elif not evidence and DOMAIN.search(msgs[-1].content) and not GREETING.search(msgs[-1].content):
+                out.update(answer="Não encontrei evidências suficientes para responder esta pergunta.",notice="Nenhuma consulta válida.",actions=[])
+            elif evidence and not grounded_numbers(text,evidence):
+                out.update(answer="Não consegui verificar todos os números da resposta. Consulte as evidências abaixo ou refine a pergunta.",notice="Resposta numérica não validada.",actions=[])
             return out
-        if len(used)>=MAX_TOOL_ROUNDS*4:break
+        if len(used)+len(calls)>MAX_TOOL_CALLS:raise RuntimeError("tool budget")
         messages.append({"role":"assistant","content":m.get("content") or "","tool_calls":calls})
         for tc in calls:
             name=tc["function"]["name"]
@@ -278,13 +322,10 @@ def ask_llm(msgs,ctx,api):
             result,eps=run_tool(api,name,args,actions)
             used.append({"name":name,"args":args if isinstance(args,dict) else {},"endpoints":eps})
             out=json.dumps(result,ensure_ascii=False,default=str)
-            if len(out)>MAX_TOOL_CHARS:out=out[:MAX_TOOL_CHARS]+"…(truncado)"
+            if len(out)>MAX_TOOL_CHARS:out=json.dumps({"error":"resultado muito grande; refine os filtros"})
+            elif eps and isinstance(result,dict) and "error" not in result and all(c["status"]==200 for c in api.calls if c["endpoint"] in eps):evidence.append(result)
             messages.append({"role":"tool","tool_call_id":tc["id"],"content":out})
-    messages.append({"role":"user","content":"Responda agora com o que já consultou."})
-    m=_complete(key,base,model,messages)
-    text=(m.get("content") or "Não consegui concluir a consulta.").strip()
-    if leaks(text):text=OUT_OF_SCOPE
-    return {"answer":text,"mode":"llm","model":model,"tools_used":used,"actions":actions}
+    return {"answer":"A consulta excedeu o limite da demonstração. Refine a pergunta.","mode":"llm","model":model,"tools_used":used,"actions":[],"notice":"Limite de consulta."}
 
 # ---------- deterministic fallback (same API, no model) ----------
 def _fmt(x):return "sem dado" if x is None else f"{x*100:.0f}%"
@@ -306,7 +347,7 @@ def local_answer(text,ctx,api):
         p=use("line_profile",{"line":line})
         if "groups" in p:
             if re.search(r"mostr|mapa|abr|ver ",t):actions.append({"type":"open_line","line":line})
-            g=[x for x in p["groups"] if x["eligible_intervals"]]
+            g=[x for x in p["groups"] if x["eligible_intervals"]>=20]
             rows="\n".join(f"- {x['date']} sentido {x['direction']}: {_fmt(x['nominal_long_rate'])} de intervalos longos em {x['eligible_intervals']} elegíveis, {x['candidates']} candidatos" for x in g) or "- sem grupo com intervalos elegíveis suficientes"
             return {"answer":f"Linha {line}: {len(p['routes'])} rota(s) no catálogo. Indícios históricos por data e sentido:\n{rows}\nSão indícios a verificar, não ocorrências confirmadas.","tools_used":used,"actions":actions}
     if re.search(r"operadora|empresa|cons[óo]rcio",t):
@@ -314,7 +355,9 @@ def local_answer(text,ctx,api):
         if "items" in p:
             rows="\n".join(f"- {i['consortium']}: {i['performed']} de {i['planned']} viagens realizadas (agosto)" for i in p["items"])
             return {"answer":"Resumo oficial por consórcio (agosto, não comparável ao replay de novembro):\n"+rows,"tools_used":used,"actions":actions}
-    r=use("list_rankings",{"limit":5})
+    if not re.search(r"ranking|priori|piores|pior|mais intervalos|investig.*primeir",t):
+        return {"answer":"Não consigo responder essa pergunta no modo local. Tente consultar uma linha, o ranking ou as operadoras.","tools_used":used,"actions":[]}
+    r=use("list_rankings",{"limit":5,**({"day":ctx.day} if ctx.day else {}),**({"direction":ctx.direction} if ctx.direction else {})})
     if "items" not in r:raise RuntimeError("api unavailable")
     rows="\n".join(f"- linha {x['line']} sentido {x['direction_id']} em {x['date']}: {_fmt(x['nominal_long_rate'])} de intervalos longos ({x['eligible_intervals']} elegíveis)" for x in r["items"])
     return {"answer":"Maiores taxas de intervalos longos no replay histórico:\n"+rows+"\nSão indícios a verificar; não há dado ao vivo.","tools_used":used,"actions":actions}
@@ -324,11 +367,13 @@ def chat(body:ChatIn,request:Request):
     if is_injection(body.messages[-1].content):return refusal("Pergunta fora do escopo do assistente.")
     api=Api(request.app)
     try:
-        out=ask_llm(body.messages,body.context,api);out.setdefault("notice",None)
+        if not LLM_SLOTS.acquire(blocking=False):raise TimeoutError("chat busy")
+        try:out=ask_llm(body.messages,body.context,api);out.setdefault("notice",None)
+        finally:LLM_SLOTS.release()
     except Exception as e:
-        no_key=isinstance(e,RuntimeError)
+        no_key=str(e)=="no key"
         if not no_key:logger.warning("chat llm failure: %s",type(e).__name__)
-        api=Api(request.app)
+        api=Api(request.app,deadline=time.monotonic()+8)
         try:out=local_answer(body.messages[-1].content,body.context,api)
         except Exception:
             logger.exception("chat local failure");raise HTTPException(502,"chat unavailable")

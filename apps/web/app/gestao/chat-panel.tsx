@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import styles from "./chat-panel.module.css";
 
-type Msg={role:"user"|"assistant";content:string;tools?:{label:string;title:string}[];notice?:string|null};
+type Msg={role:"user"|"assistant";content:string;tools?:{label:string;title:string}[];notice?:string|null;mode?:"llm"|"local";calls?:{endpoint:string;status:number;source_run?:string;snapshot_sha256?:string}[]};
 type Ctx={line?:string;day?:string;direction?:string};
 const SUGGESTIONS=["Quais linhas têm mais intervalos longos?","Resuma as operadoras","Explique o ranking de planejamento","Mostre a linha 483"];
 const NAMES:Record<string,string>={overview:"consultou a visão geral",data_quality:"consultou a qualidade dos dados",line_search:"buscou a linha no catálogo",line_profile:"consultou o perfil da linha",list_rankings:"consultou o ranking",list_candidates:"listou os candidatos",candidate_detail:"consultou o candidato",review_guidance:"consultou o checklist de revisão",list_episodes:"listou os episódios",episode_detail:"consultou o episódio",episode_observations:"consultou as observações do episódio",episode_guidance:"consultou as hipóteses do episódio",planning_profile:"consultou o planejamento",operator_summary:"consultou as operadoras",official_departures:"consultou as partidas oficiais",territorial_summary:"consultou o resumo territorial",historical_positions:"consultou as posições históricas",capabilities:"consultou o que o sistema sustenta",network_stats:"consultou as estatísticas da rede",data_sources:"consultou as fontes de dados",investigate_line:"investigou a linha",recurring_lines:"buscou linhas recorrentes",open_line:"abriu a linha na tela"};
@@ -12,7 +12,7 @@ function inline(text:string,onLine:(l:string)=>void):ReactNode[]{
  while((m=re.exec(text))){
   if(m.index>last)out.push(text.slice(last,m.index));
   if(m[1])out.push(<strong key={i++}>{m[1]}</strong>);
-  else out.push(<span key={i++}>{m[2]} <button type="button" className={styles.lk} onClick={()=>onLine(m![3])}>{m[3]}</button></span>);
+  else {const line=m[3];out.push(<span key={i++}>{m[2]} <button type="button" className={styles.lk} onClick={()=>onLine(line)}>{line}</button></span>);}
   last=m.index+m[0].length;
  }
  if(last<text.length)out.push(text.slice(last));return out;
@@ -41,7 +41,7 @@ export function ChatPanel({context,onOpenLine}:{context:Ctx;onOpenLine:(line:str
    const d=await r.json();
    const seen=new Set<string>(),tools:{label:string;title:string}[]=[];
    for(const t of (d.tools_used??[]) as {name:string;endpoints?:string[]}[]){const label=NAMES[t.name]??t.name;if(seen.has(label))continue;seen.add(label);tools.push({label,title:(t.endpoints??[]).join("\n")||"sem chamada à API"});}
-   setMsgs(h=>[...h,{role:"assistant",content:d.answer,tools,notice:d.notice}]);
+   setMsgs(h=>[...h,{role:"assistant",content:d.answer,tools,notice:d.notice,mode:d.mode,calls:d.api_calls}]);
    const a=(d.actions??[]).find((x:{type:string})=>x.type==="open_line");if(a)onOpenLine(a.line);
   }catch(e){
    if(c.signal.aborted&&!(e instanceof DOMException&&e.name==="TimeoutError"))setMsgs(h=>[...h,{role:"assistant",content:"Interrompido."}]);
@@ -63,6 +63,8 @@ export function ChatPanel({context,onOpenLine}:{context:Ctx;onOpenLine:(line:str
     {msgs.map((m,i)=><div key={i} style={{display:"contents"}}>
      {m.tools?.slice(0,6).map(t=><div key={t.label} className={styles.tool} title={t.title}>{t.label}</div>)}
      <div className={`${styles.msg} ${m.role==="user"?styles.me:styles.bot}`}>{m.role==="user"?<p>{m.content}</p>:<Rich text={m.content} onLine={onOpenLine}/>}</div>
+     {m.mode&&<div className={styles.tool}>{m.mode==="llm"?"IA · histórico":"Regras locais · histórico"}</div>}
+     {!!m.calls?.length&&<details className={styles.tool}><summary>Consultas e evidências ({m.calls.length})</summary>{m.calls.map((c,j)=><div key={j}>{c.endpoint} · HTTP {c.status}{c.snapshot_sha256&&<div>Snapshot: {c.snapshot_sha256}</div>}{c.source_run&&<div>Fonte: {c.source_run}</div>}</div>)}</details>}
      {m.notice&&<div className={styles.tool}>{m.notice}</div>}
     </div>)}
     {busy&&<div className={`${styles.msg} ${styles.bot} ${styles.typing}`} data-testid="chat-typing"><i/><i/><i/></div>}

@@ -1,0 +1,29 @@
+name: Operational runtime smoke
+on:
+  pull_request:
+    paths:
+      - 'apps/api/pilot_read_app.py'
+      - 'apps/api/scripts/smoke_pilot_runtime.py'
+      - '.github/workflows/operational-runtime-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: operational-runtime-smoke-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt -r requirements-test.txt
+      - run: PYTHONPATH=. python scripts/smoke_pilot_runtime.py
