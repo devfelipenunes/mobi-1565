@@ -1,0 +1,27 @@
+name: geometry_match
+on:
+  pull_request:
+    paths:
+      - 'research/geometry_match.py'
+      - 'tests/test_geometry_match.py'
+      - '.github/workflows/geometry_match.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-research.txt
+      - run: python -m unittest discover -s tests -p 'test_geometry_match.py' -v
+      - run: mkdir -p reports && python research/geometry_match.py > reports/geometry_match.json
+      - run: cat reports/geometry_match.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geometry_match-evidence
+          path: reports/geometry_match.json
