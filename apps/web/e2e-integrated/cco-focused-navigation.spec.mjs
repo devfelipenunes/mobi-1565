@@ -6,7 +6,7 @@ test("five primary areas, contextual tools, and historical investigation review"
  const main=page.getByRole("navigation",{name:"Seções do CCO"});
  await expect(main.getByRole("button")).toHaveText(["Operação","Investigações","Linhas","Operadoras","Qualidade"]);
  const tools=page.getByRole("navigation",{name:"Ferramentas e evidências"});
- await expect(tools.getByRole("button")).toHaveText(["Visão geral","Rede","Replay"]);
+ await expect(tools.getByRole("button")).toHaveText(["Visão geral","Rede","Replay","Rede em números"]);
  await main.getByRole("button",{name:"Investigações"}).click();
  await expect(tools.getByRole("button")).toHaveText(["Episódios","Ranking","Indicadores","Avisos"]);
  await page.getByLabel("Data",{exact:true}).selectOption("2026-11-21");
