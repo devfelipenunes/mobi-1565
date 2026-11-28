@@ -3,10 +3,12 @@ import time
 from uuid import uuid4
 from fastapi import FastAPI, Request
 from mobility.query_routes import router
+from mobility.network_routes import router as network_router
 
 logger = logging.getLogger("mobility")
 app = FastAPI(title="Mobi 1565 — Mobility foundation", version="0.1.0")
 app.include_router(router)
+app.include_router(network_router)
 
 @app.middleware("http")
 async def observe(request: Request, call_next):
