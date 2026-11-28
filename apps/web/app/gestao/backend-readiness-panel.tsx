@@ -19,6 +19,6 @@ export function BackendReadinessPanel(){
   return()=>controller.abort();
  },[reload]);
  return <section className={styles.card}><h2>Disponibilidade do backend · histórico</h2><p role="status">{message}</p><button onClick={()=>setReload(n=>n+1)}>Verificar capacidades</button>
- {data&&<><div className={styles.operatorCards}>{CAPABILITIES.map(key=><article key={key}><h3>{labels[key]}</h3><p>{data.checks[key]==="ready"?"Validada":"Indisponível"}</p></article>)}</div><p>Amostra ao vivo: {data.live_sample_enabled?"habilitada, não verificada":"desabilitada"}. Piloto: {data.pilot_configured?"configurado, não verificado":"não configurado"}. Disponibilidade externa e cobertura da frota não verificadas.</p></>}
+ {data&&<><div className={styles.operatorCards}>{CAPABILITIES.map(key=><article key={key}><h3>{labels[key]}</h3><p>{data.checks[key]==="ready"?"Validada":"Indisponível"}</p></article>)}<article><h3>Posições históricas · 1 minuto</h3><p>{data.checks.minute_positions==="ready"?"Validada":data.checks.minute_positions==="unavailable"?"Indisponível":"Não verificada nesta versão"}</p></article></div><p>Amostra ao vivo: {data.live_sample_enabled?"habilitada, não verificada":"desabilitada"}. Piloto: {data.pilot_configured?"configurado, não verificado":"não configurado"}. Disponibilidade externa e cobertura da frota não verificadas.</p></>}
  </section>;
 }

@@ -45,3 +45,12 @@ test("critical analytics bridge preserves conflict status and reference",async(t
  const r=await analytics(new Request("https://public.test/api/cco/analytics?view=overview"));
  assert.equal(r.status,409);assert.equal((await r.json()).state,"snapshot_mismatch");assert.equal(r.headers.get("x-request-id"),id);
 });
+
+test("accepts legacy readiness and validates the optional minute capability",()=>{
+ const old=payload();assert.equal(parseReadiness(old,200).checks.minute_positions,undefined);
+ const d=payload();d.checks.minute_positions="ready";assert.equal(parseReadiness(d,200).checks.minute_positions,"ready");
+ d.checks.minute_positions="unavailable";assert.throws(()=>parseReadiness(d,200));
+ d.status="degraded";assert.equal(parseReadiness(d,503).checks.minute_positions,"unavailable");
+ d.checks.minute_positions="unknown";assert.throws(()=>parseReadiness(d,503));
+ const extra=payload();extra.checks.unknown="ready";assert.throws(()=>parseReadiness(extra,200));
+});

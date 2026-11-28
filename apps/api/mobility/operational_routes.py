@@ -17,13 +17,21 @@ def historical_capabilities():
     return capability_evidence()
 
 from .investigation import overview, page, detail
+
+INVESTIGATION_DAYS = frozenset(date.fromisoformat(value) for value in ("2026-11-07", "2026-11-14", "2026-11-21"))
+
+def investigation_day(day: date | None) -> str | None:
+    if day is not None and day not in INVESTIGATION_DAYS:
+        raise HTTPException(400, "Date outside historical investigation coverage")
+    return day.isoformat() if day is not None else None
+
 @router.get("/investigations")
 def investigation_overview():
     return overview()
 
 @router.get("/investigations/candidates")
 def investigation_candidates(offset:int=Query(0,ge=0,le=100000),limit:int=Query(25,ge=1,le=100),day:date|None=None,line:str|None=Query(None,min_length=1,max_length=32),direction:Literal["0","1"]|None=None,dual_only:bool=False,order:Literal["review"]|None=None,stop_id:str|None=Query(None,min_length=1,max_length=128)):
-    return page("items",offset,limit,day.isoformat() if day else None,line,direction,dual_only=dual_only,order=order,stop_id=stop_id)
+    return page("items",offset,limit,investigation_day(day),line,direction,dual_only=dual_only,order=order,stop_id=stop_id)
 
 @router.get("/investigations/candidates/{identifier}")
 def investigation_candidate(identifier:str):
@@ -33,7 +41,7 @@ def investigation_candidate(identifier:str):
 
 @router.get("/investigations/episodes")
 def investigation_episodes(offset:int=Query(0,ge=0,le=100000),limit:int=Query(25,ge=1,le=100),day:date|None=None,line:str|None=Query(None,min_length=1,max_length=32),direction:Literal["0","1"]|None=None,kind:Literal["nominal_long","dual_long"]|None=None):
-    return page("episodes",offset,limit,day.isoformat() if day else None,line,direction,kind=kind)
+    return page("episodes",offset,limit,investigation_day(day),line,direction,kind=kind)
 
 @router.get("/investigations/episodes/{identifier}")
 def investigation_episode(identifier:str):
@@ -49,7 +57,7 @@ def investigation_episode_observations(identifier:str,offset:int=Query(0,ge=0,le
 
 @router.get("/investigations/rankings")
 def investigation_rankings(offset:int=Query(0,ge=0,le=100000),limit:int=Query(25,ge=1,le=100),day:date|None=None,line:str|None=Query(None,min_length=1,max_length=32),direction:Literal["0","1"]|None=None):
-    return page("rankings",offset,limit,day.isoformat() if day else None,line,direction)
+    return page("rankings",offset,limit,investigation_day(day),line,direction)
 
 from .source_evidence import source_evidence
 @router.get("/source-evidence")
