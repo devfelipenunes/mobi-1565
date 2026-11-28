@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import type {Map as MapInstance,GeoJSONSource} from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import {loadLocalBasemap,localBasemapSource} from "../lib/cco-local-basemap";
 import type {MapPoint} from "../lib/mobility-contract";
 export type {MapPoint} from "../lib/mobility-contract";
 export type DisplayLine={id:string;coordinates:[number,number][]};
@@ -18,20 +19,24 @@ const EMPTY_LINES:readonly DisplayLine[]=[];
 export function MobilityMap({points,description="Demonstração técnica de coordenadas.",height=320,fitPoints=false,lines=EMPTY_LINES,onPointSelect,focusPoint}:{points:readonly MapPoint[];description?:string;height?:number;fitPoints?:boolean;lines?:readonly DisplayLine[];onPointSelect?:(id:string)=>void;focusPoint?:MapPoint}){
  const container=useRef<HTMLDivElement>(null),map=useRef<MapInstance|null>(null),latest=useRef(points),latestLines=useRef(lines),firstFit=useRef(false);
  const selectRef=useRef(onPointSelect);selectRef.current=onPointSelect;
- const [state,setState]=useState<"loading"|"ready"|"fallback">("loading"),[baseError,setBaseError]=useState(false),[rendered,setRendered]=useState(0);
+ const [state,setState]=useState<"loading"|"ready"|"fallback">("loading"),[baseError,setBaseError]=useState(false),[mapBase,setMapBase]=useState("loading"),[rendered,setRendered]=useState(0);
  latest.current=points;latestLines.current=lines;
  useEffect(()=>{
   let active=true,instance:MapInstance|null=null,failed=false,timeout:ReturnType<typeof setTimeout>|undefined;
   const neutral={version:8 as const,sources:{},layers:[{id:"background",type:"background" as const,paint:{"background-color":"#e6ece8"}}]};
   const fail=()=>{if(!active||failed)return;failed=true;setState("fallback");instance?.remove();map.current=null;};
   timeout=setTimeout(fail,12000);
-  import("maplibre-gl").then(({Map,NavigationControl,setWorkerUrl})=>{
+  import("maplibre-gl").then(async ({Map,NavigationControl,setWorkerUrl})=>{
    if(!active||failed||!container.current)return;
    // Explicit same-origin worker and sibling modules bypass bundler worker URL rewriting.
    setWorkerUrl(new URL("/maplibre/maplibre-gl-worker.mjs",window.location.origin).href);
    const configured=process.env.NEXT_PUBLIC_MOBILITY_BASEMAP_STYLE,osm=process.env.NEXT_PUBLIC_MOBILITY_OSM_DEMO==="1";
-   const baseStyle=configured?.startsWith("https://")?configured:configured==="off"||osm?undefined:"https://tiles.openfreemap.org/styles/liberty";
-   instance=new Map({container:container.current,center:[-43.25,-22.92],zoom:10,style:baseStyle??(osm?{version:8,sources:{osm:{type:"raster",tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,maxzoom:19,attribution:"© <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap contributors</a>"}},layers:[{id:"osm",type:"raster",source:"osm"}]}:neutral),attributionControl:baseStyle||osm?undefined:false});
+   const baseStyle=configured?.startsWith("https://")?configured:undefined;
+   let offline:Awaited<ReturnType<typeof loadLocalBasemap>>|null=null;
+   if(configured!=="off"&&!baseStyle&&!osm){try{offline=await loadLocalBasemap();}catch{if(active)setBaseError(true);}}
+   if(!active||failed||!container.current)return;
+   setMapBase(baseStyle||osm?"external":offline?"local":"neutral");
+   instance=new Map({container:container.current,center:[-43.25,-22.92],zoom:10,style:baseStyle??(osm?{version:8,sources:{osm:{type:"raster",tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,maxzoom:19,attribution:"© <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap contributors</a>"}},layers:[{id:"osm",type:"raster",source:"osm"}]}:offline??neutral),attributionControl:undefined});
    map.current=instance;instance.addControl(new NavigationControl({showCompass:false}),"top-right");
    const add=()=>{if(!active||failed||!instance||instance.getSource("observations"))return;instance.addSource("network",{type:"geojson",data:lineGeo(latestLines.current)});instance.addLayer({id:"network",type:"line",source:"network",paint:{"line-color":"#527591","line-width":1.5,"line-opacity":0.55}});instance.addSource("observations",{type:"geojson",data:geo(latest.current)});instance.addLayer({id:"observations",type:"circle",source:"observations",paint:{"circle-radius":["case",[">",["get","observations"],0],["interpolate",["linear"],["get","observations"],1,3,25,8,100,12],7],"circle-color":["case",[">",["get","observations"],0],"#bd641e",["match",["get","mode"],"bus",colors.bus,"brt",colors.brt,"tram",colors.tram,"bicycle",colors.bicycle,colors.fixture]],"circle-stroke-color":"#ffffff","circle-stroke-width":1}});
     const valid=validPoints(latest.current);if(fitPoints&&!firstFit.current&&(valid.length||latestLines.current.length)){firstFit.current=true;const xs=valid.map(p=>p.longitude),ys=valid.map(p=>p.latitude);for(const l of latestLines.current)for(const [x,y] of l.coordinates){xs.push(x);ys.push(y);}instance.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:45,maxZoom:14,duration:0});}
@@ -41,15 +46,15 @@ export function MobilityMap({points,description="Demonstração técnica de coor
    instance.on("mouseenter","observations",()=>{if(selectRef.current&&instance)instance.getCanvas().style.cursor="pointer";});instance.on("mouseleave","observations",()=>{if(instance)instance.getCanvas().style.cursor="";});
    instance.on("idle",()=>{if(!active||failed||!instance?.getLayer("observations"))return;const count=instance.queryRenderedFeatures({layers:["observations"]}).length;setRendered(count);if(count>0||!latest.current.length){clearTimeout(timeout);setState("ready");}});
    let recovered=false;
-   instance.on("error",(e)=>{if(!active||failed||!instance)return;if(/worker|webgl/i.test(String(e.error))){fail();return;}if(!recovered){recovered=true;setBaseError(true);instance.setStyle(neutral);}});
+   instance.on("error",(e)=>{if(!active||failed||!instance)return;if(/worker|webgl/i.test(String(e.error))){fail();return;}if(!recovered){recovered=true;if(baseStyle||osm){loadLocalBasemap().then(style=>{if(active&&!failed&&instance){setMapBase("local");instance.setStyle(style);}}).catch(()=>{if(active&&!failed&&instance){setBaseError(true);setMapBase("neutral");instance.setStyle(neutral);}});}else{setBaseError(true);setMapBase("neutral");instance.setStyle(neutral);}}});
   }).catch(fail);
   return()=>{active=false;clearTimeout(timeout);if(!failed)instance?.remove();map.current=null;};
  },[fitPoints]);
  useEffect(()=>{const source=map.current?.getSource("observations") as GeoJSONSource|undefined;source?.setData(geo(points));},[points]);
  useEffect(()=>{const source=map.current?.getSource("network") as GeoJSONSource|undefined;source?.setData(lineGeo(lines));},[lines]);
  useEffect(()=>{if(state==="ready"&&focusPoint)map.current?.easeTo({center:[focusPoint.longitude,focusPoint.latitude],zoom:14,duration:0});},[state,focusPoint?.longitude,focusPoint?.latitude]);
- return <div data-testid="mobility-map" data-map-state={state} data-rendered-points={rendered} data-network-lines={lines.length}>
+ return <div data-testid="mobility-map" data-map-state={state} data-map-base={mapBase} data-rendered-points={rendered} data-network-lines={lines.length}>
   <div style={{height,borderRadius:12,position:"relative",overflow:"hidden"}}><div ref={container} style={{position:"absolute",inset:0,visibility:state==="ready"?"visible":"hidden"}} role="region" aria-label="Mapa técnico de coordenadas" />{state!=="ready"&&<Coordinates points={points} lines={lines}/>}</div>
-  <p>{state==="fallback"?"Mapa interativo indisponível. Coordenadas em representação simplificada, sem mapa-base.":state==="loading"?"Carregando mapa interativo; coordenadas já disponíveis.":baseError?"Mapa-base indisponível. Pontos exibidos sem cartografia.":description}</p>
+  <p>{state==="fallback"?"Mapa interativo indisponível. Coordenadas em representação simplificada, sem mapa-base.":state==="loading"?"Carregando mapa interativo; coordenadas já disponíveis.":baseError?"Mapa-base indisponível. Pontos exibidos sem cartografia.":description}{state==="ready"&&mapBase==="local"&&<> · <a href={localBasemapSource}>Cartografia local de referência</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></>}</p>
  </div>;
 }

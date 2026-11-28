@@ -12,7 +12,7 @@ concurrency:
 permissions:
   contents: read
 env:
-  NEXT_PUBLIC_MOBILITY_BASEMAP_STYLE: off
+  NEXT_PUBLIC_MOBILITY_BASEMAP_STYLE: local
 jobs:
   integrated:
     runs-on: ubuntu-latest
@@ -37,9 +37,9 @@ jobs:
         run: |
           set -euo pipefail
           tmp=$(mktemp -d)
-          git fetch --no-tags --depth=1 origin 7ab4731f9e04a5c2b18fbf70ab19698b62181129
+          git fetch --no-tags --depth=1 origin bf0ccb2109c8f08c44b980c134a4c80e94acc868
           mkdir -p "$tmp/reference"
-          git archive 7ab4731f9e04a5c2b18fbf70ab19698b62181129 prototipo/rio-integra | tar -x -C "$tmp/reference"
+          git archive bf0ccb2109c8f08c44b980c134a4c80e94acc868 prototipo/rio-integra | tar -x -C "$tmp/reference"
           python -m http.server 8000 --bind 127.0.0.1 --directory "$tmp/reference/prototipo/rio-integra" > "$tmp/reference.log" 2>&1 &
           reference=$!
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=127.0.0.1' -addext 'subjectAltName=IP:127.0.0.1' -keyout "$tmp/key.pem" -out "$tmp/cert.pem" 2>/dev/null
