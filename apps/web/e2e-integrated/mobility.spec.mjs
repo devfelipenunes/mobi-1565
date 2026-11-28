@@ -17,7 +17,7 @@ test("Next bridge to actual FastAPI over TLS",async({request,page})=>{
   }
   await page.goto("/");
   await page.getByText("Amostra de mobilidade real (consulta à fonte)").click();
-  await page.getByRole("combobox").selectOption("bicycle");
+  await page.getByLabel("Modal").selectOption("bicycle");
   await page.getByRole("button",{name:"Consultar amostra real"}).click();
   await expect(page.getByRole("status")).toContainText("1 posições");
   await expect(page.locator(".maplibregl-canvas").last()).toBeVisible();
