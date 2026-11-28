@@ -1,5 +1,6 @@
 """Historical, bounded evidence summaries and deterministic review guidance."""
 from collections import Counter,defaultdict
+from functools import lru_cache
 from fastapi import APIRouter,Query,HTTPException
 from .investigation import _catalog,detail
 from .investigation_snapshot import RAW_SHA256,SOURCE_RUN
@@ -47,17 +48,34 @@ def _time(s):
 def _distance(a,b):
     return hypot((a[0]-b[0])*111320*cos(radians((a[1]+b[1])/2)),(a[1]-b[1])*110540)
 
+@lru_cache(maxsize=1)
+def _short_context_index():
+    from .cco_drilldown import data
+    _, episodes, members = data()
+    index = defaultdict(list)
+    for sid, short in episodes.items():
+        key = (short["date"], short["line"], str(short["direction"]))
+        index[key].append((sid, short, members[sid]))
+    return index
+
+@lru_cache(maxsize=1)
+def _long_day_index():
+    d, _, _ = _catalog()
+    index = defaultdict(list)
+    for x in d["items"]:
+        index[x["date"]].append((x, _time(x["start_utc"]), _time(x["end_utc"])))
+    return index
+
 def related_short_evidence(e, members):
     # Same date, line, direction, shape, stop and sequence; proximity is not cause.
-    from .cco_drilldown import data as short_data, SOURCE_RUN as short_source, RAW_SHA256 as short_sha
-    _, episodes, short_members = short_data()
+    from .cco_drilldown import SOURCE_RUN as short_source, RAW_SHA256 as short_sha
+    context = (e["date"], e["line"], str(e["direction_id"]))
     keys=defaultdict(list)
     for m in members:
         keys[(m["shape_id"],m["stop_id"],str(m["stop_sequence"]))].append((_time(m["start_utc"]),_time(m["end_utc"]),m["id"]))
     matched=[];matched_long=set();stops=set()
-    for sid,short in episodes.items():
-        if short["date"]!=e["date"] or short["line"]!=e["line"] or str(short["direction"])!=str(e["direction_id"]):continue
-        for m in short_members[sid]:
+    for sid,short,short_members in _short_context_index().get(context, ()):
+        for m in short_members:
             candidates=keys.get((short["shape_id"],m["stop_id"],str(m["stop_sequence"])),[])
             near=[(max(0,a-m["end_epoch"],m["start_epoch"]-b),mid) for a,b,mid in candidates]
             near=[(gap,mid) for gap,mid in near if gap<=300]
@@ -75,9 +93,8 @@ def episode_guidance(id:str=Query(min_length=24,max_length=24,pattern="^[a-f0-9]
     members=[items[k] for k in e["member_ids"]];coords=geometry()["coordinates"]
     own=[(coords[x["stop_id"]],_time(x["start_utc"]),_time(x["end_utc"])) for x in members]
     nearby=set()
-    for x in d["items"]:
-        if x["date"]!=e["date"] or x["line"]==e["line"] or x["stop_id"] not in coords or x["line"] in nearby:continue
-        a,b=_time(x["start_utc"]),_time(x["end_utc"])
+    for x,a,b in _long_day_index().get(e["date"], ()):
+        if x["line"]==e["line"] or x["stop_id"] not in coords or x["line"] in nearby:continue
         if any(max(0,a-end,start-b)<=1200 and _distance(point,coords[x["stop_id"]])<=1500 for point,start,end in own):nearby.add(x["line"])
     dates=sorted({x["date"] for x in d["items"] if x["line"]==e["line"] and x["direction_id"]==e["direction_id"]})
     short=related_short_evidence(e,members)

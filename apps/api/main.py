@@ -2,6 +2,8 @@ import logging
 import time
 from uuid import uuid4
 from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from mobility.readiness import readiness, ReadinessResponse
 from mobility.query_routes import router
 from mobility.network_routes import router as network_router
 
@@ -34,6 +36,7 @@ app.include_router(live_sources_router)
 async def observe(request: Request, call_next):
     started = time.monotonic()
     request_id = uuid4().hex
+    request.state.request_id = request_id
     try:
         response = await call_next(request)
     except Exception:
@@ -48,6 +51,21 @@ async def observe(request: Request, call_next):
 @app.get("/health")
 def health():
     return {"status":"ok","service":"mobility-api","scope":"foundation","upstream_checked":False}
+
+@app.exception_handler(Exception)
+async def unexpected_error(request: Request, exc: Exception):
+    # Do not expose exception text, paths, query parameters or upstream secrets.
+    request_id = getattr(request.state, "request_id", None) or uuid4().hex
+    return JSONResponse(
+        {"detail": "Internal server error", "request_id": request_id},
+        status_code=500, headers={"X-Request-ID": request_id, "Cache-Control": "no-store"},
+    )
+
+@app.get("/ready", response_model=ReadinessResponse, responses={503: {"model": ReadinessResponse}})
+def ready():
+    result = readiness()
+    return JSONResponse(result.model_dump(), status_code=200 if result.status == "ready" else 503,
+                        headers={"Cache-Control": "no-store"})
 
 @app.get("/version")
 def version():
