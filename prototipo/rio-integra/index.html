@@ -712,7 +712,7 @@ function popEvento(e) {
   showPop(`<div class="ph"><span class="lb">${esc(e.servico)}</span><span class="chip sevc g-${e.gravidade}">${e.gravidade}</span><span class="chip">${esc(e.operadora)}</span></div>
     <h4>${esc(e.rotulo)}${e.sentido ? " · sentido " + esc(e.sentido) : ""}</h4>
     <p>${esc(e.descricao)}</p>
-    <div class="pk"><div><small>Detectado</small><b>${hm(ts(e.detectado_em))}</b></div><div><small>Alertas</small><b>${e.n_alertas ?? "—"}</b></div><div><small>Espera a mais</small><b class="${(L.ewt || 0) > 5 ? "bad" : ""}">${L.ewt == null ? "—" : fmt(L.ewt) + " min"}</b></div></div>
+    <div class="pk"><div><small>Detectado</small><b>${hm(ts(e.detectado_em))}</b></div><div><small>Alertas</small><b>${e.n_alertas ?? "—"}</b></div><div><small>Espera +</small><b class="${(L.ewt || 0) > 5 ? "bad" : ""}">${L.ewt == null ? "—" : fmt(L.ewt) + " min"}</b></div></div>
     <div class="diag">${p.diag}</div>
     <div class="pa"><button class="btn sm pri" data-pop="caso">${dec ? "Ver caso" : "Decidir"}</button><button class="btn sm" data-pop="linha" data-s="${esc(e.servico)}">Ver linha</button></div>`, e.lon, e.lat);
 }
@@ -722,7 +722,7 @@ function popLinha(serv, lon, lat) {
   const nev = D.eventos.filter(e => e.servico === serv && ts(e.detectado_em) <= S.t).length;
   showPop(`<div class="ph"><span class="lb">${esc(serv)}</span><span class="chip">${esc(L.operadora || "")}</span></div>
     <h4>${esc(L.nome || "Linha " + serv)}</h4>
-    <div class="pk"><div><small>Espera a mais</small><b class="${(L.ewt || 0) > 5 ? "bad" : ""}">${L.ewt == null ? "—" : fmt(L.ewt) + " min"}</b></div><div><small>Ônibus agora</small><b>${nbus}</b></div><div><small>Eventos</small><b>${nev}</b></div></div>
+    <div class="pk"><div><small>Espera +</small><b class="${(L.ewt || 0) > 5 ? "bad" : ""}">${L.ewt == null ? "—" : fmt(L.ewt) + " min"}</b></div><div><small>Ônibus agora</small><b>${nbus}</b></div><div><small>Eventos</small><b>${nev}</b></div></div>
     ${pior ? `<p>Pior sentido: <b>${esc(pior.sentido)}</b>, espera de ${fmt(pior.espera_real_min)} min contra ${fmt(pior.espera_planejada_min)} planejados${pior.pontos < 10 ? " (poucos pontos medidos, leitura incerta)" : ""}.</p>` : `<p>Sem passagens suficientes para medir a espera nesta janela.</p>`}
     <div class="pa"><button class="btn sm pri" data-pop="det" data-s="${esc(serv)}">Ver detalhe completo</button></div>`, lon, lat);
 }
