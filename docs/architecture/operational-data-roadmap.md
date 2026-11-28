@@ -2,6 +2,7 @@
 
 ## Evidence 2026-11-28
 - ITS bus/BRT/VLT returned empty pages with provider status pending at 18:26 UTC. Not zero fleet or coverage.
+- A second probe of closed minute 18:23 UTC returned HTTP 500 for all three ITS modes; a single probe cannot establish sustained source availability. Do not activate the pilot continuously until source behavior and terms are validated.
 - Bike Rio GBFS station status and station information returned data. Status TTL observed: 18 seconds; not a guaranteed cadence.
 - GPS SPPO URL /gps/sppo returned HTTP 404 without parameters; historical access and required parameters remain to be checked.
 - ITS OpenAPI 0.2.1b0 documents a one-minute UTC receipt-time query, cursor max length 48, page limit up to 5000, and incomplete upstream historical retention. Query a closed minute, preserve provider and observation timestamps separately. Do not assume supplier status or coverage.

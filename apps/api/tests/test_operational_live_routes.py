@@ -3,10 +3,14 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from fastapi import FastAPI
-from fastapi.testclient import TestClient
+try:
+    from fastapi.testclient import TestClient
+except (ImportError,RuntimeError):
+    TestClient=None
 from mobility.operational_ingest import open_store
 from mobility.operational_live_routes import router
 
+@unittest.skipIf(TestClient is None, "HTTP test dependencies missing; Query HTTP installs them")
 class TestLiveRoutes(unittest.TestCase):
     def setUp(self):
         app=FastAPI()
