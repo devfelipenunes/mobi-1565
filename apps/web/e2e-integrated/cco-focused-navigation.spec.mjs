@@ -68,14 +68,14 @@ test("readiness, exact cases and chat fallback on the real application",async({p
  await dialog.getByRole("button",{name:"Fechar",exact:true}).click();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
-test("on-demand recent GPS is opt-in, isolated, and fails without historical substitution",async({page,request})=>{
+test("recent GPS is not exposed or requested by the historical map",async({page,request})=>{
  expect((await request.get("/api/operations/recent-positions?line=301")).status()).toBe(400);
  let reads=0;
- await page.route("**/api/operations/recent-positions",async route=>{reads++;const now=new Date().toISOString();await route.fulfill({json:{kind:"gtfs_recent_display",source:"gtfs.bus",coverage_verified:false,line_filter_supported:false,checked_at:now,received_at:now,max_age_seconds:180,state:"recent",total:1,points:[{id:"recent-0",latitude:-22.9,longitude:-43.2,observed_at:now}]}});});
- await page.goto("/");const open=page.getByRole("button",{name:"Posições recentes",exact:true});await expect(open).toBeVisible();expect(reads).toBe(0);await open.click();
- await expect(page.getByRole("heading",{name:"Posições recentes · ônibus"})).toBeVisible();await expect(page.getByText(/1 posição exibida/)).toBeVisible();await expect(page.getByText(/Sem filtro de linha, sentido ou data/)).toBeVisible();
- const back=page.getByRole("button",{name:"Voltar ao mapa histórico"});await back.click();await expect(open).toBeVisible();
- await page.unroute("**/api/operations/recent-positions");await page.route("**/api/operations/recent-positions",route=>route.fulfill({status:503,json:{state:"unavailable"}}));await open.click();await expect(page.getByText("Fonte recente indisponível.",{exact:true})).toBeVisible();await expect(page.getByText(/posição exibida/)).toHaveCount(0);await back.click();await expect(open).toBeVisible();
+ await page.route("**/api/operations/recent-positions",async route=>{reads++;await route.fulfill({status:503,json:{state:"unavailable"}});});
+ await page.goto("/");
+ await expect(page.getByRole("heading",{name:"Mapa da rede histórica"})).toBeVisible();
+ await expect(page.getByRole("button",{name:"Posições recentes",exact:true})).toHaveCount(0);
+ expect(reads).toBe(0);
 });
 
 
