@@ -28,6 +28,24 @@ class Tests(unittest.TestCase):
         self.assertEqual(len({x["id"] for x in short["items"]}),len(short["items"]))
         self.assertIn("no confirmed bunching",short["limitations"])
 
+    def test_named_cases_and_recommendations(self):
+        d=episode_guidance("2ff8d9e21d68f93d0f3d9898")
+        self.assertEqual(d["line"],"301")
+        self.assertEqual(d["observations"],50)
+        self.assertEqual(d["related_short"]["matched_short_observations"],0)
+        self.assertEqual(d["hypotheses"][2]["level"],"unavailable")
+        self.assertEqual(len(d["recommendations"]),3)
+        for h,r in zip(d["hypotheses"],d["recommendations"]):
+            self.assertEqual(h["code"],r["hypothesis_code"])
+            self.assertEqual(h["action"],r["action"])
+            self.assertTrue(r["human_review_required"])
+            self.assertTrue(r["missing_evidence"] and r["responsible_role"])
+            self.assertEqual(r["state"],"verify_before_intervention" if h["level"]=="investigate" else "collect_missing_evidence")
+        self.assertEqual(d["recommendations"][2]["snapshot_sha256"],d["related_short"]["snapshot_sha256"])
+        no_history=episode_guidance("25ee17c0949a779d5fcdf600")
+        self.assertEqual(no_history["date"],"2026-11-07")
+        self.assertEqual(no_history["line"],"639")
+
     def test_planning_profile(self):
         r=page("rankings")["items"][0];p=planning_profile(r["line"],r["date"],r["direction_id"])
         self.assertEqual(p["nominal_long"],r["nominal_long"]);self.assertFalse(p["intervention_verified"])
